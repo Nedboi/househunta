@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HH Payment Gateway - Flutterwave & Subscription Management</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-page { display: flex; min-height: 100vh; background: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { width: 260px; background: #1f2937; color: white; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid #374151; }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 700; }
+        .sidebar-logo span { color: #2563eb; }
+        .sidebar-menu { padding: 1rem 0; }
+        .sidebar-section { padding: 0 1rem; margin-bottom: 1rem; }
+        .sidebar-section-title { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; margin-bottom: 0.5rem; padding: 0 0.75rem; }
+        .sidebar-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; color: #d1d5db; border-radius: 8px; transition: all 0.3s ease; margin-bottom: 0.25rem; text-decoration: none; }
+        .sidebar-item:hover, .sidebar-item.active { background: #374151; color: white; }
+        .sidebar-item i { width: 20px; text-align: center; }
+        .main-content { flex: 1; margin-left: 260px; padding: 2rem; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-title { font-size: 1.75rem; color: #1f2937; font-weight: 700; }
+        .page-subtitle { color: #6b7280; margin-top: 0.25rem; }
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e5e7eb; }
+        .tab { padding: 0.75rem 1.25rem; cursor: pointer; color: #6b7280; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tab:hover { color: #2563eb; background: #f3f4f6; border-radius: 6px 6px 0 0; }
+        .tab.active { color: #2563eb; border-bottom: 2px solid #2563eb; background: #eff6ff; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #1f2937; }
+        .stat-label { color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem; }
+        .card { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .section-title { font-size: 1.125rem; font-weight: 600; color: #1f2937; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 0.875rem; }
+        th { font-weight: 600; color: #374151; }
+        td { color: #6b7280; }
+        .btn { padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #d1d5db; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; }
+        .btn.primary { background: #2563eb; color: white; border-color: #2563eb; }
+        .btn.danger { background: #ef4444; color: white; border-color: #ef4444; }
+        .btn.small { padding: 0.35rem 0.75rem; font-size: 0.75rem; margin-right: 0.5rem; }
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .badge.green { background: #ecfdf5; color: #10b981; }
+        .badge.yellow { background: #fef3c7; color: #d97706; }
+        .badge.red { background: #fef2f2; color: #ef4444; }
+        .badge.blue { background: #eff6ff; color: #2563eb; }
+        .badge.gray { background: #f3f4f6; color: #6b7280; }
+        input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; box-sizing: border-box; }
+        input.masked { background: #f3f4f6; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .mask-toggle { cursor: pointer; color: #6b7280; font-size: 0.75rem; margin-top: 0.25rem; display: block; }
+        .health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+        .health-card { padding: 1rem; border-radius: 8px; border: 1px solid #e5e7eb; background: #f9fafb; }
+        .hidden { display: none !important; }
+        .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; }
+        .toggle-switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; border-radius: 20px; transition: .4s; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .4s; }
+        .toggle-switch input:checked + .slider { background: #2563eb; }
+        .toggle-switch input:checked + .slider:before { transform: translateX(20px); }
+        .alert { padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .alert.success { background: #ecfdf5; color: #10b981; border: 1px solid #86efac; }
+        .alert.error { background: #fef2f2; color: #ef4444; border: 1px solid #fca5a5; }
+        .alert.info { background: #eff6ff; color: #2563eb; border: 1px solid #93c5fd; }
+    </style>
+</head>
+<body>
+<div class="admin-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><i class="fas fa-credit-card"></i><span>HH Payment</span></div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">HouseHunta</div>
+                <a href="../dashboard.html" class="sidebar-item"><i class="fas fa-arrow-left"></i> Back to Main Admin</a>
+                <a href="../intelligence/index.html" class="sidebar-item"><i class="fas fa-brain"></i> Intelligence</a>
+                <a href="../intelligence/ai-gateway.html" class="sidebar-item"><i class="fas fa-robot"></i> AI Gateway</a>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Payment Gateway</div>
+                <a href="payment-gateway.html" class="sidebar-item active"><i class="fas fa-credit-card"></i> Gateway Config</a>
+            </div>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">HH Payment Gateway</h1>
+                <p class="page-subtitle">Flutterwave integration, subscription packages &amp; swipe limit management</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn primary" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="openTab(event, 'flutterwave')">Flutterwave Config</div>
+            <div class="tab" onclick="openTab(event, 'packages')">Subscription Packages</div>
+            <div class="tab" onclick="openTab(event, 'swipe-limit')">Swipe Limit</div>
+            <div class="tab" onclick="openTab(event, 'transactions')">Transactions</div>
+        </div>
+
+        <!-- Flutterwave Config Tab -->
+        <div id="flutterwave" class="tab-panel active">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <div class="section-title">Flutterwave API Configuration</div>
+                    <button class="btn primary" onclick="showFwForm()"><i class="fas fa-plus"></i> Configure</button>
+                </div>
+                <div id="fwStatus" style="margin-bottom:1rem;"></div>
+                <div id="fwForm" class="hidden">
+                    <div class="form-row">
+                        <div><label>Secret Key</label><input id="fwSecretKey" type="password" placeholder="FLWSECK-..."><span class="mask-toggle" id="fwMaskToggle" onclick="toggleMask('fwSecretKey','fwMaskToggle')">Show</span></div>
+                        <div><label>Public Key</label><input id="fwPublicKey" type="text" placeholder="FLWPUBK-..."></div>
+                        <div><label>Encryption Key</label><input id="fwEncryptionKey" type="text" placeholder="Encryption key (optional)"></div>
+                        <div><label>Webhook URL</label><input id="fwWebhookUrl" type="text" placeholder="https://api.househunta.com/api/v1/payment/flutterwave/webhook"></div>
+                        <div style="align-self:end; display:flex; align-items:center; gap:0.5rem;">
+                            <label style="margin:0"><input type="checkbox" id="fwIsActive"> Active</label>
+                        </div>
+                        <div style="align-self:end; display:flex; align-items:center; gap:0.5rem;">
+                            <label style="margin:0"><input type="checkbox" id="fwIsTestMode" checked> Test Mode</label>
+                        </div>
+                        <div style="align-self:end">
+                            <button class="btn primary" onclick="saveFwConfig()"><i class="fas fa-save"></i> Save Config</button>
+                            <button class="btn" onclick="hideFwForm()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription Packages Tab -->
+        <div id="packages" class="tab-panel">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <div class="section-title">Subscription Packages</div>
+                    <button class="btn primary" onclick="showPkgForm()"><i class="fas fa-plus"></i> Add Package</button>
+                </div>
+                <table id="packagesTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th><th>Plan Type</th><th>Price</th><th>Duration</th><th>Swipe Limit</th><th>Default</th><th>Active</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="pkgForm" class="hidden">
+                    <div class="section-title">Add / Edit Package</div>
+                    <div class="form-row">
+                        <div><label>Package Name</label><input id="pkgName"></div>
+                        <div><label>Plan Type</label><select id="pkgPlanType"><option value="FREE">Free</option><option value="BASIC">Basic</option><option value="PREMIUM">Premium</option></select></div>
+                        <div><label>Description</label><input id="pkgDescription"></div>
+                        <div><label>Price</label><input id="pkgPrice" type="number" step="0.01" min="0"></div>
+                        <div><label>Currency</label><select id="pkgCurrency"><option value="USD">USD</option><option value="NGN">NGN</option><option value="GHS">GHS</option><option value="KES">KES</option></select></div>
+                        <div><label>Duration (Days)</label><input id="pkgDuration" type="number" value="30"></div>
+                        <div><label>Swipe Limit</label><input id="pkgSwipeLimit" type="number" placeholder="Leave empty for unlimited"><small style="color:#6b7280">Empty = unlimited swipes</small></div>
+                        <div><label>Features (JSON)</label><textarea id="pkgFeatures" rows="2" placeholder='["unlimited_swipes"]'></textarea></div>
+                        <div style="align-self:end; display:flex; align-items:center; gap:0.5rem;">
+                            <label style="margin:0"><input type="checkbox" id="pkgIsDefault"> Default Package</label>
+                        </div>
+                        <div style="align-self:end; display:flex; align-items:center; gap:0.5rem;">
+                            <label style="margin:0"><input type="checkbox" id="pkgIsActive" checked> Active</label>
+                        </div>
+                        <div style="align-self:end">
+                            <button class="btn primary" onclick="savePkg()"><i class="fas fa-save"></i> Save</button>
+                            <button class="btn" onclick="hidePkgForm()">Cancel</button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="pkgId">
+                </div>
+            </div>
+        </div>
+
+        <!-- Swipe Limit Tab -->
+        <div id="swipe-limit" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Swipe Limit Configuration</div>
+                <p style="color:#6b7280; margin-bottom:1rem;">Set the number of free swipes before the subscription page pops up for users without an active subscription.</p>
+                <div class="form-row">
+                    <div><label>Free Swipe Limit</label><input id="swipeLimitValue" type="number" min="0" value="7"></div>
+                    <div><label>Description</label><input id="swipeLimitDesc" type="text" value="Number of free swipes before subscription page pops up"></div>
+                    <div style="align-self:end"><button class="btn primary" onclick="saveSwipeLimit()"><i class="fas fa-save"></i> Save</button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Tab -->
+        <div id="transactions" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Payment Transactions</div>
+                <table id="transactionsTable">
+                    <thead>
+                        <tr>
+                            <th>Tx Ref</th><th>User ID</th><th>Package</th><th>Amount</th><th>Status</th><th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+const API = "/api/v1/admin/payment-gateway";
+let packagesCache = [];
+
+function openTab(e, name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    if (e && e.target) e.target.classList.add('active');
+    if (name === 'flutterwave') loadFwConfig();
+    if (name === 'packages') loadPackages();
+    if (name === 'swipe-limit') loadSwipeLimit();
+    if (name === 'transactions') loadTransactions();
+}
+
+function showAlert(type, message) {
+    const box = document.getElementById('alertBox');
+    box.innerHTML = `<div class="alert ${type}">${message}</div>`;
+    setTimeout(() => box.innerHTML = '', 5000);
+}
+
+async function api(path, opts = {}) {
+    const res = await fetch(API + path, {
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || ''), 'Content-Type': 'application/json', ...opts.headers },
+        ...opts
+    });
+    return res.json();
+}
+
+// ==================== FLUTTERWAVE CONFIG ====================
+async function loadFwConfig() {
+    try {
+        const r = await api("/config");
+        const status = document.getElementById('fwStatus');
+        if (r.isActive) {
+            status.innerHTML = `<span class="badge green">● Active</span> | Test Mode: ${r.isTestMode ? 'Yes' : 'No'} | Secret Key: ${r.hasSecretKey ? 'Configured' : 'Not Configured'} | Public Key: ${r.hasPublicKey ? 'Configured' : 'Not Configured'}`;
+        } else {
+            status.innerHTML = `<span class="badge red">● Not Configured</span>`;
+        }
+    } catch(e) { console.error(e); showAlert('error', 'Failed to load config'); }
+}
+
+function showFwForm() { document.getElementById('fwForm').classList.remove('hidden'); document.getElementById('fwSecretKey').value = ''; document.getElementById('fwPublicKey').value = ''; document.getElementById('fwEncryptionKey').value = ''; document.getElementById('fwWebhookUrl').value = ''; document.getElementById('fwIsActive').checked = true; document.getElementById('fwIsTestMode').checked = true; }
+function hideFwForm() { document.getElementById('fwForm').classList.add('hidden'); }
+function toggleMask(id, btnId) {
+    const inp = document.getElementById(id); const btn = document.getElementById(btnId);
+    if (inp.type === "password") { inp.type = "text"; btn.textContent = "Hide"; }
+    else { inp.type = "password"; btn.textContent = "Show"; }
+}
+async function saveFwConfig() {
+    const body = {
+        secretKey: document.getElementById('fwSecretKey').value,
+        publicKey: document.getElementById('fwPublicKey').value,
+        encryptionKey: document.getElementById('fwEncryptionKey').value,
+        webhookUrl: document.getElementById('fwWebhookUrl').value,
+        isActive: document.getElementById('fwIsActive').checked,
+        isTestMode: document.getElementById('fwIsTestMode').checked
+    };
+    try {
+        const r = await api("/config", { method: "POST", body: JSON.stringify(body) });
+        hideFwForm(); loadFwConfig(); showAlert('success', r.message);
+    } catch(e) { showAlert('error', e.message || 'Failed to save config'); }
+}
+
+// ==================== SUBSCRIPTION PACKAGES ====================
+async function loadPackages() {
+    packagesCache = await api("/packages") || [];
+    const tb = document.querySelector("#packagesTable tbody");
+    tb.innerHTML = "";
+    for (const p of packagesCache) {
+        tb.innerHTML += `<tr>
+            <td>${p.name}</td>
+            <td>${p.planType}</td>
+            <td>$${p.price}</td>
+            <td>${p.durationDays} days</td>
+            <td>${p.swipeLimit === null ? 'Unlimited' : p.swipeLimit}</td>
+            <td><span class="badge ${p.isDefault ? 'blue' : 'gray'}">${p.isDefault ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${p.isActive ? 'green' : 'red'}">${p.isActive ? 'Yes' : 'No'}</span></td>
+            <td>
+                <button class="btn small" onclick="editPkg(${p.id})"><i class="fas fa-pen"></i></button>
+                <button class="btn small" style="background:#f3f4f6" onclick="togglePkg(${p.id}, ${!p.isActive})"><i class="fas fa-toggle-${p.isActive ? 'off' : 'on'}"></i></button>
+                <button class="btn small danger" onclick="deletePkg(${p.id})"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }
+}
+function showPkgForm() { document.getElementById('pkgForm').classList.remove('hidden'); document.getElementById('pkgId').value = ''; document.getElementById('pkgName').value = ''; document.getElementById('pkgPlanType').value = 'FREE'; document.getElementById('pkgDescription').value = ''; document.getElementById('pkgPrice').value = ''; document.getElementById('pkgCurrency').value = 'USD'; document.getElementById('pkgDuration').value = '30'; document.getElementById('pkgSwipeLimit').value = ''; document.getElementById('pkgFeatures').value = ''; document.getElementById('pkgIsDefault').checked = false; document.getElementById('pkgIsActive').checked = true; }
+function hidePkgForm() { document.getElementById('pkgForm').classList.add('hidden'); }
+async function savePkg() {
+    const swipeLimitVal = document.getElementById('pkgSwipeLimit').value;
+    const body = {
+        name: document.getElementById('pkgName').value,
+        planType: document.getElementById('pkgPlanType').value,
+        description: document.getElementById('pkgDescription').value,
+        price: parseFloat(document.getElementById('pkgPrice').value) || 0,
+        currency: document.getElementById('pkgCurrency').value,
+        durationDays: parseInt(document.getElementById('pkgDuration').value) || 30,
+        swipeLimit: swipeLimitVal ? parseInt(swipeLimitVal) : null,
+        featuresJson: document.getElementById('pkgFeatures').value,
+        isDefault: document.getElementById('pkgIsDefault').checked,
+        isActive: document.getElementById('pkgIsActive').checked,
+        sortOrder: packagesCache.length + 1
+    };
+    const id = document.getElementById('pkgId').value;
+    try {
+        const r = await api(id ? `/packages/${id}` : "/packages", { method: id ? "PUT" : "POST", body: JSON.stringify(body) });
+        hidePkgForm(); loadPackages(); showAlert('success', r.message);
+    } catch(e) { showAlert('error', e.message || 'Failed to save package'); }
+}
+async function editPkg(id) {
+    const p = packagesCache.find(x => x.id == id);
+    document.getElementById('pkgId').value = p.id;
+    document.getElementById('pkgName').value = p.name;
+    document.getElementById('pkgPlanType').value = p.planType;
+    document.getElementById('pkgDescription').value = p.description || '';
+    document.getElementById('pkgPrice').value = p.price;
+    document.getElementById('pkgCurrency').value = p.currency;
+    document.getElementById('pkgDuration').value = p.durationDays;
+    document.getElementById('pkgSwipeLimit').value = p.swipeLimit === null ? '' : p.swipeLimit;
+    document.getElementById('pkgFeatures').value = p.featuresJson || '';
+    document.getElementById('pkgIsDefault').checked = p.isDefault;
+    document.getElementById('pkgIsActive').checked = p.isActive;
+    document.getElementById('pkgForm').classList.remove('hidden');
+}
+async function togglePkg(id, active) {
+    try {
+        await api(`/packages/${id}`, { method: "PUT", body: JSON.stringify({ isActive: active }) });
+        loadPackages();
+    } catch(e) { showAlert('error', 'Failed to toggle package'); }
+}
+async function deletePkg(id) {
+    if (!confirm('Delete this package?')) return;
+    try {
+        await api(`/packages/${id}`, { method: "DELETE" });
+        loadPackages(); showAlert('success', 'Package deleted');
+    } catch(e) { showAlert('error', 'Failed to delete package'); }
+}
+
+// ==================== SWIPE LIMIT ====================
+async function loadSwipeLimit() {
+    try {
+        const r = await api("/swipe-limit");
+        document.getElementById('swipeLimitValue').value = r.configValue;
+        document.getElementById('swipeLimitDesc').value = r.description || '';
+    } catch(e) { console.error(e); }
+}
+async function saveSwipeLimit() {
+    const body = {
+        configValue: parseInt(document.getElementById('swipeLimitValue').value),
+        description: document.getElementById('swipeLimitDesc').value
+    };
+    try {
+        const r = await api("/swipe-limit", { method: "PUT", body: JSON.stringify(body) });
+        showAlert('success', r.message);
+    } catch(e) { showAlert('error', e.message || 'Failed to save swipe limit'); }
+}
+
+// ==================== TRANSACTIONS ====================
+async function loadTransactions() {
+    try {
+        const r = await api("/transactions") || [];
+        const tb = document.querySelector("#transactionsTable tbody");
+        tb.innerHTML = "";
+        for (const t of r) {
+            tb.innerHTML += `<tr>
+                <td class="mono">${t.txRef}</td>
+                <td>${t.userId}</td>
+                <td>${t.packageId || '-'}</td>
+                <td>$${t.amount}</td>
+                <td><span class="badge ${t.status === 'SUCCESSFUL' ? 'green' : t.status === 'FAILED' ? 'red' : 'yellow'}">${t.status}</span></td>
+                <td>${t.createdAt}</td>
+            </tr>`;
+        }
+    } catch(e) { console.error(e); }
+}
+
+document.addEventListener("DOMContentLoaded", () => { loadFwConfig(); loadPackages(); loadSwipeLimit(); loadTransactions(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< com.househunt:househunt-backend >-------------------
+[INFO] Building HouseHunt Backend 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ househunt-backend ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 37 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ househunt-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 362 source files with javac [debug parameters release 24] to target\classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] --add-opens has no effect at compile time
+[INFO] 1 warning
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/DefaultTiktokMediaAcquisitionService.java:[9,44] cannot find symbol
+  symbol:   class ExternalDownloaderBackend
+  location: package com.househunt.service.tiktok.backend
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[5,36] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[7,36] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[103,71] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[103,17] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[154,12] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[5,36] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[7,36] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[96,71] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[96,17] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[142,12] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[7,36] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[9,36] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[169,50] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[202,71] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[202,17] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[270,12] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[325,13] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[INFO] 18 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  55.188 s
+[INFO] Finished at: 2026-11-04T08:51:59+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project househunt-backend: Compilation failure: Compilation failure: 
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/DefaultTiktokMediaAcquisitionService.java:[9,44] cannot find symbol
+[ERROR]   symbol:   class ExternalDownloaderBackend
+[ERROR]   location: package com.househunt.service.tiktok.backend
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[5,36] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[7,36] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[103,71] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[103,17] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/RapidokBackend.java:[154,12] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[5,36] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[7,36] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[96,71] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[96,17] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/TtDlpBackend.java:[142,12] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[7,36] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[9,36] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[169,50] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[202,71] com.househunt.service.tiktok.ProgressListener is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[202,17] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[270,12] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/backend/YtDlpBackend.java:[325,13] com.househunt.service.tiktok.DownloadedFile is not public in com.househunt.service.tiktok; cannot be accessed from outside package
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

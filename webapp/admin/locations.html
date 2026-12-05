@@ -1,0 +1,673 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Management - HouseHunta Admin</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .sidebar-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-danger {
+            padding: 0.5rem 1rem;
+            background: #ef4444;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            padding: 0.5rem 1rem;
+            background: #6b7280;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-icon.green {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .stat-icon.purple {
+            background: #f5f3ff;
+            color: #8b5cf6;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .location-tree {
+            margin-top: 0.5rem;
+        }
+
+        .tree-root {
+            margin-bottom: 1.25rem;
+        }
+
+        .tree-root-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: #eff6ff;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .tree-root-name {
+            font-weight: 600;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tree-root-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tree-child {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border-left: 2px solid #bfdbfe;
+            margin-left: 1rem;
+            background: #f9fafb;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 0.25rem;
+        }
+
+        .tree-child-name {
+            font-size: 0.875rem;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+        }
+
+        .badge-state {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-area {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        #loadingTree {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-page">
+
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+                <div style="font-size:0.75rem; color:#9ca3af; margin-top:0.5rem;">Admin Panel</div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Management</div>
+                    <a href="agents.html" class="sidebar-item">
+                        <i class="fas fa-user-tie"></i> Agents
+                    </a>
+                    <a href="locations.html" class="sidebar-item active">
+                        <i class="fas fa-map-marker-alt"></i> Locations
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Location Management</h1>
+                    <p class="page-subtitle">Manage Nigerian states, cities, and areas for property listings</p>
+                </div>
+            </div>
+
+            <!-- Alert -->
+            <div id="alertBox" style="display:none;"></div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-map"></i></div>
+                    <div class="stat-value" id="statTotal">—</div>
+                    <div class="stat-label">Total Locations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-city"></i></div>
+                    <div class="stat-value" id="statStates">—</div>
+                    <div class="stat-label">States / Cities</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fas fa-map-pin"></i></div>
+                    <div class="stat-value" id="statAreas">—</div>
+                    <div class="stat-label">Areas / Neighbourhoods</div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+
+                <!-- Add Location Form -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-plus-circle"
+                            style="color:#2563eb;margin-right:0.5rem;"></i>Add Location</div>
+                    <form id="addLocationForm" onsubmit="addLocation(event)">
+                        <div class="form-group">
+                            <label class="form-label">Location Name *</label>
+                            <input type="text" class="form-input" id="locName" placeholder="e.g. Ikeja, Abuja, Rivers"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">City *</label>
+                            <input type="text" class="form-input" id="locCity" placeholder="e.g. Lagos" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State *</label>
+                            <input type="text" class="form-input" id="locState" placeholder="e.g. Lagos" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Parent Location (optional)</label>
+                            <select class="form-select" id="locParent">
+                                <option value="">— None (root location) —</option>
+                            </select>
+                            <small style="color:#6b7280;font-size:0.75rem;margin-top:0.25rem;display:block;">Select a
+                                parent to create a neighbourhood under a city/state.</small>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+                            <i class="fas fa-plus"></i> Add Location
+                        </button>
+                    </form>
+
+                    <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid #e5e7eb;">
+                        <div class="card-title" style="margin-bottom:1rem;"><i class="fas fa-bolt"
+                                style="color:#f59e0b;margin-right:0.5rem;"></i>Quick Seed</div>
+                        <p style="font-size:0.8rem;color:#6b7280;margin-bottom:1rem;">Quickly add all major Nigerian
+                            states as root locations.</p>
+                        <button class="btn-primary" onclick="seedNigerianStates()"
+                            style="width:100%;justify-content:center;background:#10b981;">
+                            <i class="fas fa-seedling"></i> Seed Nigerian States
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Location Tree -->
+                <div class="card">
+                    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                        <span><i class="fas fa-sitemap" style="color:#2563eb;margin-right:0.5rem;"></i>Location
+                            Tree</span>
+                        <button class="btn-secondary" onclick="loadLocations()"
+                            style="font-size:0.75rem;padding:0.4rem 0.8rem;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="loadingTree"><i class="fas fa-spinner fa-spin"></i> Loading locations...</div>
+                    <div class="location-tree" id="locationTree" style="display:none;"></div>
+                    <div class="empty-state" id="emptyState" style="display:none;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <p>No locations yet. Use the form to add your first location.</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const API = `${window.location.protocol}//${window.location.hostname}:8080/api/v1`;
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function authHeaders() {
+            return { 'Authorization': `Bearer ${getToken()}`, 'Content-Type': 'application/json' };
+        }
+
+        function showAlert(msg, type = 'success') {
+            const box = document.getElementById('alertBox');
+            box.className = `alert alert-${type}`;
+            box.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+            box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, 4000);
+        }
+
+        let allLocations = [];
+
+        async function loadLocations() {
+            document.getElementById('loadingTree').style.display = 'block';
+            document.getElementById('locationTree').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            try {
+                const res = await fetch(`${API}/locations/admin/all`, { headers: authHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                allLocations = await res.json();
+                renderTree(allLocations);
+                updateStats(allLocations);
+                populateParentSelect(allLocations);
+            } catch (e) {
+                document.getElementById('loadingTree').innerHTML = `<span style="color:#ef4444;"><i class="fas fa-exclamation-triangle"></i> Failed to load. Make sure you are logged in as ADMIN.</span>`;
+                console.error(e);
+            }
+        }
+
+        function updateStats(locations) {
+            const roots = locations.filter(l => !l.parentId);
+            const children = locations.filter(l => l.parentId);
+            document.getElementById('statTotal').textContent = locations.length;
+            document.getElementById('statStates').textContent = roots.length;
+            document.getElementById('statAreas').textContent = children.length;
+        }
+
+        function populateParentSelect(locations) {
+            const sel = document.getElementById('locParent');
+            const current = sel.value;
+            sel.innerHTML = '<option value="">— None (root location) —</option>';
+            locations.filter(l => !l.parentId).forEach(l => {
+                const opt = document.createElement('option');
+                opt.value = l.id;
+                opt.textContent = `${l.name} (${l.state})`;
+                sel.appendChild(opt);
+            });
+            sel.value = current;
+        }
+
+        function renderTree(locations) {
+            const tree = document.getElementById('locationTree');
+            const empty = document.getElementById('emptyState');
+            document.getElementById('loadingTree').style.display = 'none';
+
+            if (!locations || locations.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            const roots = locations.filter(l => !l.parentId);
+            const childrenMap = {};
+            locations.filter(l => l.parentId).forEach(l => {
+                if (!childrenMap[l.parentId]) childrenMap[l.parentId] = [];
+                childrenMap[l.parentId].push(l);
+            });
+
+            let html = '';
+            roots.forEach(root => {
+                const kids = childrenMap[root.id] || [];
+                html += `<div class="tree-root">
+                <div class="tree-root-header">
+                    <div class="tree-root-name">
+                        <i class="fas fa-city"></i>
+                        ${root.name}
+                        <span class="badge badge-state">${root.state}</span>
+                    </div>
+                    <div class="tree-root-actions">
+                        <span style="font-size:0.75rem;color:#6b7280;margin-right:0.5rem;">${kids.length} area(s)</span>
+                        <button class="btn-danger" onclick="deleteLocation(${root.id}, '${root.name}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>`;
+                kids.forEach(child => {
+                    html += `<div class="tree-child">
+                    <div class="tree-child-name">
+                        <i class="fas fa-map-pin" style="color:#10b981;font-size:0.75rem;"></i>
+                        ${child.name}
+                        <span class="badge badge-area">area</span>
+                    </div>
+                    <button class="btn-danger" onclick="deleteLocation(${child.id}, '${child.name}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>`;
+                });
+                html += '</div>';
+            });
+
+            tree.innerHTML = html;
+            tree.style.display = 'block';
+        }
+
+        async function addLocation(e) {
+            e.preventDefault();
+            const body = {
+                name: document.getElementById('locName').value.trim(),
+                city: document.getElementById('locCity').value.trim(),
+                state: document.getElementById('locState').value.trim(),
+                parentId: document.getElementById('locParent').value || null,
+                isActive: true
+            };
+            try {
+                const res = await fetch(`${API}/locations/admin`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.message || `HTTP ${res.status}`);
+                }
+                showAlert(`Location "${body.name}" added successfully!`);
+                document.getElementById('addLocationForm').reset();
+                loadLocations();
+            } catch (e) {
+                showAlert(e.message, 'error');
+            }
+        }
+
+        async function deleteLocation(id, name) {
+            if (!confirm(`Delete "${name}"? This will also remove it from all properties and tenant preferences.`)) return;
+            try {
+                const res = await fetch(`${API}/locations/admin/${id}`, {
+                    method: 'DELETE',
+                    headers: authHeaders()
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.message || `HTTP ${res.status}`);
+                }
+                showAlert(`"${name}" deleted.`);
+                loadLocations();
+            } catch (e) {
+                showAlert(e.message, 'error');
+            }
+        }
+
+        const NIGERIAN_STATES = [
+            'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue',
+            'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu',
+            'FCT Abuja', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina',
+            'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo',
+            'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
+        ];
+
+        async function seedNigerianStates() {
+            if (!confirm(`This will add all 36 Nigerian states + FCT as root locations. Existing ones will be skipped. Continue?`)) return;
+            let added = 0, skipped = 0;
+            for (const state of NIGERIAN_STATES) {
+                const exists = allLocations.some(l => l.name === state && !l.parentId);
+                if (exists) { skipped++; continue; }
+                try {
+                    const res = await fetch(`${API}/locations/admin`, {
+                        method: 'POST',
+                        headers: authHeaders(),
+                        body: JSON.stringify({ name: state, city: state, state: state, isActive: true })
+                    });
+                    if (res.ok) added++;
+                } catch { }
+            }
+            showAlert(`Seeded ${added} states. ${skipped} already existed.`);
+            loadLocations();
+        }
+
+        // Init
+        loadLocations();
+    </script>
+</body>
+
+</html>

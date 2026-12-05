@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HH AI Gateway - Model Management</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-page { display: flex; min-height: 100vh; background: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { width: 260px; background: #1f2937; color: white; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid #374151; }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 700; }
+        .sidebar-logo span { color: #2563eb; }
+        .sidebar-menu { padding: 1rem 0; }
+        .sidebar-section { padding: 0 1rem; margin-bottom: 1rem; }
+        .sidebar-section-title { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; margin-bottom: 0.5rem; padding: 0 0.75rem; }
+        .sidebar-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; color: #d1d5db; border-radius: 8px; transition: all 0.3s ease; margin-bottom: 0.25rem; text-decoration: none; }
+        .sidebar-item:hover, .sidebar-item.active { background: #374151; color: white; }
+        .sidebar-item i { width: 20px; text-align: center; }
+        .main-content { flex: 1; margin-left: 260px; padding: 2rem; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-title { font-size: 1.75rem; color: #1f2937; font-weight: 700; }
+        .page-subtitle { color: #6b7280; margin-top: 0.25rem; }
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e5e7eb; }
+        .tab { padding: 0.75rem 1.25rem; cursor: pointer; color: #6b7280; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tab:hover { color: #2563eb; background: #f3f4f6; border-radius: 6px 6px 0 0; }
+        .tab.active { color: #2563eb; border-bottom: 2px solid #2563eb; background: #eff6ff; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #1f2937; }
+        .stat-label { color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem; }
+        .card { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .section-title { font-size: 1.125rem; font-weight: 600; color: #1f2937; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 0.875rem; }
+        th { font-weight: 600; color: #374151; }
+        td { color: #6b7280; }
+        .btn { padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #d1d5db; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; }
+        .btn.primary { background: #2563eb; color: white; border-color: #2563eb; }
+        .btn.danger { background: #ef4444; color: white; border-color: #ef4444; }
+        .btn.small { padding: 0.35rem 0.75rem; font-size: 0.75rem; margin-right: 0.5rem; }
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .badge.green { background: #ecfdf5; color: #10b981; }
+        .badge.yellow { background: #fef3c7; color: #d97706; }
+        .badge.red { background: #fef2f2; color: #ef4444; }
+        .badge.blue { background: #eff6ff; color: #2563eb; }
+        .badge.gray { background: #f3f4f6; color: #6b7280; }
+        input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; box-sizing: border-box; }
+        input.masked { background: #f3f4f6; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .mask-toggle { cursor: pointer; color: #6b7280; font-size: 0.75rem; margin-top: 0.25rem; display: block; }
+        .health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+        .health-card { padding: 1rem; border-radius: 8px; border: 1px solid #e5e7eb; background: #f9fafb; }
+        .playground-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 768px) { .playground-grid { grid-template-columns: 1fr; } .sidebar { display: none; } .main-content { margin-left: 0; } }
+        .hidden { display: none !important; }
+        .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+<div class="admin-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><i class="fas fa-robot"></i><span>HH AI Gateway</span></div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">AI Gateway</div>
+                <a href="index.html" class="sidebar-item"><i class="fas fa-arrow-left"></i> Back to Intelligence</a>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">HouseHunta</div>
+                <a href="../dashboard.html" class="sidebar-item"><i class="fas fa-arrow-left"></i> Back to Main Admin</a>
+            </div>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">HH AI Gateway</h1>
+                <p class="page-subtitle">Universal AI model adapter, routing, fallback, usage &amp; prompt management</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn primary" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="openTab(event, 'overview')">Overview</div>
+            <div class="tab" onclick="openTab(event, 'providers')">Providers</div>
+            <div class="tab" onclick="openTab(event, 'models')">Models</div>
+            <div class="tab" onclick="openTab(event, 'routes')">Task Routes</div>
+            <div class="tab" onclick="openTab(event, 'playground')">Testing Playground</div>
+            <div class="tab" onclick="openTab(event, 'usage')">Usage &amp; Cost</div>
+            <div class="tab" onclick="openTab(event, 'health')">Model Health</div>
+            <div class="tab" onclick="openTab(event, 'prompts')">Prompt Management</div>
+        </div>
+
+        <div id="overview" class="tab-panel active">
+            <div class="stats-grid" id="overviewStats"></div>
+            <div class="card">
+                <div class="section-title">Quick Actions</div>
+                <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <button class="btn primary" onclick="loadProviders()"><i class="fas fa-server"></i> Providers</button>
+                    <button class="btn primary" onclick="loadModels()"><i class="fas fa-cube"></i> Models</button>
+                    <button class="btn primary" onclick="loadRoutes()"><i class="fas fa-route"></i> Task Routes</button>
+                    <button class="btn primary" onclick="openTab(event,'playground')"><i class="fas fa-flask"></i> Playground</button>
+                    <button class="btn" onclick="seedDefaultTasks()"><i class="fas fa-plus-circle"></i> Seed Default Tasks</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="providers" class="tab-panel">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <div class="section-title">Provider Management</div>
+                    <button class="btn primary" onclick="showProviderForm()"><i class="fas fa-plus"></i> Add Provider</button>
+                </div>
+                <table id="providersTable"><thead><tr><th>Name</th><th>Type</th><th>Endpoint</th><th>Model</th><th>Active</th><th>Registered</th><th>Has Key</th><th>Actions</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="providerForm" class="card hidden">
+                <div class="section-title">Add / Edit Provider</div>
+                <div class="form-row">
+                    <div><label>Provider Name</label><input id="pvName" placeholder="e.g. OpenAI"></div>
+                    <div><label>Provider Type</label><select id="pvType"></select></div>
+                    <div><label>API Endpoint</label><input id="pvEndpoint" placeholder="https://api.openai.com/v1/chat/completions"></div>
+                    <div><label>Model Name</label><input id="pvModel" placeholder="gpt-4o-mini"></div>
+                    <div><label>API Key</label><input id="pvApiKey" type="password"><span class="mask-toggle" id="pvMaskToggle" onclick="toggleMask('pvApiKey')">Show</span></div>
+                    <div><label>Priority</label><input id="pvPriority" type="number" value="0"></div>
+                    <div style="align-self:end"><button class="btn primary" onclick="saveProvider()"><i class="fas fa-save"></i> Save</button> <button class="btn" onclick="hideProviderForm()">Cancel</button></div>
+                </div>
+                <input type="hidden" id="pvId">
+            </div>
+        </div>
+
+        <div id="models" class="tab-panel">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <div class="section-title">Model Registry</div>
+                    <button class="btn primary" onclick="showModelForm()"><i class="fas fa-plus"></i> Add Model</button>
+                </div>
+                <table id="modelsTable"><thead><tr><th>Name</th><th>Provider</th><th>Identifier</th><th>Free</th><th>Vision</th><th>Tools</th><th>JSON</th><th>Available</th><th>Default</th><th>Actions</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div id="modelForm" class="card hidden">
+                <div class="section-title">Add / Edit Model</div>
+                <div class="form-row">
+                    <div><label>Provider</label><select id="mvProvider"></select></div>
+                    <div><label>Model Name</label><input id="mvName"></div>
+                    <div><label>Model Identifier</label><input id="mvIdentifier"></div>
+                    <div><label>Description</label><input id="mvDescription"></div>
+                    <div><label>Context Window</label><input id="mvContext" type="number"></div>
+                    <div><label>Max Output Tokens</label><input id="mvMaxTokens" type="number"></div>
+                    <div><label>Input Price /1M</label><input id="mvPriceIn" type="number" step="any"></div>
+                    <div><label>Output Price /1M</label><input id="mvPriceOut" type="number" step="any"></div>
+                    <div style="align-self:end"><label style="display:block;margin-bottom:0.3rem">Capabilities</label>
+                        <label><input type="checkbox" id="capVision"> Vision</label>
+                        <label style="margin-left:.5rem"><input type="checkbox" id="capReasoning"> Reasoning</label>
+                        <label style="margin-left:.5rem"><input type="checkbox" id="capTools"> Tool Calling</label>
+                        <label style="margin-left:.5rem"><input type="checkbox" id="capJson"> Structured JSON</label>
+                        <label style="margin-left:.5rem"><input type="checkbox" id="capStreaming"> Streaming</label>
+                    </div>
+                    <div><label>Is Free</label><select id="mvFree"><option value="false">Paid</option><option value="true">Free</option></select></div>
+                    <div><label>Available</label><select id="mvAvailable"><option value="true">Yes</option><option value="false">No</option></select></div>
+                    <div><label>Default Model</label><select id="mvDefault"><option value="false">No</option><option value="true">Yes</option></select></div>
+                    <div style="align-self:end"><button class="btn primary" onclick="saveModel()"><i class="fas fa-save"></i> Save</button> <button class="btn" onclick="hideModelForm()">Cancel</button></div>
+                </div>
+                <input type="hidden" id="mvId">
+            </div>
+        </div>
+
+        <div id="routes" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Task-Based Model Routes</div>
+                <button class="btn primary small" onclick="seedDefaultTasks()"><i class="fas fa-plus-circle"></i> Seed Default Tasks</button>
+                <table id="routesTable"><thead><tr><th>Task Key</th><th>Task Name</th><th>Primary Model</th><th>Fallback</th><th>Max Tokens</th><th>Temp</th><th>Format</th><th>Active</th><th>Actions</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <div id="playground" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Model Testing Playground</div>
+                <div class="playground-grid">
+                    <div>
+                        <label>Provider</label><select id="pgProvider" onchange="loadProviderModels()"></select>
+                        <label>Model</label><select id="pgModel"></select>
+                        <label>System Prompt</label><textarea id="pgSystem" rows="3">You are a helpful assistant.</textarea>
+                        <label>User Prompt</label><textarea id="pgUser" rows="4">Write a short property listing description for a 2-bedroom apartment in Lekki, Lagos.</textarea>
+                        <div class="form-row">
+                            <div><label>Temperature</label><input id="pgTemp" type="number" step="0.1" value="0.3"></div>
+                            <div><label>Max Output Tokens</label><input id="pgMaxTokens" type="number" value="1000"></div>
+                            <div><label>Response Format</label><select id="pgFormat"><option>text</option><option>json</option></select></div>
+                        </div>
+                        <button class="btn primary" onclick="runPlayground()" style="width:100%"><i class="fas fa-play"></i> Run Test</button>
+                    </div>
+                    <div>
+                        <label>Response</label><textarea id="pgResponse" rows="10" readonly class="mono" style="background:#f3f4f6;"></textarea>
+                        <div style="margin-top:0.5rem; display:flex; gap:0.5rem;">
+                            <span id="pgMeta" class="mono" style="color:#6b7280;"></span>
+                        </div>
+                        <div id="pgError" style="color:#ef4444; margin-top:0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="usage" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Usage &amp; Cost Analytics</div>
+                <div class="stats-grid" id="usageStats"></div>
+                <table id="usageTable"><thead><tr><th>Request ID</th><th>Provider</th><th>Model</th><th>Task</th><th>In Tokens</th><th>Out Tokens</th><th>Cost</th><th>Status</th><th>Time</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <div id="health" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Model Health Monitoring</div>
+                <div style="margin-bottom:1rem"><button class="btn primary" onclick="runHealthCheck()"><i class="fas fa-redo"></i> Run Health Check</button></div>
+                <div class="stats-grid" id="healthStats"></div>
+                <div class="health-grid" id="healthCards"></div>
+            </div>
+        </div>
+
+        <div id="prompts" class="tab-panel">
+            <div class="card">
+                <div class="section-title">Prompt Management (Versioned)</div>
+                <table id="promptsTable"><thead><tr><th>Worker</th><th>Version</th><th>Active</th><th>Draft</th><th>Created</th><th>Actions</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="../js/api.js"></script>
+<script>
+const API = "/api/v1/ai";
+let providersCache = [];
+let modelsCache = [];
+
+function openTab(e, name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    if (e && e.target) e.target.classList.add('active');
+    if (name === 'providers') loadProviders();
+    if (name === 'models') loadModels();
+    if (name === 'routes') loadRoutes();
+    if (name === 'usage') loadUsage();
+    if (name === 'health') loadHealth();
+    if (name === 'prompts') loadPrompts();
+    if (name === 'overview') loadOverview();
+}
+
+async function api(path, opts = {}) {
+    const res = await fetch(API + path, {
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || ''), 'Content-Type': 'application/json', ...opts.headers },
+        ...opts
+    });
+    return res.json();
+}
+
+async function loadOverview() {
+    const el = document.getElementById('overviewStats');
+    el.innerHTML = '<div class="stat-card"><div class="stat-value">-</div><div class="stat-label">Loading...</div></div>';
+    try {
+        const [providers, models, routes, usage] = await Promise.all([
+            api("/providers"), api("/models"), api("/routes"), api("/usage/summary")
+        ]);
+        const totalRequests = usage.totalRequests || 0;
+        const totalCost = ((usage.perProvider || []).reduce((a, b) => a + (b.estimatedCost || 0), 0)).toFixed(4);
+        const activeModels = (models || []).filter(m => m.isAvailable).length;
+        const activeProviders = (providers || []).filter(p => p.isActive).length;
+        el.innerHTML = `
+            <div class="stat-card"><div class="stat-value">${activeProviders}</div><div class="stat-label">Providers</div></div>
+            <div class="stat-card"><div class="stat-value">${activeModels}</div><div class="stat-label">Available Models</div></div>
+            <div class="stat-card"><div class="stat-value">${(routes || []).length}</div><div class="stat-label">Task Routes</div></div>
+            <div class="stat-card"><div class="stat-value">${totalRequests}</div><div class="stat-label">Total Requests</div></div>
+            <div class="stat-card"><div class="stat-value">$${totalCost}</div><div class="stat-label">Estimated Cost</div></div>
+        `;
+    } catch(e) { el.innerHTML = '<div class="stat-card"><div class="stat-value">-</div><div class="stat-label">Error loading</div></div>'; console.error(e); }
+}
+
+async function loadProviders() {
+    providersCache = await api("/providers") || [];
+    const tb = document.querySelector("#providersTable tbody");
+    tb.innerHTML = "";
+    for (const p of providersCache) {
+        tb.innerHTML += `<tr>
+            <td>${p.name}</td><td>${p.providerType}</td><td class="mono">${p.apiEndpoint || "-"}</td>
+            <td>${p.modelName || "-"}</td><td><span class="badge ${p.isActive ? 'green' : 'gray'}">${p.isActive ? 'Active' : 'Inactive'}</span></td>
+            <td><span class="badge ${p.registered ? 'green' : 'gray'}">${p.registered ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${p.hasApiKey ? 'green' : 'red'}">${p.hasApiKey ? 'Yes' : 'No'}</span></td>
+            <td>
+                <button class="btn small" onclick="editProvider(${p.id})"><i class="fas fa-pen"></i></button>
+                <button class="btn small" style="background:#f3f4f6" onclick="toggleProvider(${p.id}, ${!p.isActive})"><i class="fas fa-toggle-${p.isActive ? 'off' : 'on'}"></i></button>
+                <button class="btn small" onclick="testProvider(${p.id})"><i class="fas fa-flask"></i></button>
+                <button class="btn small danger" onclick="deleteProvider(${p.id})"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }
+    const sel = document.getElementById("pvType");
+    sel.innerHTML = ["OPENAI_COMPATIBLE","OPENROUTER","GROQ","GOOGLE_GEMINI","CEREBRAS","ANTHROPIC","OLLAMA","HUGGING_FACE","CUSTOM_OPENAI_COMPATIBLE"].map(t => `<option>${t}</option>`).join("");
+    const pgSel = document.getElementById("pgProvider");
+    pgSel.innerHTML = `<option value="">Select provider</option>` + providersCache.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+}
+
+async function loadModels() {
+    modelsCache = await api("/models") || [];
+    const tb = document.querySelector("#modelsTable tbody");
+    tb.innerHTML = "";
+    for (const m of modelsCache) {
+        tb.innerHTML += `<tr>
+            <td>${m.name}</td><td>${m.providerId}</td><td class="mono">${m.modelIdentifier}</td>
+            <td><span class="badge ${m.isFree ? 'green' : 'gray'}">${m.isFree ? 'Free' : 'Paid'}</span></td>
+            <td><span class="badge ${m.supportsVision ? 'green' : 'gray'}">${m.supportsVision ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${m.supportsTools ? 'green' : 'gray'}">${m.supportsTools ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${m.supportsStructuredOutput ? 'green' : 'gray'}">${m.supportsStructuredOutput ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${m.isAvailable ? 'green' : 'red'}">${m.isAvailable ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${m.isDefault ? 'blue' : 'gray'}">${m.isDefault ? 'Default' : ''}</span></td>
+            <td>
+                <button class="btn small" onclick="editModel(${m.id})"><i class="fas fa-pen"></i></button>
+                <button class="btn small" style="background:#f3f4f6" onclick="toggleModel(${m.id}, ${!m.isAvailable})"><i class="fas fa-toggle-${m.isAvailable ? 'off' : 'on'}"></i></button>
+                <button class="btn small" onclick="testModel(${m.id})"><i class="fas fa-flask"></i></button>
+                <button class="btn small danger" onclick="deleteModel(${m.id})"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }
+    const provSel = document.getElementById("mvProvider");
+    provSel.innerHTML = providersCache.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+}
+
+async function loadRoutes() {
+    const routes = await api("/routes") || [];
+    const tb = document.querySelector("#routesTable tbody");
+    tb.innerHTML = "";
+    for (const r of routes) {
+        const fbs = (r.fallbacks || []).map(f => `${f.providerId}/${f.modelId}`).join(", ");
+        tb.innerHTML += `<tr>
+            <td>${r.taskKey}</td><td>${r.taskName}</td><td class="mono">${r.primaryModelId || "-"}</td>
+            <td class="mono">${fbs || "-"}</td><td>${r.maxTokens || "-"}</td><td>${r.temperature || "-"}</td>
+            <td>${r.preferredResponseFormat}</td><td><span class="badge ${r.isActive ? 'green' : 'gray'}">${r.isActive ? 'Yes' : 'No'}</span></td>
+            <td><button class="btn small" onclick="deleteRoute(${r.id})"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+    }
+}
+
+async function loadUsage() {
+    const summary = await api("/usage/summary") || {};
+    const recent = await api("/usage/recent?limit=30") || [];
+    document.getElementById("usageStats").innerHTML = `
+        <div class="stat-card"><div class="stat-value">${summary.totalRequests || 0}</div><div class="stat-label">Total Requests</div></div>
+        <div class="stat-card"><div class="stat-value">${summary.totalUsageLogs || 0}</div><div class="stat-label">Usage Logs</div></div>
+    `;
+    const tb = document.querySelector("#usageTable tbody");
+    tb.innerHTML = "";
+    for (const u of recent) {
+        tb.innerHTML += `<tr><td class="mono">${u.requestId}</td><td>${u.providerName}</td><td>${u.modelIdentifier}</td>
+            <td>${u.taskKey || "-"}</td><td>${u.inputTokens}</td><td>${u.outputTokens}</td>
+            <td>$${(u.estimatedCost || 0).toFixed(6)}</td>
+            <td><span class="badge ${u.status === 'SUCCESS' ? 'green' : u.status === 'FALLBACK_USED' ? 'yellow' : 'red'}">${u.status}</span></td>
+            <td>${u.createdAt}</td></tr>`;
+    }
+}
+
+async function loadHealth() {
+    const summary = await api("/health/summary") || {};
+    document.getElementById("healthStats").innerHTML = `
+        <div class="stat-card"><div class="stat-value">${summary.total || 0}</div><div class="stat-label">Models</div></div>
+        <div class="stat-card"><div class="stat-value badge green" style="display:inline">${summary.healthy || 0}</div><div class="stat-label">Healthy</div></div>
+        <div class="stat-card"><div class="stat-value badge yellow" style="display:inline">${summary.degraded || 0}</div><div class="stat-label">Degraded</div></div>
+        <div class="stat-card"><div class="stat-value badge red" style="display:inline">${summary.unavailable || 0}</div><div class="stat-label">Unavailable</div></div>
+    `;
+    const cards = document.getElementById("healthCards");
+    cards.innerHTML = "";
+    const health = await api("/health") || [];
+    for (const h of health) {
+        cards.innerHTML += `<div class="health-card">
+            <div style="display:flex;justify-content:space-between"><div class="mono">${h.modelIdentifier}</div><span class="badge ${h.status === 'HEALTHY' ? 'green' : h.status === 'DEGRADED' ? 'yellow' : 'red'}">${h.status}</span></div>
+            <div>${h.providerName}</div>
+            <div>Reachable: ${h.isReachable}</div>
+            <div>Latency: ${h.averageLatencyMs || "-"} ms</div>
+            <div class="mono" style="font-size:0.75rem;color:#6b7280;margin-top:0.4rem">${h.errorMessage || "-"}</div>
+        </div>`;
+    }
+}
+
+async function loadPrompts() {
+    const prompts = await api("/prompts") || [];
+    const tb = document.querySelector("#promptsTable tbody");
+    tb.innerHTML = "";
+    for (const p of prompts) {
+        tb.innerHTML += `<tr>
+            <td>${p.workerName}</td><td>${p.version}</td>
+            <td><span class="badge ${p.isActive ? 'green' : 'gray'}">${p.isActive ? 'Yes' : 'No'}</span></td>
+            <td><span class="badge ${p.isDraft ? 'yellow' : 'green'}">${p.isDraft ? 'Draft' : 'Active'}</span></td>
+            <td>${p.createdAt}</td>
+            <td><button class="btn small" onclick="activatePrompt(${p.id}, '${p.workerName}')"><i class="fas fa-check"></i> Activate</button></td>
+        </tr>`;
+    }
+}
+
+async function loadProviderModels() {
+    const name = document.getElementById("pgProvider").value;
+    const p = providersCache.find(x => x.name === name);
+    const sel = document.getElementById("pgModel");
+    sel.innerHTML = "";
+    if (modelsCache && p) {
+        for (const m of modelsCache) {
+            if (m.providerId == p.id) sel.innerHTML += `<option value="${m.id}">${m.modelIdentifier}</option>`;
+        }
+    }
+}
+
+async function runPlayground() {
+    const provider = document.getElementById("pgProvider").value;
+    const modelId = document.getElementById("pgModel").value;
+    if (!provider || !modelId) { document.getElementById("pgError").textContent = "Select provider and model"; return; }
+    const model = modelsCache.find(m => m.id == modelId);
+    const body = {
+        provider, model: model.modelIdentifier,
+        systemPrompt: document.getElementById("pgSystem").value,
+        userPrompt: document.getElementById("pgUser").value,
+        temperature: parseFloat(document.getElementById("pgTemp").value) || 0.3,
+        maxTokens: parseInt(document.getElementById("pgMaxTokens").value) || 1000,
+        responseFormat: document.getElementById("pgFormat").value
+    };
+    document.getElementById("pgResponse").value = "Running...";
+    document.getElementById("pgError").textContent = "";
+    try {
+        const r = await api("/playground/test", { method: "POST", body: JSON.stringify(body) });
+        if (r.status === "success") {
+            document.getElementById("pgResponse").value = r.response || "";
+            document.getElementById("pgMeta").textContent = `Provider: ${r.provider} | Model: ${r.model} | Time: ${r.durationMs}ms | Tokens: ${r.inputTokens}/${r.outputTokens} | Cost: $${(r.estimatedCost||0).toFixed(6)} | Fallback: ${r.fallbackUsed}`;
+        } else {
+            document.getElementById("pgResponse").value = "";
+            document.getElementById("pgError").textContent = r.error || "Test failed";
+        }
+    } catch(e) { document.getElementById("pgError").textContent = e.message; }
+}
+
+async function runHealthCheck() {
+    await api("/health/check", { method: "POST" });
+    loadHealth();
+}
+
+// Provider CRUD
+function showProviderForm() { document.getElementById("providerForm").classList.remove('hidden'); document.getElementById("pvId").value = ""; document.getElementById("pvName").value = ""; document.getElementById("pvEndpoint").value = ""; document.getElementById("pvModel").value = ""; document.getElementById("pvApiKey").value = ""; document.getElementById("pvPriority").value = "0"; }
+function hideProviderForm() { document.getElementById("providerForm").classList.add('hidden'); }
+async function saveProvider() {
+    const body = { name: document.getElementById("pvName").value, providerType: document.getElementById("pvType").value, apiEndpoint: document.getElementById("pvEndpoint").value, modelName: document.getElementById("pvModel").value, apiKey: document.getElementById("pvApiKey").value, priority: parseInt(document.getElementById("pvPriority").value) || 0 };
+    const id = document.getElementById("pvId").value;
+    await api(id ? `/providers/${id}` : "/providers", { method: id ? "PUT" : "POST", body: JSON.stringify(body) });
+    hideProviderForm(); loadProviders(); loadOverview();
+}
+async function editProvider(id) {
+    const p = providersCache.find(x => x.id == id);
+    document.getElementById("pvId").value = p.id; document.getElementById("pvName").value = p.name;
+    document.getElementById("pvType").value = p.providerType; document.getElementById("pvEndpoint").value = p.apiEndpoint || "";
+    document.getElementById("pvModel").value = p.modelName || ""; document.getElementById("pvPriority").value = p.priority || 0;
+    document.getElementById("pvApiKey").value = "";
+    document.getElementById("providerForm").classList.remove('hidden');
+}
+async function toggleProvider(id, active) {
+    await api(`/providers/${id}/toggle`, { method: "POST" });
+    loadProviders(); loadOverview();
+}
+async function testProvider(id) {
+    const r = await api(`/providers/${id}/test`, { method: "POST" });
+    alert(r.message || r.status);
+}
+async function deleteProvider(id) {
+    if (!confirm("Delete provider?")) return;
+    await api(`/providers/${id}`, { method: "DELETE" });
+    loadProviders(); loadOverview();
+}
+
+// Model CRUD
+function showModelForm() { document.getElementById("modelForm").classList.remove('hidden'); document.getElementById("mvId").value = ""; document.getElementById("mvName").value = ""; document.getElementById("mvIdentifier").value = ""; document.getElementById("mvDescription").value = ""; document.getElementById("mvContext").value = ""; document.getElementById("mvMaxTokens").value = ""; document.getElementById("mvPriceIn").value = ""; document.getElementById("mvPriceOut").value = ""; document.getElementById("mvFree").value = "false"; document.getElementById("mvAvailable").value = "true";     document.getElementById("mvDefault").value = "false";
+    ["Vision","Reasoning","Tools","Json","Streaming"].forEach(k => document.getElementById("cap" + k).checked = false);
+}
+function hideModelForm() { document.getElementById("modelForm").classList.add('hidden'); }
+async function saveModel() {
+    const caps = ["Vision","Reasoning","Tools","Json","Streaming"].map((k, i) => document.getElementById("cap" + k).checked ? ["VISION","REASONING","TOOL_CALLING","STRUCTURED_OUTPUT","STREAMING"][i] : null).filter(Boolean);
+    const body = { providerId: parseInt(document.getElementById("mvProvider").value), name: document.getElementById("mvName").value, modelIdentifier: document.getElementById("mvIdentifier").value, apiEndpoint: document.getElementById("mvEndpoint") ? document.getElementById("mvEndpoint").value : "", description: document.getElementById("mvDescription").value, contextWindow: parseInt(document.getElementById("mvContext").value) || null, maxOutputTokens: parseInt(document.getElementById("mvMaxTokens").value) || null, inputPricePer1m: document.getElementById("mvPriceIn").value ? parseFloat(document.getElementById("mvPriceIn").value) : null, outputPricePer1m: document.getElementById("mvPriceOut").value ? parseFloat(document.getElementById("mvPriceOut").value) : null, isFree: document.getElementById("mvFree").value === "true", isAvailable: document.getElementById("mvAvailable").value === "true", isDefault: document.getElementById("mvDefault").value === "true", capabilities: caps };
+    const id = document.getElementById("mvId").value;
+    await api(id ? `/models/${id}` : "/models", { method: id ? "PUT" : "POST", body: JSON.stringify(body) });
+    hideModelForm(); loadModels(); loadOverview();
+}
+async function editModel(id) {
+    const m = modelsCache.find(x => x.id == id);
+    document.getElementById("mvId").value = m.id; document.getElementById("mvProvider").value = m.providerId;
+    document.getElementById("mvName").value = m.name; document.getElementById("mvIdentifier").value = m.modelIdentifier;
+    document.getElementById("mvDescription").value = m.description || ""; document.getElementById("mvContext").value = m.contextWindow || "";
+    document.getElementById("mvMaxTokens").value = m.maxOutputTokens || ""; document.getElementById("mvPriceIn").value = m.inputPricePer1m || "";
+    document.getElementById("mvPriceOut").value = m.outputPricePer1m || ""; document.getElementById("mvFree").value = m.isFree;
+    document.getElementById("mvAvailable").value = m.isAvailable; document.getElementById("mvDefault").value = m.isDefault;
+    document.getElementById("modelForm").classList.remove('hidden');
+}
+async function toggleModel(id, available) {
+    await api(`/models/${id}/toggle`, { method: "POST" });
+    loadModels(); loadOverview();
+}
+async function testModel(id) {
+    const r = await api(`/models/${id}/test`, { method: "POST", body: JSON.stringify({ systemPrompt: "You are a helpful assistant.", userPrompt: "Say hello." }) });
+    alert(r.status === "success" ? `Model test succeeded.\nResponse: ${r.response}\nTime: ${r.durationMs}ms` : `Model test failed: ${r.error}`);
+}
+async function deleteModel(id) {
+    if (!confirm("Delete model?")) return;
+    await api(`/models/${id}`, { method: "DELETE" });
+    loadModels(); loadOverview();
+}
+
+// Routes
+async function seedDefaultTasks() {
+    await api("/routes/default-tasks", { method: "POST" });
+    loadRoutes(); loadOverview();
+}
+async function deleteRoute(id) {
+    if (!confirm("Delete route?")) return;
+    await api(`/routes/${id}`, { method: "DELETE" });
+    loadRoutes();
+}
+
+// Prompts
+async function activatePrompt(id, worker) {
+    await api(`/prompts/${id}/activate`, { method: "PUT" });
+    loadPrompts();
+}
+
+// Mask toggle
+function toggleMask(id) {
+    const inp = document.getElementById(id); const btn = document.getElementById(id + "MaskToggle") || document.querySelector('.mask-toggle');
+    if (inp.type === "password") { inp.type = "text"; if(btn) btn.textContent = "Hide"; }
+    else { inp.type = "password"; if(btn) btn.textContent = "Show"; }
+}
+
+document.addEventListener("DOMContentLoaded", () => { loadOverview(); loadProviders(); loadModels(); });
+</script>
+</body>
+</html>

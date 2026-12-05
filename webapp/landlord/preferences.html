@@ -1,0 +1,618 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preferences - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .preferences-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        .preferences-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .preference-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .preference-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .preference-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #d1d5db;
+            border-radius: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background: #2563eb;
+        }
+
+        .toggle-switch input:checked+.toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .preference-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .preference-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .preference-option:hover {
+            border-color: #2563eb;
+        }
+
+        .preference-option.selected {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .preference-option-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .preference-option-info i {
+            color: #6b7280;
+        }
+
+        .preference-option-info span {
+            color: #4b5563;
+        }
+
+        .range-slider-container {
+            padding: 1rem 0;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .range-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .range-value {
+            font-weight: 600;
+            color: #2563eb;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .save-button {
+            margin-top: 2rem;
+            padding: 0.75rem 2rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-button:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-apply-all {
+            padding: 0.75rem 1.5rem;
+            background: #10b981;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-apply-all:hover {
+            background: #059669;
+        }
+
+        @media (max-width: 1024px) {
+            .preferences-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="preferences-page">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="properties.html" class="sidebar-item">Properties</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Talent Search</div>
+                    <a href="swipe.html" class="sidebar-item">Discover Tenants</a>
+                    <a href="matches.html" class="sidebar-item">Matches</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Communication</div>
+                    <a href="chat.html" class="sidebar-item">Messages</a>
+                    <a href="applications.html" class="sidebar-item">Applications</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Settings</div>
+                    <a href="preferences.html" class="sidebar-item active">Preferences</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Preferences</h1>
+                <p class="page-subtitle">Customize your tenant search criteria and notifications</p>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions" style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+                <button class="btn-apply-all" onclick="applyToAllProperties()">
+                    <i class="fas fa-copy"></i> Apply to All Properties
+                </button>
+            </div>
+
+            <div class="preferences-grid">
+                <!-- Tenant Preferences -->
+                <div class="preference-card">
+                    <div class="preference-card-header">
+                        <h3 class="preference-card-title">Tenant Preferences</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Minimum Age</label>
+                        <select class="form-select" id="minAge">
+                            <option value="18">18 years</option>
+                            <option value="21" selected>21 years</option>
+                            <option value="25">25 years</option>
+                            <option value="30">30 years</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Maximum Age</label>
+                        <select class="form-select" id="maxAge">
+                            <option value="25">25 years</option>
+                            <option value="30">30 years</option>
+                            <option value="35" selected>35 years</option>
+                            <option value="40">40 years</option>
+                            <option value="50">50 years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Employment -->
+                <div class="preference-card">
+                    <div class="preference-card-header">
+                        <h3 class="preference-card-title">Employment Type</h3>
+                    </div>
+
+                    <div class="preference-options">
+                        <div class="preference-option selected" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Employed</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb; display: none;"></i>
+                        </div>
+                        <div class="preference-option" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-user-tie"></i>
+                                <span>Self Employed</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb; display: none;"></i>
+                        </div>
+                        <div class="preference-option" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-laptop"></i>
+                                <span>Freelancer</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb; display: none;"></i>
+                        </div>
+                        <div class="preference-option" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>Student</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb; display: none;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Income Range -->
+                <div class="preference-card">
+                    <div class="preference-card-header">
+                        <h3 class="preference-card-title">Minimum Income</h3>
+                    </div>
+
+                    <div class="range-slider-container">
+                        <div class="range-labels">
+                            <span class="range-label">₦0</span>
+                            <span class="range-label">₦5,000,000+</span>
+                        </div>
+                        <input type="range" min="0" max="5000000" step="50000" value="200000" id="incomeRange">
+                        <div class="range-labels">
+                            <span></span>
+                            <span class="range-value" id="incomeValue">₦200,000/month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Preferences -->
+                <div class="preference-card">
+                    <div class="preference-card-header">
+                        <h3 class="preference-card-title">Preferred Locations</h3>
+                    </div>
+
+                    <div class="preference-options">
+                        <div class="preference-option selected" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-building"></i>
+                                <span>Downtown</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb;"></i>
+                        </div>
+                        <div class="preference-option" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-tree"></i>
+                                <span>Suburbs</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb; display: none;"></i>
+                        </div>
+                        <div class="preference-option selected" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>University Area</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb;"></i>
+                        </div>
+                        <div class="preference-option" onclick="toggleOption(this)">
+                            <div class="preference-option-info">
+                                <i class="fas fa-water"></i>
+                                <span>Waterfront</span>
+                            </div>
+                            <i class="fas fa-check" style="color: #2563eb; display: none;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="preference-card">
+                    <div class="preference-card-header">
+                        <h3 class="preference-card-title">Notifications</h3>
+                    </div>
+
+                    <div class="preference-options">
+                        <div class="preference-option" style="justify-content: flex-start; gap: 1rem;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span>New Applications</span>
+                        </div>
+                        <div class="preference-option" style="justify-content: flex-start; gap: 1rem;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span>New Matches</span>
+                        </div>
+                        <div class="preference-option" style="justify-content: flex-start; gap: 1rem;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span>Messages</span>
+                        </div>
+                        <div class="preference-option" style="justify-content: flex-start; gap: 1rem;">
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span>Email Digest</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WhatsApp Integration -->
+                <div class="preference-card">
+                    <div class="preference-card-header">
+                        <h3 class="preference-card-title">WhatsApp Notifications</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" placeholder="+1234567890" id="whatsappPhone">
+                    </div>
+
+                    <div class="preference-options">
+                        <div class="preference-option" style="justify-content: flex-start; gap: 1rem;">
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span>Enable WhatsApp Notifications</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="save-button" onclick="savePreferences()">
+                <i class="fas fa-save"></i> Save Preferences
+            </button>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Income range slider
+        const incomeSlider = document.getElementById('incomeRange');
+        const incomeValue = document.getElementById('incomeValue');
+
+        incomeSlider.addEventListener('input', (e) => {
+            const value = e.target.value;
+            incomeValue.textContent = `₦${parseInt(value).toLocaleString('en-NG')}/month`;
+        });
+
+        function toggleOption(element) {
+            element.classList.toggle('selected');
+            const checkIcon = element.querySelector('.fa-check');
+            if (element.classList.contains('selected')) {
+                checkIcon.style.display = 'block';
+            } else {
+                checkIcon.style.display = 'none';
+            }
+        }
+
+        async function savePreferences() {
+            const preferences = {
+                minAge: document.getElementById('minAge').value,
+                maxAge: document.getElementById('maxAge').value,
+                minIncome: document.getElementById('incomeRange').value,
+                whatsappEnabled: document.querySelector('#whatsappPhone').parentElement.previousElementSibling.querySelector('input').checked,
+                whatsappPhone: document.getElementById('whatsappPhone').value
+            };
+
+            try {
+                await HouseHunta.API.settings.updatePreferences(preferences);
+                alert('Preferences saved successfully!');
+            } catch (error) {
+                console.log('Demo mode - preferences saved');
+                alert('Preferences saved! (Demo mode)');
+            }
+        }
+
+        // Load existing preferences
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const prefs = await HouseHunta.API.settings.getPreferences();
+                if (prefs) {
+                    document.getElementById('minAge').value = prefs.minAge || 21;
+                    document.getElementById('maxAge').value = prefs.maxAge || 35;
+                    document.getElementById('incomeRange').value = prefs.minIncome || 2000;
+                    incomeValue.textContent = `₦${parseInt(prefs.minIncome || 200000).toLocaleString('en-NG')}/month`;
+                }
+            } catch (error) {
+                console.log('Using default preferences');
+            }
+        });
+
+        function applyToAllProperties() {
+            // This would apply current preferences to all properties
+            if (confirm('Are you sure you want to apply these preferences to all your properties?')) {
+                // In a real app, this would call API to update all properties
+                alert('Preferences applied to all properties! (Demo mode)');
+            }
+        }
+    </script>
+</body>
+
+</html>

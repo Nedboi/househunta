@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Add Property — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-logo"><i class="fas fa-home"></i></div>
+            <div class="loading-spinner"></div>
+        </div>
+
+        <main class="page">
+            <div class="container" style="padding-top: 20px;">
+                <h1 class="section-title" style="text-align:left; font-size:20px;" id="form-title">Add New Property</h1>
+                <form id="propertyForm" style="margin-top:20px; display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Title</label>
+                        <input type="text" name="title" class="auth-input" placeholder="Property title" required>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Description</label>
+                        <textarea name="description" placeholder="Detailed description..." rows="4" class="auth-input" style="resize:vertical;"></textarea>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Price (NGN)</label>
+                        <input type="number" name="price" class="auth-input" placeholder="e.g. 800000" required>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Bedrooms</label>
+                            <input type="number" name="bedrooms" class="auth-input" placeholder="3" min="0">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Bathrooms</label>
+                            <input type="number" name="bathrooms" class="auth-input" placeholder="2" min="0">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Location</label>
+                        <select name="locationId" class="auth-input" id="locationSelect" required>
+                            <option value="">Select location</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Property Type</label>
+                        <select name="propertyType" class="auth-input">
+                            <option value="APARTMENT">Apartment</option>
+                            <option value="HOUSE">House</option>
+                            <option value="OFFICE">Office</option>
+                            <option value="SHOP">Shop</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-save"></i> Save Property
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <div id="app-footer-nav"></div>
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="/pwa/js/app.js"></script>
+    <script>
+        const addPropertyPage = {
+            propertyId: null,
+
+            init: async function() {
+                HouseHunta.hideLoading();
+                HouseHunta.renderAuthState();
+                const params = new URLSearchParams(window.location.search);
+                this.propertyId = params.get('id');
+                if (this.propertyId) {
+                    document.getElementById('form-title').textContent = 'Edit Property';
+                    await this.loadProperty();
+                }
+                await this.loadLocations();
+            },
+
+            async loadLocations() {
+                try {
+                    const res = await HouseHunta.request('/locations');
+                    const locations = Array.isArray(res) ? res : (res.data || []);
+                    const select = document.querySelector('select[name="locationId"]');
+                    if (select && locations.length) {
+                        select.innerHTML = '<option value="">Select location</option>' +
+                            locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+                    }
+                } catch(e) {}
+            },
+
+            async loadProperty() {
+                try {
+                    const res = await HouseHunta.request(`/properties/${this.propertyId}`);
+                    const p = res.data || res;
+                    Object.keys(p).forEach(key => {
+                        const el = document.querySelector(`[name="${key}"]`);
+                        if (el && p[key] !== null && p[key] !== undefined) {
+                            el.value = key === 'locationId' ? p.location?.id : (key === 'price' ? p.price : p[key]);
+                        }
+                    });
+                } catch(e) {}
+            },
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                const form = e.target;
+                const data = {
+                    title: form.title.value,
+                    description: form.description.value,
+                    price: parseFloat(form.price.value),
+                    bedrooms: parseInt(form.bedrooms.value) || 0,
+                    bathrooms: parseInt(form.bathrooms.value) || 0,
+                    locationId: form.locationId.value,
+                    propertyType: form.propertyType.value
+                };
+                try {
+                    if (this.propertyId) {
+                        await HouseHunta.request(`/properties/${this.propertyId}`, {
+                            method: 'PUT', body: JSON.stringify(data)
+                        });
+                    } else {
+                        await HouseHunta.request('/properties', {
+                            method: 'POST', body: JSON.stringify(data)
+                        });
+                    }
+                    HouseHunta.showToast('Property saved!', 'success');
+                    setTimeout(() => window.location.href = 'properties.html', 1500);
+                } catch(err) {
+                    HouseHunta.showToast('Failed to save property', 'error');
+                }
+            }
+        };
+
+        document.getElementById('propertyForm').addEventListener('submit', (e) => addPropertyPage.handleSubmit(e));
+        window.addEventListener('DOMContentLoaded', () => addPropertyPage.init());
+    </script>
+</body>
+</html>

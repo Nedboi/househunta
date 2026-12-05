@@ -1,0 +1,1275 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Tenants - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .swipe-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .sidebar-item .badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .swipe-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .swipe-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .swipe-subtitle {
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .notification-bell i {
+            font-size: 1.25rem;
+            color: #4b5563;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 18px;
+            height: 18px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.625rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-dropdown.active {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .notification-mark-read {
+            font-size: 0.75rem;
+            color: #2563eb;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .notification-list {
+            padding: 0;
+        }
+
+        .notification-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background: #f9fafb;
+        }
+
+        .notification-item.unread {
+            background: #eff6ff;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .notification-icon.match {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .notification-icon.message {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .notification-icon.application {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-text {
+            font-size: 0.875rem;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        /* Swipe Container */
+        .swipe-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Swipe Card */
+        .swipe-card {
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .swipe-card-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 6rem;
+        }
+
+        .swipe-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .swipe-card-content {
+            padding: 1.5rem;
+        }
+
+        .swipe-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .swipe-card-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .swipe-card-age {
+            font-size: 1.25rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #2563eb;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .verified-badge i {
+            font-size: 0.7rem;
+        }
+
+        /* Expandable Preview Section */
+        .preview-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #2563eb;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .preview-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .tenant-preview {
+            display: none;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .tenant-preview.expanded {
+            display: block;
+        }
+
+        .preview-section {
+            margin-bottom: 1rem;
+        }
+
+        .preview-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .preview-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-bottom: 0.375rem;
+        }
+
+        .preview-value {
+            font-size: 0.9375rem;
+            color: #1f2937;
+        }
+
+        .preview-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem;
+            margin-top: 0.375rem;
+        }
+
+        .preview-tag {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .swipe-card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .swipe-card-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #4b5563;
+            font-size: 0.9375rem;
+        }
+
+        .swipe-card-info-item i {
+            width: 20px;
+            color: #2563eb;
+        }
+
+        .swipe-card-bio {
+            color: #6b7280;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        /* Social Links */
+        .social-links {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            color: #6b7280;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .social-link:hover {
+            background: #2563eb;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Swipe Actions */
+        .swipe-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .swipe-action {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .swipe-action:hover {
+            transform: scale(1.1);
+        }
+
+        .swipe-action i {
+            font-size: 1.5rem;
+        }
+
+        .swipe-action.reject {
+            background: white;
+            color: #ef4444;
+            border: 2px solid #ef4444;
+        }
+
+        .swipe-action.reject:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .swipe-action.super-like {
+            background: white;
+            color: #f59e0b;
+            border: 2px solid #f59e0b;
+            width: 48px;
+            height: 48px;
+        }
+
+        .swipe-action.super-like:hover {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .swipe-action.super-like i {
+            font-size: 1.25rem;
+        }
+
+        .swipe-action.like {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .swipe-action.like:hover {
+            background: #059669;
+        }
+
+        /* Empty State */
+        .swipe-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .swipe-empty i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .swipe-empty h3 {
+            font-size: 1.5rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .swipe-empty p {
+            color: #9ca3af;
+            margin-bottom: 1.5rem;
+        }
+
+        .swipe-empty button {
+            padding: 0.75rem 2rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Match Modal */
+        .match-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .match-modal.active {
+            display: flex;
+        }
+
+        .match-modal-content {
+            text-align: center;
+            animation: matchPopup 0.5s ease;
+        }
+
+        @keyframes matchPopup {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .match-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .match-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .match-avatars {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .match-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2563eb;
+            border: 4px solid white;
+        }
+
+        .match-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .match-buttons button {
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-send-message {
+            background: white;
+            color: #2563eb;
+            border: none;
+        }
+
+        .btn-send-message:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-keep-swiping {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-keep-swiping:hover {
+            background: white;
+            color: #2563eb;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="swipe-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="properties.html" class="sidebar-item">Properties</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Talent Search</div>
+                    <a href="swipe.html" class="sidebar-item active">
+                        <i class="fas fa-fire"></i> Discover Tenants
+                    </a>
+                    <a href="matches.html" class="sidebar-item">
+                        <i class="fas fa-heart"></i> Matches
+                        <span class="badge">3</span>
+                    </a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Communication</div>
+                    <a href="chat.html" class="sidebar-item">Messages</a>
+                    <a href="applications.html" class="sidebar-item">Applications</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Settings</div>
+                    <a href="preferences.html" class="sidebar-item">Preferences</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="swipe-header">
+                <div>
+                    <h1 class="swipe-title">Discover Tenants</h1>
+                    <p class="swipe-subtitle">Find the perfect tenant for your property</p>
+                </div>
+                <div class="notification-bell" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count" id="notificationCount">3</span>
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h4>Notifications</h4>
+                            <button class="notification-mark-read" onclick="markAllRead(event)">Mark all read</button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Swipe Cards Container -->
+            <div class="swipe-container" id="swipeContainer">
+                <!-- Card will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="swipe-empty" id="swipeEmpty" style="display: none;">
+                <i class="fas fa-user-friends"></i>
+                <h3>No more tenants to review</h3>
+                <p>Check back later for new candidates or adjust your preferences</p>
+                <button onclick="loadMoreCandidates()">
+                    <i class="fas fa-sync"></i> Load More
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Match Modal -->
+    <div class="match-modal" id="matchModal">
+        <div class="match-modal-content">
+            <h2 class="match-title">It's a Match!</h2>
+            <p class="match-subtitle">You and this tenant liked each other</p>
+            <div class="match-avatars">
+                <div class="match-avatar" id="myAvatar">JD</div>
+                <div class="match-avatar" id="matchAvatar">AS</div>
+            </div>
+            <div class="match-buttons">
+                <button class="btn-send-message" onclick="sendMessage()">
+                    <i class="fas fa-comment"></i> Send Message
+                </button>
+                <button class="btn-keep-swiping" onclick="closeMatchModal()">
+                    Keep Swiping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        let candidates = [];
+        let currentIndex = 0;
+        let currentPage = 1;
+        let totalPages = 1;
+        let propertyId = null;
+
+        // Demo notifications
+        const demoNotifications = [
+            { id: 1, type: 'match', text: 'New match! Alice Smith is interested in your property', time: '2 min ago', unread: true },
+            { id: 2, type: 'message', text: 'You have a new message from Bob Johnson', time: '1 hour ago', unread: true },
+            { id: 3, type: 'application', text: 'New application for Modern Downtown Apartment', time: '3 hours ago', unread: true },
+            { id: 4, type: 'match', text: 'Carol Williams liked your property', time: '1 day ago', unread: false },
+            { id: 5, type: 'application', text: 'Application approved for Cozy Suburban House', time: '2 days ago', unread: false }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCandidates();
+            initSwipeGestures();
+            loadNotifications();
+        });
+
+        function loadNotifications() {
+            const notifications = demoNotifications;
+            const list = document.getElementById('notificationList');
+            const count = notifications.filter(n => n.unread).length;
+
+            document.getElementById('notificationCount').textContent = count;
+
+            list.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.unread ? 'unread' : ''}" onclick="handleNotification(${n.id})">
+                    <div class="notification-icon ${n.type}">
+                        <i class="fas fa-${n.type === 'match' ? 'heart' : n.type === 'message' ? 'comment' : 'file-alt'}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-text">${n.text}</div>
+                        <div class="notification-time">${n.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        function markAllRead(e) {
+            e.stopPropagation();
+            demoNotifications.forEach(n => n.unread = false);
+            loadNotifications();
+        }
+
+        function handleNotification(id) {
+            console.log('Notification clicked:', id);
+            toggleNotifications();
+        }
+
+        // Close notifications when clicking outside
+        document.addEventListener('click', (e) => {
+            const bell = document.querySelector('.notification-bell');
+            const dropdown = document.getElementById('notificationDropdown');
+            if (bell && !bell.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        function initSwipeGestures() {
+            const container = document.getElementById('swipeContainer');
+            if (!container) return;
+
+            const hammer = new Hammer(container);
+
+            hammer.get('swipe').set({
+                direction: Hammer.DIRECTION_ALL,
+                threshold: 50,
+                velocity: 0.3
+            });
+
+            hammer.on('swipe', function (e) {
+                if (navigator.vibrate) navigator.vibrate(50);
+
+                let direction;
+                switch (e.direction) {
+                    case Hammer.DIRECTION_LEFT: direction = 'LEFT'; break;
+                    case Hammer.DIRECTION_RIGHT: direction = 'RIGHT'; break;
+                    case Hammer.DIRECTION_UP: direction = 'UP'; break;
+                    case Hammer.DIRECTION_DOWN: direction = 'DOWN'; break;
+                    default: return;
+                }
+
+                animateSwipe(direction);
+                setTimeout(() => swipe(direction), 150);
+            });
+
+            let startX = 0, startY = 0;
+            container.addEventListener('touchstart', function (e) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            });
+
+            container.addEventListener('touchmove', function (e) {
+                const card = container.querySelector('.swipe-card');
+                if (!card) return;
+
+                const deltaX = e.touches[0].clientX - startX;
+                const deltaY = e.touches[0].clientY - startY;
+                const rotation = deltaX * 0.05;
+                card.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${rotation}deg)`;
+
+                if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                    if (deltaX > 0) {
+                        card.style.opacity = Math.min(deltaX / 100, 1);
+                        card.style.borderColor = '#10b981';
+                    } else {
+                        card.style.opacity = Math.min(-deltaX / 100, 1);
+                        card.style.borderColor = '#ef4444';
+                    }
+                }
+            });
+
+            container.addEventListener('touchend', function (e) {
+                const card = container.querySelector('.swipe-card');
+                if (card) {
+                    card.style.transform = '';
+                    card.style.opacity = '1';
+                    card.style.borderColor = 'transparent';
+                }
+            });
+        }
+
+        function animateSwipe(direction) {
+            const container = document.getElementById('swipeContainer');
+            const card = container.querySelector('.swipe-card');
+            if (!card) return;
+
+            const color = direction === 'RIGHT' ? '#10b981' :
+                direction === 'LEFT' ? '#ef4444' :
+                    direction === 'UP' ? '#f59e0b' : '#6b7280';
+
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 4rem;
+                color: ${color};
+                opacity: 0.8;
+                border-radius: 20px;
+                z-index: 10;
+                background: rgba(255,255,255,0.3);
+            `;
+
+            if (direction === 'RIGHT') overlay.innerHTML = '<i class="fas fa-heart"></i>';
+            else if (direction === 'LEFT') overlay.innerHTML = '<i class="fas fa-times"></i>';
+            else if (direction === 'UP') overlay.innerHTML = '<i class="fas fa-star"></i>';
+
+            card.style.position = 'relative';
+            card.appendChild(overlay);
+            setTimeout(() => overlay.remove(), 200);
+        }
+
+        const demoCandidates = [
+            {
+                tenantId: 1,
+                userId: 1,
+                firstName: 'Alice',
+                lastName: 'Smith',
+                age: 28,
+                employmentType: 'FULL_TIME',
+                incomeRange: 'MEDIUM',
+                isVerified: true,
+                bio: 'Professional looking for a clean, quiet apartment. I work remotely and value a good neighborhood.',
+                socialProfiles: [],
+                rankingScore: 85.5,
+                // Additional preview data
+                education: 'Bachelor\'s in Marketing',
+                pets: 'None',
+                smoking: false,
+                moveInDate: '2026-04-01'
+            },
+            {
+                tenantId: 2,
+                userId: 2,
+                firstName: 'Bob',
+                lastName: 'Johnson',
+                age: 32,
+                employmentType: 'FULL_TIME',
+                incomeRange: 'MEDIUM_HIGH',
+                isVerified: true,
+                bio: 'Active professional who enjoys hiking and fitness. Looking for a place close to downtown.',
+                socialProfiles: [],
+                rankingScore: 78.2,
+                education: 'Master\'s in Engineering',
+                pets: 'Dog',
+                smoking: false,
+                moveInDate: '2026-05-01'
+            },
+            {
+                tenantId: 3,
+                userId: 3,
+                firstName: 'Carol',
+                lastName: 'Williams',
+                age: 26,
+                employmentType: 'PART_TIME',
+                incomeRange: 'LOW',
+                isVerified: false,
+                bio: 'Creative professional who loves art and music. Looking for a vibrant neighborhood with good cafes.',
+                socialProfiles: [],
+                rankingScore: 65.0,
+                education: 'BA in Fine Arts',
+                pets: 'Cat',
+                smoking: false,
+                moveInDate: '2026-04-15'
+            },
+            {
+                tenantId: 4,
+                userId: 4,
+                firstName: 'David',
+                lastName: 'Brown',
+                age: 35,
+                employmentType: 'SELF_EMPLOYED',
+                incomeRange: 'HIGH',
+                isVerified: true,
+                bio: 'Medical professional looking for a quiet, comfortable place. Very clean and respectful.',
+                socialProfiles: [],
+                rankingScore: 92.0,
+                education: 'MD - Internal Medicine',
+                pets: 'None',
+                smoking: false,
+                moveInDate: '2026-04-01'
+            },
+            {
+                tenantId: 5,
+                userId: 5,
+                firstName: 'Emily',
+                lastName: 'Davis',
+                age: 24,
+                employmentType: 'STUDENT',
+                incomeRange: 'LOW',
+                isVerified: true,
+                bio: 'PhD student at the university. Quiet, studious, and looking for a place near campus.',
+                socialProfiles: [],
+                rankingScore: 55.5,
+                education: 'PhD Candidate in Computer Science',
+                pets: 'None',
+                smoking: false,
+                moveInDate: '2026-06-01'
+            }
+        ];
+
+        async function loadCandidates() {
+            try {
+                const response = await HouseHunta.API.swipe.getQueue(currentPage, 20, propertyId);
+
+                if (response && response.candidates && response.candidates.length > 0) {
+                    candidates = response.candidates;
+                    if (response.pagination) {
+                        totalPages = response.pagination.totalPages || 1;
+                    }
+                } else {
+                    console.log('API returned empty, using demo data');
+                    candidates = demoCandidates;
+                }
+            } catch (error) {
+                console.error('Error loading candidates:', error);
+                candidates = demoCandidates;
+            }
+
+            if (candidates.length > 0) {
+                renderCard();
+            } else {
+                showEmptyState();
+            }
+        }
+
+        function renderCard() {
+            const container = document.getElementById('swipeContainer');
+            const candidate = candidates[currentIndex];
+
+            if (!candidate) {
+                showEmptyState();
+                return;
+            }
+
+            const name = `${candidate.firstName || ''} ${candidate.lastName || ''}`.trim();
+            const avatar = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            const age = candidate.age || 'N/A';
+            const employment = formatEmploymentType(candidate.employmentType);
+            const income = formatIncomeRange(candidate.incomeRange);
+
+            let socialLinksHtml = '';
+            if (candidate.socialProfiles && candidate.socialProfiles.length > 0) {
+                socialLinksHtml = '<div class="social-links">' +
+                    candidate.socialProfiles.map(sp => {
+                        const icon = getSocialIcon(sp.platform);
+                        return `<a href="${sp.profileUrl || '#'}" class="social-link" title="${sp.platform}" target="_blank">
+                            <i class="${icon}"></i>
+                        </a>`;
+                    }).join('') +
+                    '</div>';
+            }
+
+            // Build preview section if additional data exists
+            let previewHtml = '';
+            if (candidate.education || candidate.pets || candidate.moveInDate) {
+                previewHtml = `
+                    <button class="preview-toggle" onclick="togglePreview()">
+                        <i class="fas fa-chevron-down"></i> View Full Profile
+                    </button>
+                    <div class="tenant-preview" id="tenantPreview">
+                        ${candidate.education ? `
+                        <div class="preview-section">
+                            <div class="preview-label">Education</div>
+                            <div class="preview-value">${candidate.education}</div>
+                        </div>
+                        ` : ''}
+                        ${candidate.pets !== undefined ? `
+                        <div class="preview-section">
+                            <div class="preview-label">Pets</div>
+                            <div class="preview-value">${candidate.pets || 'None'}</div>
+                        </div>
+                        ` : ''}
+                        ${candidate.smoking !== undefined ? `
+                        <div class="preview-section">
+                            <div class="preview-label">Smoking</div>
+                            <div class="preview-value">${candidate.smoking ? 'Yes' : 'No'}</div>
+                        </div>
+                        ` : ''}
+                        ${candidate.moveInDate ? `
+                        <div class="preview-section">
+                            <div class="preview-label">Move-in Date</div>
+                            <div class="preview-value">${new Date(candidate.moveInDate).toLocaleDateString()}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="swipe-card">
+                    <div class="swipe-card-image">
+                        ${avatar}
+                    </div>
+                    <div class="swipe-card-content">
+                        <div class="swipe-card-header">
+                            <span class="swipe-card-name">${name}</span>
+                            <span class="swipe-card-age">${age}</span>
+                            ${candidate.isVerified ? '<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+                        </div>
+                        
+                        <div class="swipe-card-info">
+                            <div class="swipe-card-info-item">
+                                <i class="fas fa-briefcase"></i>
+                                <span>${employment}</span>
+                            </div>
+                            <div class="swipe-card-info-item">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span>${income}</span>
+                            </div>
+                            ${candidate.rankingScore ? `
+                            <div class="swipe-card-info-item">
+                                <i class="fas fa-star"></i>
+                                <span>Score: ${candidate.rankingScore.toFixed(1)}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="swipe-card-bio">
+                            ${candidate.bio || 'No bio available'}
+                        </div>
+                        
+                        ${socialLinksHtml}
+                        ${previewHtml}
+                    </div>
+                </div>
+                
+                <div class="swipe-actions">
+                    <button class="swipe-action reject" onclick="swipe('LEFT')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="swipe-action super-like" onclick="swipe('UP')">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button class="swipe-action like" onclick="swipe('RIGHT')">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function togglePreview() {
+            const preview = document.getElementById('tenantPreview');
+            const btn = document.querySelector('.preview-toggle');
+            const isExpanded = preview.classList.toggle('expanded');
+
+            btn.innerHTML = isExpanded
+                ? '<i class="fas fa-chevron-up"></i> Hide Profile'
+                : '<i class="fas fa-chevron-down"></i> View Full Profile';
+        }
+
+        function formatEmploymentType(type) {
+            if (!type) return 'N/A';
+            const formatMap = {
+                'FULL_TIME': 'Full-time Employee',
+                'PART_TIME': 'Part-time Employee',
+                'SELF_EMPLOYED': 'Self-employed',
+                'FREELANCER': 'Freelancer',
+                'STUDENT': 'Student',
+                'RETIRED': 'Retired',
+                'UNEMPLOYED': 'Unemployed'
+            };
+            return formatMap[type] || type;
+        }
+
+        function formatIncomeRange(range) {
+            if (!range) return 'N/A';
+            const formatMap = {
+                'VERY_LOW': 'Under $20,000',
+                'LOW': '$20,000 - $40,000',
+                'MEDIUM': '$40,000 - $70,000',
+                'MEDIUM_HIGH': '$70,000 - $100,000',
+                'HIGH': '$100,000 - $150,000',
+                'VERY_HIGH': 'Over $150,000'
+            };
+            return formatMap[range] || range;
+        }
+
+        function getSocialIcon(platform) {
+            const icons = {
+                'FACEBOOK': 'fab fa-facebook-f',
+                'TWITTER': 'fab fa-twitter',
+                'INSTAGRAM': 'fab fa-instagram',
+                'LINKEDIN': 'fab fa-linkedin-in',
+                'WHATSAPP': 'fab fa-whatsapp',
+                'TIKTOK': 'fab fa-tiktok'
+            };
+            return icons[platform?.toUpperCase()] || 'fas fa-link';
+        }
+
+        async function swipe(direction) {
+            const candidate = candidates[currentIndex];
+            if (!candidate) return;
+
+            try {
+                const propertyIdToUse = propertyId || 1;
+                await HouseHunta.API.swipe.swipe(
+                    candidate.tenantId || candidate.userId,
+                    propertyIdToUse,
+                    direction
+                );
+            } catch (error) {
+                console.log('Demo mode - simulating swipe', error);
+            }
+
+            if (direction === 'RIGHT' && Math.random() > 0.5) {
+                showMatchModal(candidate);
+            }
+
+            currentIndex++;
+
+            if (currentIndex < candidates.length) {
+                renderCard();
+            } else if (currentPage < totalPages) {
+                currentPage++;
+                loadCandidates();
+            } else {
+                showEmptyState();
+            }
+        }
+
+        function showMatchModal(candidate) {
+            const name = `${candidate.firstName || ''} ${candidate.lastName || ''}`.trim();
+            const avatar = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            document.getElementById('matchAvatar').textContent = avatar;
+            document.getElementById('matchModal').classList.add('active');
+        }
+
+        function closeMatchModal() {
+            document.getElementById('matchModal').classList.remove('active');
+        }
+
+        function sendMessage() {
+            window.location.href = 'chat.html';
+        }
+
+        function showEmptyState() {
+            document.getElementById('swipeContainer').style.display = 'none';
+            document.getElementById('swipeEmpty').style.display = 'block';
+        }
+
+        function loadMoreCandidates() {
+            currentIndex = 0;
+            document.getElementById('swipeContainer').style.display = 'flex';
+            document.getElementById('swipeEmpty').style.display = 'none';
+            renderCard();
+        }
+    </script>
+</body>
+
+</html>

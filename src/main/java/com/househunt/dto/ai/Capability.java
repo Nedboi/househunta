@@ -1,0 +1,18 @@
+package com.househunt.dto.ai;
+
+public enum Capability {
+    TEXT_GENERATION,
+    SYSTEM_PROMPTS,
+    MULTI_MESSAGE_CONVERSATION,
+    STRUCTURED_JSON,
+    JSON_SCHEMA_ENFORCEMENT,
+    STREAMING,
+    TEMPERATURE,
+    MAX_TOKENS,
+    TOP_P,
+    STOP_SEQUENCES,
+    IMAGE_INPUTS,
+    TOOL_CALLING,
+    REASONING,
+    EMBEDDINGS
+}

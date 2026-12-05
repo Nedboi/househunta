@@ -1,0 +1,51 @@
+{
+  "name": "HouseHunta",
+  "slug": "househunta",
+  "platforms": ["ios", "android"],
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "icon": "./assets/icon.png",
+  "userInterfaceStyle": "dark",
+  "splash": {
+    "image": "./assets/splash.png",
+    "resizeMode": "contain",
+    "backgroundColor": "#0f172a"
+  },
+  "assetBundlePatterns": ["**/*"],
+  "ios": {
+    "supportsTablet": false,
+    "bundleIdentifier": "com.househunt.app",
+    "buildNumber": "1",
+    "infoPlist": {
+      "UIBackgroundModes": ["fetch", "remote-notification"],
+      "NSCameraUsageDescription": "Camera is used to upload property photos",
+      "NSLocationWhenInUseUsageDescription": "Location is used to find properties near you",
+      "NSPhotoLibraryUsageDescription": "Photo library is used to upload property photos"
+    }
+  },
+  "android": {
+    "package": "com.househunt.app",
+    "versionCode": 1,
+    "permissions": [
+      "CAMERA",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_COARSE_LOCATION",
+      "INTERNET",
+      "ACCESS_NETWORK_STATE"
+    ],
+    "googleServicesFile": "./google-services.json",
+    "edgeToEdge": true
+  },
+  "web": {
+    "favicon": "./assets/favicon.png",
+    "bundler": "metro"
+  },
+  "extra": {
+    "apiUrl": "https://househunta-api.com.ng/api/v1",
+    "androidClientId": "YOUR_ANDROID_CLIENT_ID",
+    "iosClientId": "YOUR_IOS_CLIENT_ID"
+  },
+  "_internal": {
+    "sdkVersion": "0.74.0"
+  }
+}

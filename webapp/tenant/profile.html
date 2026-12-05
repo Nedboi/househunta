@@ -1,0 +1,554 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Profile - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .profile-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            padding: 2rem 0;
+            color: white;
+        }
+
+        .profile-container {
+            max-width: 800px;
+            margin: -3rem auto 2rem;
+            padding: 0 1rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .profile-avatar-section {
+            text-align: center;
+            padding: 2rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .avatar-upload {
+            position: relative;
+            display: inline-block;
+        }
+
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #9ca3af;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            border: 3px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-upload-btn:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        .avatar-upload input {
+            display: none;
+        }
+
+        .profile-form {
+            padding: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-section-title i {
+            color: #2563eb;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-input-icon {
+            position: relative;
+        }
+
+        .form-input-icon i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .form-input-icon input,
+        .form-input-icon select {
+            padding-left: 2.5rem;
+        }
+
+        /* Checkbox group */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: #2563eb;
+        }
+
+        .checkbox-item.checked {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .checkbox-item input {
+            display: none;
+        }
+
+        .checkbox-item .check-icon {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item.checked .check-icon {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+
+        .checkbox-item.checked .check-icon i {
+            font-size: 0.7rem;
+        }
+
+        /* Amenities */
+        .amenities-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .amenity-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .amenity-item:hover {
+            border-color: #2563eb;
+        }
+
+        .amenity-item.selected {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .amenity-item i {
+            color: #6b7280;
+        }
+
+        .amenity-item.selected i {
+            color: #2563eb;
+        }
+
+        /* Form actions */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .btn-skip {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-skip:hover {
+            border-color: #9ca3af;
+            color: #4b5563;
+        }
+
+        .btn-save {
+            padding: 0.75rem 2rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .amenities-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-page">
+        <!-- Header -->
+        <div class="profile-header">
+            <div class="container">
+                <h1 style="font-size: 1.5rem; font-weight: 700;">Create Your Profile</h1>
+                <p style="opacity: 0.9; margin-top: 0.5rem;">Help landlords get to know you better</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="profile-container">
+            <div class="profile-card">
+                <!-- Avatar Upload -->
+                <div class="profile-avatar-section">
+                    <div class="avatar-upload">
+                        <div class="avatar-preview" id="avatarPreview">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <label class="avatar-upload-btn">
+                            <i class="fas fa-camera"></i>
+                            <input type="file" accept="image/*" onchange="handleAvatarUpload(event)">
+                        </label>
+                    </div>
+                    <p style="margin-top: 1rem; color: #6b7280; font-size: 0.875rem;">Upload a profile photo</p>
+                </div>
+
+                <!-- Profile Form -->
+                <form class="profile-form" id="profileForm" onsubmit="handleSubmit(event)">
+                    <!-- Personal Info -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-user"></i> Personal Information
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-input" name="fullName" required
+                                    placeholder="Enter your full name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" class="form-input" name="dateOfBirth" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" name="gender" required>
+                                    <option value="">Select gender</option>
+                                    <option value="MALE">Male</option>
+                                    <option value="FEMALE">Female</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Marital Status</label>
+                                <select class="form-select" name="maritalStatus" required>
+                                    <option value="">Select status</option>
+                                    <option value="SINGLE">Single</option>
+                                    <option value="MARRIED">Married</option>
+                                    <option value="DIVORCED">Divorced</option>
+                                    <option value="WIDOWED">Widowed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employment Info -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-briefcase"></i> Employment Information
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Employment Type</label>
+                                <select class="form-select" name="employmentType" required>
+                                    <option value="">Select type</option>
+                                    <option value="EMPLOYED">Employed</option>
+                                    <option value="SELF_EMPLOYED">Self Employed</option>
+                                    <option value="FREELANCER">Freelancer</option>
+                                    <option value="STUDENT">Student</option>
+                                    <option value="UNEMPLOYED">Unemployed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Monthly Income</label>
+                                <select class="form-select" name="incomeRange" required>
+                                    <option value="">Select range</option>
+                                    <option value="0-100000">₦0 - ₦100,000</option>
+                                    <option value="100000-300000">₦100,000 - ₦300,000</option>
+                                    <option value="300000-500000">₦300,000 - ₦500,000</option>
+                                    <option value="500000-1000000">₦500,000 - ₦1,000,000</option>
+                                    <option value="1000000+">₦1,000,000+</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-group-full">
+                                <label class="form-label">Employer/Company Name</label>
+                                <input type="text" class="form-input" name="employer"
+                                    placeholder="Enter your employer name">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-graduation-cap"></i> Education
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Education Level</label>
+                                <select class="form-select" name="educationLevel" required>
+                                    <option value="">Select level</option>
+                                    <option value="HIGH_SCHOOL">High School</option>
+                                    <option value="DIPLOMA">Diploma</option>
+                                    <option value="BACHELOR">Bachelor's Degree</option>
+                                    <option value="MASTER">Master's Degree</option>
+                                    <option value="DOCTORATE">Doctorate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Field of Study</label>
+                                <input type="text" class="form-input" name="fieldOfStudy"
+                                    placeholder="e.g. Computer Science">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-heart"></i> Lifestyle Preferences
+                        </h3>
+                        <label class="form-label">Do you have pets?</label>
+                        <div class="checkbox-group" style="margin-bottom: 1rem;">
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" name="pets" value="none">
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>No pets</span>
+                            </label>
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" name="pets" value="dog">
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>Dog</span>
+                            </label>
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" name="pets" value="cat">
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>Cat</span>
+                            </label>
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" name="pets" value="other">
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>Other</span>
+                            </label>
+                        </div>
+
+                        <label class="form-label">Do you smoke?</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="radio" name="smoking" value="no" checked>
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>No</span>
+                            </label>
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="radio" name="smoking" value="yes">
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>Yes</span>
+                            </label>
+                            <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="radio" name="smoking" value="occasionally">
+                                <span class="check-icon"><i class="fas fa-check"></i></span>
+                                <span>Occasionally</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- About Me -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-comment"></i> About You
+                        </h3>
+                        <div class="form-group">
+                            <label class="form-label">Tell landlords about yourself</label>
+                            <textarea class="form-textarea" name="bio" rows="4"
+                                placeholder="Share your interests, hobbies, and what makes you a great tenant..."></textarea>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn-skip" onclick="skipProfile()">
+                        Skip for now
+                    </button>
+                    <button type="submit" form="profileForm" class="btn-save">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let avatarFile = null;
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                avatarFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('avatarPreview').innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function toggleCheckbox(element) {
+            const checkbox = element.querySelector('input[type="checkbox"], input[type="radio"]');
+            if (checkbox.type === 'radio') {
+                // For radio buttons, uncheck others in the same group
+                const siblings = element.parentElement.querySelectorAll('.checkbox-item');
+                siblings.forEach(sib => sib.classList.remove('checked'));
+            }
+            element.classList.toggle('checked');
+            checkbox.checked = element.classList.contains('checked');
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const formData = new FormData(form);
+
+            // Collect checkbox values
+            const pets = [];
+            form.querySelectorAll('input[name="pets"]:checked').forEach(cb => {
+                pets.push(cb.value);
+            });
+
+            const profileData = {
+                fullName: formData.get('fullName'),
+                dateOfBirth: formData.get('dateOfBirth'),
+                gender: formData.get('gender'),
+                maritalStatus: formData.get('maritalStatus'),
+                employmentType: formData.get('employmentType'),
+                incomeRange: formData.get('incomeRange'),
+                employer: formData.get('employer'),
+                educationLevel: formData.get('educationLevel'),
+                fieldOfStudy: formData.get('fieldOfStudy'),
+                pets: pets,
+                smoking: form.querySelector('input[name="smoking"]:checked')?.value,
+                bio: formData.get('bio')
+            };
+
+            try {
+                // Save to API
+                const response = await HouseHunta.API.settings.updateTenantProfile(profileData);
+
+                alert('Profile saved successfully!');
+                window.location.href = 'social-profiles.html';
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                // Continue anyway for demo
+                alert('Profile saved! (Demo mode)');
+                window.location.href = 'social-profiles.html';
+            }
+        }
+
+        function skipProfile() {
+            window.location.href = 'properties.html';
+        }
+    </script>
+</body>
+
+</html>

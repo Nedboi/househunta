@@ -1,0 +1,532 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matches - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .matches-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .sidebar-item .badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        /* Matches Grid */
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .match-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .match-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .match-header {
+            position: relative;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .match-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2563eb;
+            border: 4px solid white;
+        }
+
+        .match-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .match-content {
+            padding: 1.5rem;
+        }
+
+        .match-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .match-info {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .match-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .match-info-item i {
+            color: #2563eb;
+        }
+
+        .match-property {
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .match-property-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.875rem;
+        }
+
+        .match-property-price {
+            color: #2563eb;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .match-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-message {
+            flex: 1;
+            padding: 0.75rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-message:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-profile {
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .btn-profile:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="matches-page">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="properties.html" class="sidebar-item">Properties</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Talent Search</div>
+                    <a href="swipe.html" class="sidebar-item">Discover Tenants</a>
+                    <a href="matches.html" class="sidebar-item active">
+                        <i class="fas fa-heart"></i> Matches
+                    </a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Communication</div>
+                    <a href="chat.html" class="sidebar-item">Messages</a>
+                    <a href="applications.html" class="sidebar-item">Applications</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Settings</div>
+                    <a href="preferences.html" class="sidebar-item">Preferences</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Your Matches</h1>
+                <p class="page-subtitle">Tenants who liked your properties and you liked back</p>
+            </div>
+
+            <!-- Sorting and Filtering -->
+            <div class="match-filters" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <div class="filter-group">
+                    <label style="font-size: 0.875rem; color: #6b7280; margin-right: 0.5rem;">Sort by:</label>
+                    <select id="sortBy" onchange="sortMatches()"
+                        style="padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <option value="date">Match Date (Newest)</option>
+                        <option value="date_old">Match Date (Oldest)</option>
+                        <option value="name">Name (A-Z)</option>
+                        <option value="score">Compatibility Score</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label style="font-size: 0.875rem; color: #6b7280; margin-right: 0.5rem;">Property:</label>
+                    <select id="propertyFilter" onchange="filterMatches()"
+                        style="padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <option value="">All Properties</option>
+                        <option value="Modern Downtown Apartment">Modern Downtown Apartment</option>
+                        <option value="Cozy Suburban House">Cozy Suburban House</option>
+                        <option value="Luxury Waterfront Condo">Luxury Waterfront Condo</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <input type="text" id="searchMatches" placeholder="Search by name..." oninput="searchMatches()"
+                        style="padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 8px; width: 200px;">
+                </div>
+            </div>
+
+            <div class="matches-grid" id="matchesGrid">
+                <!-- Matches will be loaded here -->
+            </div>
+
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-heart-broken"></i>
+                <h3>No matches yet</h3>
+                <p>Start swiping on tenants to find your perfect match!</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let matches = [];
+
+        const demoMatches = [
+            {
+                id: '1',
+                name: 'Alice Smith',
+                age: 28,
+                employment: 'Software Engineer',
+                income: '₦8,500,000/year',
+                avatar: 'AS',
+                property: 'Modern Downtown Apartment',
+                price: 1500,
+                matchedDate: '2 days ago'
+            },
+            {
+                id: '2',
+                name: 'Bob Johnson',
+                age: 32,
+                employment: 'Marketing Manager',
+                income: '₦7,500,000/year',
+                avatar: 'BJ',
+                property: 'Cozy Suburban House',
+                price: 2200,
+                matchedDate: '1 week ago'
+            },
+            {
+                id: '3',
+                name: 'David Brown',
+                age: 35,
+                employment: 'Doctor',
+                income: '₦15,000,000/year',
+                avatar: 'DB',
+                property: 'Luxury Waterfront Condo',
+                price: 3500,
+                matchedDate: '2 weeks ago'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMatches();
+        });
+
+        async function loadMatches() {
+            try {
+                const response = await HouseHunta.API.swipe.getMatches();
+                matches = response || demoMatches;
+                currentMatches = [...matches];
+            } catch (error) {
+                matches = demoMatches;
+                currentMatches = [...demoMatches];
+            }
+
+            renderMatches();
+        }
+
+        function renderMatches() {
+            const grid = document.getElementById('matchesGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (matches.length === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            empty.style.display = 'none';
+
+            grid.innerHTML = matches.map(match => `
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="match-avatar">${match.avatar}</div>
+                        <div class="match-badge">
+                            <i class="fas fa-check"></i>
+                            Matched
+                        </div>
+                    </div>
+                    <div class="match-content">
+                        <h3 class="match-name">${match.name}, ${match.age}</h3>
+                        <div class="match-info">
+                            <div class="match-info-item">
+                                <i class="fas fa-briefcase"></i>
+                                ${match.employment}
+                            </div>
+                            <div class="match-info-item">
+                                <i class="fas fa-dollar-sign"></i>
+                                ${match.income}
+                            </div>
+                        </div>
+                        <div class="match-property">
+                            <div class="match-property-name">${match.property}</div>
+                            <div class="match-property-price">$${match.price}/month</div>
+                        </div>
+                        <div class="match-actions">
+                            <button class="btn-profile" onclick="viewProfile('${match.id}')">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <button class="btn-message" onclick="messageMatch('${match.id}', '${match.name}')">
+                                <i class="fas fa-comment"></i> Message
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewProfile(matchId) {
+            alert('View profile coming soon!');
+        }
+
+        function messageMatch(matchId, name) {
+            window.location.href = 'chat.html';
+        }
+
+        let currentMatches = [];
+
+        function sortMatches() {
+            const sortBy = document.getElementById('sortBy').value;
+
+            switch (sortBy) {
+                case 'date':
+                    // Already sorted by date desc by default
+                    break;
+                case 'date_old':
+                    currentMatches.reverse();
+                    break;
+                case 'name':
+                    currentMatches.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'score':
+                    // Would sort by ranking score if available
+                    currentMatches.sort((a, b) => (b.score || 0) - (a.score || 0));
+                    break;
+            }
+
+            renderMatches();
+        }
+
+        function filterMatches() {
+            const property = document.getElementById('propertyFilter').value;
+
+            if (!property) {
+                currentMatches = [...demoMatches];
+            } else {
+                currentMatches = demoMatches.filter(m => m.property === property);
+            }
+
+            renderMatches();
+        }
+
+        function searchMatches() {
+            const query = document.getElementById('searchMatches').value.toLowerCase();
+
+            if (!query) {
+                currentMatches = [...demoMatches];
+            } else {
+                currentMatches = demoMatches.filter(m =>
+                    m.name.toLowerCase().includes(query) ||
+                    m.employment.toLowerCase().includes(query)
+                );
+            }
+
+            renderMatches();
+        }
+    </script>
+</body>
+
+</html>

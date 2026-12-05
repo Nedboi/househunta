@@ -1,0 +1,68 @@
+{
+	"folders": [
+		{
+			"path": "../../../../../../.."
+		},
+		{
+			"path": "../../../../../../../../New folder/rapidok-main"
+		},
+		{
+			"path": "../../../../../../../../New folder/tiktok-dlp-main"
+		},
+		{
+			"path": "../../../../../../../../New folder/tiktok-library-main"
+		},
+		{
+			"path": "../../../../../../../../New folder/tiktok-research-tools-main"
+		},
+		{
+			"path": "../../../../../../../../New folder/tt-dlp-main"
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "automatic",
+		"java.configuration.updateBuildConfiguration": "automatic",
+		"chat.tools.terminal.autoApprove": {
+			"/^\\$env:DB_USERNAME=\"hunta\" ; \\$env:DB_PASSWORD=\"835568Io!\" ; \\$env:DB_HOST=\"localhost\" ; \\$env:DB_PORT=\"3306\" ; \\$env:DB_NAME=\"househunta\" ; \\$env:JWT_SECRET=\"4ZeXzDlv9iiMOhDZY4ueoO2DclOoWflzDDs7puU\\+d8n9vejLusOY4kj5XaV6MkgI0e6/s5xAbvuDFgAGG6UDKA==\" ; \\$env:WHATSAPP_PHONE_NUMBER_ID=\"dummy\" ; \\$env:WHATSAPP_ACCESS_TOKEN=\"dummy\" ; \\$env:WHATSAPP_BUSINESS_PHONE=\"dummy\" ; \\$env:GOOGLE_CLIENT_ID=\"dummy\" ; \\$env:GOOGLE_CLIENT_SECRET=\"dummy\" ; \\.\\\\mvnw\\.cmd spring-boot:run$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^\\$env:JAVA_HOME=\"C:\\\\Users\\\\flyte\\\\\\.jdks\\\\ms-21\\.0\\.7\" ; \\.\\\\mvnw\\.cmd flyway:repair \"-Dflyway\\.url=jdbc:mysql://localhost:3306/househunta\\?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC\" \"-Dflyway\\.user=hunta\" \"-Dflyway\\.password=835568Io!\" 2>&1$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql\\.exe\" -uhunta \"-p835568Io!\" househunta -e \"SELECT VERSION\\(\\); DELETE FROM flyway_schema_history WHERE success = 0; SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS property_applications; SET FOREIGN_KEY_CHECKS=1; SELECT 'cleaned' AS status;\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^\\$env:JAVA_HOME=\"C:\\\\Users\\\\flyte\\\\\\.jdks\\\\ms-21\\.0\\.7\" ; \\$env:DB_USERNAME=\"hunta\" ; \\$env:DB_PASSWORD=\"835568Io!\" ; \\$env:DB_HOST=\"localhost\" ; \\$env:DB_PORT=\"3306\" ; \\$env:DB_NAME=\"househunta\" ; \\$env:JWT_SECRET=\"4ZeXzDlv9iiMOhDZY4ueoO2DclOoWflzDDs7puU\\+d8n9vejLusOY4kj5XaV6MkgI0e6/s5xAbvuDFgAGG6UDKA==\" ; \\$env:WHATSAPP_PHONE_NUMBER_ID=\"dummy\" ; \\$env:WHATSAPP_ACCESS_TOKEN=\"dummy\" ; \\$env:WHATSAPP_BUSINESS_PHONE=\"dummy\" ; \\$env:GOOGLE_CLIENT_ID=\"dummy\" ; \\$env:GOOGLE_CLIENT_SECRET=\"dummy\" ; \\.\\\\mvnw\\.cmd spring-boot:run$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql\\.exe\" -uhunta \"-p835568Io!\" househunta -e \"SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank; SHOW TABLES;\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql\\.exe\" -uhunta \"-p835568Io!\" househunta -e \"SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA\\.COLUMNS WHERE TABLE_SCHEMA='househunta' AND COLUMN_NAME='is_deleted' ORDER BY TABLE_NAME;\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql\\.exe\" -uhunta \"-p835568Io!\" -e \"DROP DATABASE IF EXISTS househunta; CREATE DATABASE househunta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^\\$dir = \"C:\\\\xampp\\\\htdocs\\\\househunt\\\\src\\\\main\\\\resources\\\\db\\\\migration\"\nGet-ChildItem \"\\$dir\\\\\\*\\.sql\" \\| Where-Object \\{ \\$_\\.Name -ne \"REPAIR_FLYWAY_HISTORY\\.sql\" \\} \\| ForEach-Object \\{\n    \\$content = Get-Content \\$_\\.FullName -Raw\n    \\$updated = \\$content `\n        -replace 'ADD COLUMN \\(\\?!IF NOT EXISTS\\)', 'ADD COLUMN IF NOT EXISTS ' `\n        -replace 'CREATE INDEX \\(\\?!IF NOT EXISTS\\)', 'CREATE INDEX IF NOT EXISTS ' `\n        -replace 'CREATE UNIQUE INDEX \\(\\?!IF NOT EXISTS\\)', 'CREATE UNIQUE INDEX IF NOT EXISTS '\n    if \\(\\$content -ne \\$updated\\) \\{\n        Set-Content \\$_\\.FullName \\$updated -NoNewline\n        Write-Host \"Fixed: \\$\\(\\$_\\.Name\\)\"\n    \\}\n\\}$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql\\.exe\" -uhunta \"-p835568Io!\" -e \"DROP DATABASE IF EXISTS househunta; CREATE DATABASE househunta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\" ; Write-Host \"DB reset done\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^Get-ChildItem src\\\\test\\\\java -Recurse -Filter \"\\*\\.java\" \\| Select-Object -First 20 \\| ForEach-Object \\{ \\$_\\.FullName \\}$/": {
+				"approve": true,
+				"matchCommandLine": true
+			}
+		}
+	}
+}

@@ -1,0 +1,875 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Management - HouseHunta Admin</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-user {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #374151;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .sidebar-user-info {
+            flex: 1;
+        }
+
+        .sidebar-user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .sidebar-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-add-agent {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-agent:hover {
+            background: #1d4ed8;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-icon.green {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .stat-icon.yellow {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .stat-icon.red {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Sections */
+        .dashboard-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .section-link {
+            color: #2563eb;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        /* Agents Grid */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .agent-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .agent-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-company {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #2563eb;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+
+        .agent-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .agent-status.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .agent-status.inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .agent-stats {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .agent-stat {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .agent-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .agent-stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .agent-properties {
+            margin: 1rem 0;
+        }
+
+        .agent-properties-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .agent-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+        }
+
+        .filter-tab.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: #f3f4f6;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">AD</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name">Admin User</div>
+                        <div class="sidebar-user-role">Administrator</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="dashboard.html" class="sidebar-item">
+                        <i class="fas fa-th-large"></i>
+                        Dashboard
+                    </a>
+                    <a href="users.html" class="sidebar-item">
+                        <i class="fas fa-users"></i>
+                        Users
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Management</div>
+                    <a href="agents.html" class="sidebar-item active">
+                        <i class="fas fa-user-tie"></i>
+                        Agents
+                    </a>
+                    <a href="properties.html" class="sidebar-item">
+                        <i class="fas fa-building"></i>
+                        Properties
+                    </a>
+                    <a href="assignments.html" class="sidebar-item">
+                        <i class="fas fa-link"></i>
+                        Assignments
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Reports</div>
+                    <a href="analytics.html" class="sidebar-item">
+                        <i class="fas fa-chart-bar"></i>
+                        Analytics
+                    </a>
+                    <a href="logs.html" class="sidebar-item">
+                        <i class="fas fa-list"></i>
+                        Activity Logs
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Settings</div>
+                    <a href="settings.html" class="sidebar-item">
+                        <i class="fas fa-cog"></i>
+                        System Settings
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Agent Management</h1>
+                    <p class="page-subtitle">Manage property agents and their assignments</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-add-agent" onclick="openAddAgentModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Agent
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Total Agents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value">20</div>
+                    <div class="stat-label">Active Agents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon yellow">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Pending Verification</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">Properties Assigned</div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterAgents('all')">All Agents</button>
+                <button class="filter-tab" onclick="filterAgents('active')">Active</button>
+                <button class="filter-tab" onclick="filterAgents('pending')">Pending</button>
+                <button class="filter-tab" onclick="filterAgents('inactive')">Inactive</button>
+            </div>
+
+            <!-- Agents Grid -->
+            <div class="agents-grid" id="agentsList">
+                <!-- Agent Card 1 -->
+                <div class="agent-card">
+                    <div class="agent-header">
+                        <div class="agent-avatar">SA</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Sarah Agent</div>
+                            <div class="agent-company">Premier Realty</div>
+                            <span class="agent-verified"><i class="fas fa-check-circle"></i> Verified</span>
+                        </div>
+                        <span class="agent-status active"><i class="fas fa-circle"></i> Active</span>
+                    </div>
+                    <div class="agent-stats">
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">12</div>
+                            <div class="agent-stat-label">Properties</div>
+                        </div>
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">45</div>
+                            <div class="agent-stat-label">Appointments</div>
+                        </div>
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">4.9</div>
+                            <div class="agent-stat-label">Rating</div>
+                        </div>
+                    </div>
+                    <div class="agent-properties">
+                        <div class="agent-properties-title">Assigned Properties:</div>
+                        <span class="property-tag"><i class="fas fa-building"></i> Downtown Apartment</span>
+                        <span class="property-tag"><i class="fas fa-home"></i> Sunset Villa</span>
+                        <span class="property-tag"><i class="fas fa-building"></i> City Loft</span>
+                    </div>
+                    <div class="agent-actions">
+                        <button class="btn btn-outline btn-sm" onclick="editAgent(1)">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-primary btn-sm" onclick="viewAgentDetails(1)">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deactivateAgent(1)">
+                            <i class="fas fa-ban"></i> Deactivate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Agent Card 2 -->
+                <div class="agent-card">
+                    <div class="agent-header">
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">MA
+                        </div>
+                        <div class="agent-info">
+                            <div class="agent-name">Michael Agent</div>
+                            <div class="agent-company">City Properties</div>
+                            <span class="agent-verified"><i class="fas fa-check-circle"></i> Verified</span>
+                        </div>
+                        <span class="agent-status active"><i class="fas fa-circle"></i> Active</span>
+                    </div>
+                    <div class="agent-stats">
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">8</div>
+                            <div class="agent-stat-label">Properties</div>
+                        </div>
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">32</div>
+                            <div class="agent-stat-label">Appointments</div>
+                        </div>
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">4.7</div>
+                            <div class="agent-stat-label">Rating</div>
+                        </div>
+                    </div>
+                    <div class="agent-properties">
+                        <div class="agent-properties-title">Assigned Properties:</div>
+                        <span class="property-tag"><i class="fas fa-home"></i> Garden House</span>
+                        <span class="property-tag"><i class="fas fa-building"></i> Market Street Flat</span>
+                    </div>
+                    <div class="agent-actions">
+                        <button class="btn btn-outline btn-sm" onclick="editAgent(2)">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-primary btn-sm" onclick="viewAgentDetails(2)">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deactivateAgent(2)">
+                            <i class="fas fa-ban"></i> Deactivate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Agent Card 3 - Pending -->
+                <div class="agent-card">
+                    <div class="agent-header">
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">JA
+                        </div>
+                        <div class="agent-info">
+                            <div class="agent-name">Jennifer Agent</div>
+                            <div class="agent-company">Home Finders Inc</div>
+                        </div>
+                        <span class="agent-status inactive"><i class="fas fa-circle"></i> Pending</span>
+                    </div>
+                    <div class="agent-stats">
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">0</div>
+                            <div class="agent-stat-label">Properties</div>
+                        </div>
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">0</div>
+                            <div class="agent-stat-label">Appointments</div>
+                        </div>
+                        <div class="agent-stat">
+                            <div class="agent-stat-value">-</div>
+                            <div class="agent-stat-label">Rating</div>
+                        </div>
+                    </div>
+                    <div class="agent-properties">
+                        <div class="agent-properties-title">Status:</div>
+                        <span style="font-size: 0.875rem; color: #f59e0b;"><i class="fas fa-clock"></i> Awaiting
+                            verification documents</span>
+                    </div>
+                    <div class="agent-actions">
+                        <button class="btn btn-success btn-sm" onclick="verifyAgent(3)">
+                            <i class="fas fa-check"></i> Verify
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="viewAgentDetails(3)">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectAgent(3)">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Agent Modal -->
+    <div class="modal-overlay" id="addAgentModal" style="display: none;">
+        <div class="modal"
+            style="max-width: 600px; margin: auto; background: white; border-radius: 16px; padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 700; color: #1f2937;">Add New Agent</h2>
+                <button onclick="closeAddAgentModal()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6b7280;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addAgentForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">First Name *</label>
+                        <input type="text" class="form-input" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name *</label>
+                        <input type="text" class="form-input" name="lastName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-input" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" class="form-input" name="phone">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Company Name</label>
+                    <input type="text" class="form-input" name="companyName">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">License Number</label>
+                    <input type="text" class="form-input" name="licenseNumber">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bio</label>
+                    <textarea class="form-input" name="bio" rows="3"
+                        placeholder="Brief description of the agent..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" onclick="closeAddAgentModal()" class="btn btn-outline"
+                        style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fas fa-plus"></i> Add Agent
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check admin auth
+            if (!HouseHunta.Auth.isLoggedIn()) {
+                window.location.href = '../index.html';
+                return;
+            }
+        });
+
+        function filterAgents(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            // TODO: Filter agents based on status
+        }
+
+        function openAddAgentModal() {
+            document.getElementById('addAgentModal').style.display = 'flex';
+        }
+
+        function closeAddAgentModal() {
+            document.getElementById('addAgentModal').style.display = 'none';
+        }
+
+        function editAgent(id) {
+            alert('Edit agent feature coming soon!');
+        }
+
+        function viewAgentDetails(id) {
+            window.location.href = `agent-details.html?id=${id}`;
+        }
+
+        function deactivateAgent(id) {
+            if (confirm('Are you sure you want to deactivate this agent? Their assigned properties will need to be reassigned.')) {
+                alert('Agent deactivated. Properties have been queued for reassignment.');
+            }
+        }
+
+        function verifyAgent(id) {
+            if (confirm('Verify this agent? They will be able to receive property assignments.')) {
+                alert('Agent verified successfully!');
+            }
+        }
+
+        function rejectAgent(id) {
+            const reason = prompt('Reason for rejection:');
+            if (reason) {
+                alert('Agent application rejected. They will be notified.');
+            }
+        }
+
+        // Form submission
+        document.getElementById('addAgentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            alert(`Agent ${data.firstName} ${data.lastName} added successfully!\n\nThey will receive an email to complete their profile and verification.`);
+            closeAddAgentModal();
+            e.target.reset();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1014 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Details - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .property-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .property-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .property-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .property-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .property-nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .property-nav a {
+            color: #6b7280;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .property-nav a:hover,
+        .property-nav a.active {
+            color: #2563eb;
+        }
+
+        .property-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .property-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        .property-gallery {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .gallery-main {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 5rem;
+            position: relative;
+        }
+
+        .gallery-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-price {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .gallery-thumbnails {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        .gallery-thumb {
+            width: 80px;
+            height: 60px;
+            background: #e5e7eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-thumb:hover,
+        .gallery-thumb.active {
+            border: 2px solid #2563eb;
+        }
+
+        .property-info {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .property-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .property-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .property-price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 1.5rem;
+        }
+
+        .property-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .property-stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+
+        .property-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .property-stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .property-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .property-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .property-description {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .property-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .amenity-tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .property-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .property-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4b5563;
+        }
+
+        .property-feature i {
+            color: #10b981;
+            width: 20px;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-apply {
+            flex: 1;
+            padding: 1rem;
+            background: #10b981;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-apply:hover {
+            background: #059669;
+        }
+
+        .btn-share {
+            padding: 1rem;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 12px;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-share:hover {
+            background: #e5e7eb;
+        }
+
+        .property-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .landlord-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .landlord-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .landlord-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .landlord-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .landlord-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .landlord-details p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .landlord-stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .landlord-stat {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .landlord-stat-value {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .landlord-stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .btn-contact {
+            width: 100%;
+            padding: 0.875rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-contact:hover {
+            background: #1d4ed8;
+        }
+
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-modal.active {
+            display: flex;
+        }
+
+        .share-modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .share-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .share-modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .share-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .share-link-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        .share-link-copy {
+            padding: 0.75rem 1rem;
+            background: #10b981;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .share-options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .share-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .share-option.whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .share-option.twitter {
+            background: #1da1f2;
+            color: white;
+        }
+
+        .share-option.facebook {
+            background: #1877f2;
+            color: white;
+        }
+
+        .share-option.copy {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .share-option:hover {
+            transform: scale(1.1);
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+
+        .loading-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        @media (max-width: 768px) {
+            .property-container {
+                grid-template-columns: 1fr;
+            }
+
+            .property-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .property-features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="property-page">
+        <!-- Header -->
+        <header class="property-header">
+            <div class="property-header-content">
+                <a href="onboarding.html" class="property-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </a>
+                <nav class="property-nav">
+                    <a href="swipe.html">Discover</a>
+                    <a href="matches.html">Matches</a>
+                    <a href="chat.html">Messages</a>
+                    <a href="profile.html">Profile</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="property-main">
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading property details...</p>
+            </div>
+
+            <!-- Property Content -->
+            <div class="property-container" id="propertyContent" style="display: none;">
+                <!-- Left Column: Gallery and Details -->
+                <div class="property-left">
+                    <div class="property-gallery">
+                        <div class="gallery-main" id="galleryMain">
+                            <i class="fas fa-building"></i>
+                            <div class="gallery-price" id="galleryPrice">₦0/month</div>
+                        </div>
+                        <div class="gallery-thumbnails" id="galleryThumbnails">
+                            <div class="gallery-thumb active">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="property-info">
+                        <h1 class="property-title" id="propertyTitle">Property Title</h1>
+                        <span class="property-type-badge" id="propertyTypeBadge">
+                            <i class="fas fa-home"></i> <span id="propertyType">Apartment</span>
+                        </span>
+
+                        <div class="property-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="propertyLocation">Location</span>
+                        </div>
+
+                        <div class="property-price" id="propertyPrice">₦0/month</div>
+
+                        <div class="property-stats" id="propertyStats">
+                            <div class="property-stat">
+                                <span class="property-stat-value" id="bedrooms">0</span>
+                                <span class="property-stat-label">Bedrooms</span>
+                            </div>
+                            <div class="property-stat">
+                                <span class="property-stat-value" id="bathrooms">0</span>
+                                <span class="property-stat-label">Bathrooms</span>
+                            </div>
+                            <div class="property-stat">
+                                <span class="property-stat-value" id="squareFeet">N/A</span>
+                                <span class="property-stat-label">Sq Ft</span>
+                            </div>
+                        </div>
+
+                        <div class="property-section">
+                            <h3 class="property-section-title">Description</h3>
+                            <p class="property-description" id="propertyDescription">
+                                No description available.
+                            </p>
+                        </div>
+
+                        <div class="property-section" id="amenitiesSection" style="display: none;">
+                            <h3 class="property-section-title">Amenities</h3>
+                            <div class="property-amenities" id="propertyAmenities"></div>
+                        </div>
+
+                        <div class="property-section">
+                            <h3 class="property-section-title">Features</h3>
+                            <div class="property-features" id="propertyFeatures"></div>
+                        </div>
+
+                        <div class="property-actions">
+                            <button class="btn-apply" onclick="applyToProperty()">
+                                <i class="fas fa-paper-plane"></i> Apply Now
+                            </button>
+                            <button class="btn-share" onclick="openShareModal()">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Agent Info -->
+                <div class="property-sidebar">
+                    <div class="landlord-card">
+                        <h3 class="landlord-title">Your Property Agent</h3>
+                        <div class="landlord-info">
+                            <div class="landlord-avatar" id="agentAvatar">SA</div>
+                            <div class="landlord-details">
+                                <h4 id="agentName">Sarah Agent</h4>
+                                <p id="agentCompany">Premier Realty</p>
+                                <span class="agent-verified"
+                                    style="display: inline-flex; align-items: center; gap: 0.25rem; background: #2563eb; color: white; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.625rem; font-weight: 600; margin-top: 0.25rem;">
+                                    <i class="fas fa-check-circle"></i> Verified Agent
+                                </span>
+                            </div>
+                        </div>
+                        <div class="landlord-stats">
+                            <div class="landlord-stat">
+                                <span class="landlord-stat-value" id="landlordProperties">0</span>
+                                <span class="landlord-stat-label">Properties</span>
+                            </div>
+                            <div class="landlord-stat">
+                                <span class="landlord-stat-value" id="landlordRating">4.8</span>
+                                <span class="landlord-stat-label">Rating</span>
+                            </div>
+                        </div>
+                        <button class="btn-contact" onclick="contactAgent()">
+                            <i class="fas fa-comment"></i> Chat with Agent
+                        </button>
+                        <button class="btn-schedule-viewing" onclick="scheduleViewing()"
+                            style="width: 100%; margin-top: 0.75rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem 2rem; background: linear-gradient(135deg, #2563eb, #10b981); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);">
+                            <i class="fas fa-calendar-plus"></i>
+                            Schedule a Viewing
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Not Found -->
+            <div class="loading-state" id="notFoundState" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>Property not found</p>
+                <a href="swipe.html" style="color: #10b981; text-decoration: none; font-weight: 600;">
+                    Browse Properties
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-modal-content">
+            <div class="share-modal-header">
+                <h3>Share Property</h3>
+                <button class="share-modal-close" onclick="closeShareModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="share-link-container">
+                <input type="text" class="share-link-input" id="shareLink" readonly>
+                <button class="share-link-copy" onclick="copyShareLink()">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="share-options">
+                <button class="share-option whatsapp" onclick="shareVia('whatsapp')">
+                    <i class="fab fa-whatsapp"></i>
+                </button>
+                <button class="share-option twitter" onclick="shareVia('twitter')">
+                    <i class="fab fa-twitter"></i>
+                </button>
+                <button class="share-option facebook" onclick="shareVia('facebook')">
+                    <i class="fab fa-facebook-f"></i>
+                </button>
+                <button class="share-option copy" onclick="copyShareLink()">
+                    <i class="fas fa-link"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let property = null;
+        let propertyId = null;
+
+        // Demo property data
+        const demoProperty = {
+            id: 1,
+            title: 'Modern Downtown Apartment',
+            propertyType: 'APARTMENT',
+            address: '123 Main Street, Downtown',
+            city: 'San Francisco',
+            state: 'CA',
+            rentAmount: 2500,
+            bedrooms: 2,
+            bathrooms: 2,
+            squareFeet: 1200,
+            description: 'Beautiful modern apartment in the heart of downtown. Features floor-to-ceiling windows, modern kitchen with granite countertops, and in-unit laundry. Walking distance to restaurants, shops, and public transit. The building includes a rooftop terrace with stunning city views, 24/7 security, and a state-of-the-art fitness center.',
+            amenities: ['Parking', 'Gym', 'Pool', 'Laundry', 'Balcony', 'Security', 'Rooftop Terrace', 'Pet Friendly'],
+            isAvailable: true,
+            availableFrom: '2024-04-01',
+            landlord: {
+                id: 101,
+                firstName: 'John',
+                lastName: 'Smith',
+                email: 'john.smith@example.com',
+                createdAt: '2023-01-15T10:00:00Z'
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get property ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            propertyId = urlParams.get('id');
+
+            if (propertyId) {
+                loadPropertyDetails();
+            } else {
+                showNotFound();
+            }
+        });
+
+        async function loadPropertyDetails() {
+            try {
+                // Try to load from API
+                const response = await HouseHunta.API.property.getById(propertyId);
+                if (response && response.data) {
+                    property = response.data;
+                } else {
+                    // Fallback to demo data
+                    property = demoProperty;
+                    property.id = propertyId;
+                }
+            } catch (error) {
+                console.log('Using demo property data:', error);
+                property = demoProperty;
+                property.id = propertyId;
+            }
+
+            renderPropertyDetails();
+        }
+
+        function renderPropertyDetails() {
+            if (!property) {
+                showNotFound();
+                return;
+            }
+
+            // Update page title
+            document.title = `${property.title} - HouseHunta`;
+
+            // Update gallery
+            document.getElementById('galleryPrice').textContent = `$${property.rentAmount?.toLocaleString()}/month`;
+
+            // Update property info
+            document.getElementById('propertyTitle').textContent = property.title || 'Property';
+            document.getElementById('propertyType').textContent = formatPropertyType(property.propertyType);
+            document.getElementById('propertyLocation').textContent = `${property.address || ''}, ${property.city || ''}, ${property.state || ''}`;
+            document.getElementById('propertyPrice').textContent = `$${property.rentAmount?.toLocaleString()}/month`;
+            document.getElementById('bedrooms').textContent = property.bedrooms || 0;
+            document.getElementById('bathrooms').textContent = property.bathrooms || 0;
+            document.getElementById('squareFeet').textContent = property.squareFeet?.toLocaleString() || 'N/A';
+            document.getElementById('propertyDescription').textContent = property.description || 'No description available.';
+
+            // Update amenities
+            if (property.amenities && property.amenities.length > 0) {
+                const amenitiesHtml = property.amenities.map(amenity =>
+                    `<span class="amenity-tag">${amenity}</span>`
+                ).join('');
+                document.getElementById('propertyAmenities').innerHTML = amenitiesHtml;
+                document.getElementById('amenitiesSection').style.display = 'block';
+            }
+
+            // Update features
+            const features = [];
+            if (property.isAvailable) features.push({ icon: 'fa-check-circle', text: 'Available Now' });
+            if (property.availableFrom) features.push({ icon: 'fa-calendar', text: `Available from ${formatDate(property.availableFrom)}` });
+            if (property.parking) features.push({ icon: 'fa-car', text: 'Parking Included' });
+            if (property.petFriendly) features.push({ icon: 'fa-paw', text: 'Pet Friendly' });
+            if (property.furnished) features.push({ icon: 'fa-couch', text: 'Furnished' });
+
+            const featuresHtml = features.map(f => `
+                <div class="property-feature">
+                    <i class="fas ${f.icon}"></i>
+                    <span>${f.text}</span>
+                </div>
+            `).join('');
+            document.getElementById('propertyFeatures').innerHTML = featuresHtml;
+
+            // Update landlord info
+            if (property.landlord) {
+                document.getElementById('landlordAvatar').textContent =
+                    (property.landlord.firstName?.[0] || '') + (property.landlord.lastName?.[0] || '');
+                document.getElementById('landlordName').textContent =
+                    `${property.landlord.firstName || ''} ${property.landlord.lastName || ''}`;
+                document.getElementById('landlordMemberSince').textContent =
+                    `Member since ${new Date(property.landlord.createdAt).getFullYear()}`;
+            }
+
+            // Show content
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('propertyContent').style.display = 'grid';
+
+            // Update URL with property title for better SEO
+            const slug = createSlug(property.title);
+            history.replaceState(null, '', `?id=${propertyId}&slug=${slug}`);
+        }
+
+        function formatPropertyType(type) {
+            if (!type) return 'Property';
+            const formatMap = {
+                'APARTMENT': 'Apartment',
+                'HOUSE': 'House',
+                'CONDO': 'Condo',
+                'STUDIO': 'Studio',
+                'PENTHOUSE': 'Penthouse',
+                'TOWNHOUSE': 'Townhouse',
+                'DUPLEX': 'Duplex'
+            };
+            return formatMap[type] || type;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function createSlug(title) {
+            return title
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '');
+        }
+
+        function showNotFound() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('notFoundState').style.display = 'block';
+        }
+
+        async function applyToProperty() {
+            try {
+                await HouseHunta.API.property.apply(propertyId, {
+                    message: 'I am interested in this property and would like to schedule a viewing.'
+                });
+                alert('Application submitted successfully!');
+            } catch (error) {
+                console.log('Demo mode - application simulated');
+                alert('Application submitted successfully! (Demo mode)');
+            }
+        }
+
+        function contactAgent() {
+            window.location.href = `chat.html?property=${propertyId}`;
+        }
+
+        function scheduleViewing() {
+            // Open appointment booking modal
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 500px;">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #2563eb, #10b981); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                            <i class="fas fa-calendar-alt" style="font-size: 1.5rem; color: white;"></i>
+                        </div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; color: #1f2937; margin-bottom: 0.5rem;">Schedule a Viewing</h2>
+                        <p style="color: #6b7280;">Book an appointment to view ${property?.title || 'this property'}</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Date</label>
+                        <input type="date" class="form-input" id="appointmentDate" min="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Time</label>
+                        <div class="time-slot-picker" id="timeSlots">
+                            <div class="time-slot" onclick="selectTimeSlot(this)">9:00 AM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">10:00 AM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">11:00 AM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">1:00 PM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">2:00 PM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">3:00 PM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">4:00 PM</div>
+                            <div class="time-slot disabled">5:00 PM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea class="form-input form-textarea" rows="3" placeholder="Any specific questions or requirements..."></textarea>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button onclick="closeModal()" class="btn btn-outline" style="flex: 1;">Cancel</button>
+                        <button onclick="confirmAppointment()" class="btn btn-primary" style="flex: 1;">
+                            <i class="fas fa-check"></i>
+                            Confirm Booking
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function selectTimeSlot(element) {
+            document.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) modal.remove();
+        }
+
+        function confirmAppointment() {
+            const date = document.getElementById('appointmentDate').value;
+            const timeSlot = document.querySelector('.time-slot.selected');
+
+            if (!date || !timeSlot) {
+                alert('Please select a date and time slot');
+                return;
+            }
+
+            alert(`Appointment scheduled for ${date} at ${timeSlot.textContent}!\n\nYour agent will confirm the appointment shortly.`);
+            closeModal();
+        }
+
+        function openShareModal() {
+            // Generate shareable link
+            const shareUrl = `${window.location.origin}/tenant/property-details.html?id=${propertyId}`;
+            document.getElementById('shareLink').value = shareUrl;
+            document.getElementById('shareModal').classList.add('active');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            document.execCommand('copy');
+
+            // Show feedback
+            const copyBtn = document.querySelector('.share-link-copy');
+            copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => {
+                copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+            }, 2000);
+        }
+
+        function shareVia(platform) {
+            const shareUrl = document.getElementById('shareLink').value;
+            const shareText = `Check out this property: ${property.title} - $${property.rentAmount}/month`;
+
+            let url;
+            switch (platform) {
+                case 'whatsapp':
+                    url = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+                    break;
+                case 'twitter':
+                    url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+                    break;
+                case 'facebook':
+                    url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+                    break;
+            }
+
+            if (url) {
+                window.open(url, '_blank', 'width=600,height=400');
+            }
+        }
+
+        // Handle browser back button
+        window.addEventListener('popstate', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const newPropertyId = urlParams.get('id');
+            if (newPropertyId && newPropertyId !== propertyId) {
+                propertyId = newPropertyId;
+                loadPropertyDetails();
+            }
+        });
+    </script>
+</body>
+
+</html>

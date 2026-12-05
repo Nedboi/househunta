@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Alerts - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── Page Layout ─────────────────────────────────────── */
+        .alerts-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        /* ── Header / Nav ────────────────────────────────────── */
+        .alerts-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .alerts-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alerts-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .alerts-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .alerts-nav a {
+            color: #6b7280;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .alerts-nav a:hover,
+        .alerts-nav a.active {
+            color: #2563eb;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+        }
+
+        /* ── Page Main ───────────────────────────────────────── */
+        .alerts-main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* ── Page Title Row ──────────────────────────────────── */
+        .alerts-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .alerts-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alerts-title i {
+            color: #2563eb;
+        }
+
+        .alerts-unread-count {
+            background: #2563eb;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+        }
+
+        /* ── Action Bar ──────────────────────────────────────── */
+        .alerts-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-mark-all {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-mark-all:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-mark-all:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ── Filter Tabs ─────────────────────────────────────── */
+        .alerts-filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 0.4rem;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            width: fit-content;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .filter-tab.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .filter-tab:not(.active):hover {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .tab-count {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            min-width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            padding: 0 4px;
+        }
+
+        .filter-tab:not(.active) .tab-count {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        /* ── Alert Cards ─────────────────────────────────────── */
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-card {
+            background: white;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+            transition: all 0.2s;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .alert-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+            border-color: #dbeafe;
+        }
+
+        .alert-card.unread {
+            border-color: #bfdbfe;
+            background: #f0f7ff;
+        }
+
+        .alert-card.unread:hover {
+            border-color: #93c5fd;
+        }
+
+        /* Unread indicator stripe */
+        .alert-card.unread::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #2563eb;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .alert-card-inner {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem;
+        }
+
+        /* Property thumbnail / icon */
+        .alert-thumb {
+            flex-shrink: 0;
+            width: 64px;
+            height: 64px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .alert-card.unread .alert-thumb {
+            background: linear-gradient(135deg, #1d4ed8, #059669);
+        }
+
+        /* Content */
+        .alert-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .alert-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .alert-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1f2937;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .alert-card.unread .alert-title {
+            color: #1e40af;
+        }
+
+        .alert-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .alert-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.8125rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .alert-meta-item i {
+            color: #2563eb;
+            font-size: 0.75rem;
+        }
+
+        .alert-price {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        /* Footer row */
+        .alert-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            border-top: 1px solid #f3f4f6;
+            background: #fafafa;
+        }
+
+        .alert-card.unread .alert-footer {
+            background: #eff6ff;
+            border-top-color: #dbeafe;
+        }
+
+        .alert-tag-new {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .alert-tag-read {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #f3f4f6;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .btn-view-property {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-view-property:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-mark-read-single {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.75rem;
+            background: white;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+
+        .btn-mark-read-single:hover {
+            background: #f9fafb;
+            color: #374151;
+            border-color: #9ca3af;
+        }
+
+        /* ── Loading State ───────────────────────────────────── */
+        .alerts-loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Empty State ─────────────────────────────────────── */
+        .alerts-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: #eff6ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            font-size: 2rem;
+            color: #2563eb;
+        }
+
+        .alerts-empty h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .alerts-empty p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .btn-go-profile {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-go-profile:hover {
+            background: #1d4ed8;
+        }
+
+        /* ── Stats Row ───────────────────────────────────────── */
+        .alerts-stats {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-pill i {
+            font-size: 1rem;
+        }
+
+        .stat-pill.unread-pill {
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+            background: #eff6ff;
+        }
+
+        .stat-pill.unread-pill i {
+            color: #2563eb;
+        }
+
+        /* ── Error State ─────────────────────────────────────── */
+        .alerts-error {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: white;
+            border-radius: 16px;
+        }
+
+        .alerts-error i {
+            font-size: 3rem;
+            color: #fca5a5;
+            margin-bottom: 1rem;
+        }
+
+        .alerts-error h3 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .alerts-error p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-retry {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ── Toast ───────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: #1f2937;
+            color: white;
+            padding: 0.875rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #065f46;
+        }
+
+        .toast.error {
+            background: #991b1b;
+        }
+
+        /* ── Responsive ──────────────────────────────────────── */
+        @media (max-width: 600px) {
+            .alerts-title-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .alert-card-inner {
+                flex-direction: column;
+            }
+
+            .alert-thumb {
+                width: 48px;
+                height: 48px;
+                font-size: 1.1rem;
+            }
+
+            .alerts-nav {
+                gap: 1rem;
+                font-size: 0.875rem;
+            }
+
+            .alerts-stats {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="alerts-page">
+
+        <!-- ── Header ─────────────────────────────────────────── -->
+        <header class="alerts-header">
+            <div class="alerts-header-content">
+                <a href="properties.html" class="alerts-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </a>
+                <nav class="alerts-nav">
+                    <a href="properties.html">Properties</a>
+                    <a href="swipe.html">Swipe</a>
+                    <a href="matches.html">Matches</a>
+                    <a href="chat.html">Messages</a>
+                    <a href="alerts.html" class="active" style="position:relative">
+                        <i class="fas fa-bell"></i> Alerts
+                        <span id="navAlertBadge" class="nav-badge" style="display:none"></span>
+                    </a>
+                    <a href="profile.html">Profile</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ── Main ───────────────────────────────────────────── -->
+        <main class="alerts-main">
+
+            <!-- Title Row -->
+            <div class="alerts-title-row">
+                <h1 class="alerts-title">
+                    <i class="fas fa-bell"></i>
+                    Property Alerts
+                    <span class="alerts-unread-count" id="pageUnreadBadge" style="display:none">0</span>
+                </h1>
+                <div class="alerts-actions">
+                    <button class="btn-mark-all" id="markAllBtn" onclick="markAllRead()" disabled>
+                        <i class="fas fa-check-double"></i> Mark all as read
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="alerts-stats" id="statsRow" style="display:none">
+                <div class="stat-pill">
+                    <i class="fas fa-list" style="color:#6b7280"></i>
+                    <span id="statTotal">0</span> total
+                </div>
+                <div class="stat-pill unread-pill">
+                    <i class="fas fa-circle"></i>
+                    <span id="statUnread">0</span> unread
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="alerts-filter-tabs" id="filterTabs" style="display:none">
+                <button class="filter-tab active" id="tabAll" onclick="setFilter('all')">
+                    All <span class="tab-count" id="tabAllCount">0</span>
+                </button>
+                <button class="filter-tab" id="tabUnread" onclick="setFilter('unread')">
+                    Unread <span class="tab-count" id="tabUnreadCount">0</span>
+                </button>
+            </div>
+
+            <!-- Loading -->
+            <div class="alerts-loading" id="loadingState">
+                <div class="spinner"></div>
+                <p style="color:#6b7280">Loading your property alerts…</p>
+            </div>
+
+            <!-- Alerts List -->
+            <div class="alerts-list" id="alertsList" style="display:none"></div>
+
+            <!-- Empty State -->
+            <div class="alerts-empty" id="emptyState" style="display:none">
+                <div class="empty-icon"><i class="fas fa-bell-slash"></i></div>
+                <h3 id="emptyTitle">No property alerts yet</h3>
+                <p id="emptyDesc">
+                    When a landlord posts a property that matches your preferences (location &amp; budget),
+                    you'll get an instant alert here and via WhatsApp.
+                </p>
+                <a href="profile.html" class="btn-go-profile">
+                    <i class="fas fa-sliders-h"></i> Update your preferences
+                </a>
+            </div>
+
+            <!-- Error State -->
+            <div class="alerts-error" id="errorState" style="display:none">
+                <i class="fas fa-exclamation-circle"></i>
+                <h3>Could not load alerts</h3>
+                <p>Please check your connection and try again.</p>
+                <button class="btn-retry" onclick="loadAlerts()">
+                    <i class="fas fa-redo"></i> Retry
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="pageToast"></div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // ── State ───────────────────────────────────────────────
+        let allAlerts = [];
+        let activeFilter = 'all';
+
+        // ── Boot ────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAlerts();
+        });
+
+        // ── Load Alerts ─────────────────────────────────────────
+        async function loadAlerts() {
+            showState('loading');
+
+            try {
+                const [listResp, countResp] = await Promise.all([
+                    HouseHunta.API.propertyAlerts.getAll(),
+                    HouseHunta.API.propertyAlerts.getUnreadCount()
+                ]);
+
+                // Unwrap ApiResponse envelope { data: [...] }
+                allAlerts = getApiData(listResp) ?? listResp ?? [];
+                const unreadCount = Number(getApiData(countResp) ?? countResp ?? 0);
+
+                if (!Array.isArray(allAlerts)) allAlerts = [];
+
+                updateStats(allAlerts, unreadCount);
+                renderAlerts();
+
+            } catch (err) {
+                console.error('Failed to load alerts:', err);
+                showState('error');
+            }
+        }
+
+        // Helper matching api.js getApiData
+        function getApiData(payload, fallback = null) {
+            if (payload && Object.prototype.hasOwnProperty.call(payload, 'data')) {
+                return payload.data;
+            }
+            return payload ?? fallback;
+        }
+
+        // ── Update Stats ────────────────────────────────────────
+        function updateStats(alerts, unreadCount) {
+            const total = alerts.length;
+
+            // Nav badge
+            const navBadge = document.getElementById('navAlertBadge');
+            navBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            navBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
+
+            // Page title badge
+            const pageBadge = document.getElementById('pageUnreadBadge');
+            pageBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            pageBadge.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+
+            // Stats row
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statUnread').textContent = unreadCount;
+            document.getElementById('statsRow').style.display = total > 0 ? 'flex' : 'none';
+
+            // Filter tabs counts
+            document.getElementById('tabAllCount').textContent = total;
+            document.getElementById('tabUnreadCount').textContent = unreadCount;
+            document.getElementById('filterTabs').style.display = total > 0 ? 'flex' : 'none';
+
+            // Mark all button
+            const markAllBtn = document.getElementById('markAllBtn');
+            markAllBtn.disabled = unreadCount === 0;
+        }
+
+        // ── Render ──────────────────────────────────────────────
+        function renderAlerts() {
+            const filtered = activeFilter === 'unread'
+                ? allAlerts.filter(a => !a.isRead && a.isRead !== true)
+                : allAlerts;
+
+            if (filtered.length === 0) {
+                showState('empty');
+                if (activeFilter === 'unread') {
+                    document.getElementById('emptyTitle').textContent = 'All caught up!';
+                    document.getElementById('emptyDesc').textContent =
+                        'You have no unread alerts. All matching property notifications have been read.';
+                } else {
+                    document.getElementById('emptyTitle').textContent = 'No property alerts yet';
+                    document.getElementById('emptyDesc').textContent =
+                        'When a landlord posts a property matching your preferences (location & budget), you\'ll get an instant alert here.';
+                }
+                return;
+            }
+
+            showState('list');
+
+            const list = document.getElementById('alertsList');
+            list.innerHTML = filtered.map(alert => buildAlertCard(alert)).join('');
+
+            // Attach click listeners
+            list.querySelectorAll('.alert-card').forEach(card => {
+                card.addEventListener('click', e => {
+                    // Don't navigate if clicking a button
+                    if (e.target.closest('button, a')) return;
+                    const alertId = Number(card.dataset.alertId);
+                    const propertyId = Number(card.dataset.propertyId);
+                    handleCardClick(alertId, propertyId);
+                });
+            });
+        }
+
+        // ── Build Alert Card HTML ───────────────────────────────
+        function buildAlertCard(alert) {
+            const isUnread = alert.isRead === false || alert.isRead === null;
+            const propId = Number(alert.propertyId);
+            const alertId = Number(alert.id);
+            const title = escHtml(alert.propertyTitle || alert.title || `Property #${propId}`);
+            const city = escHtml(alert.city || '');
+            const state = escHtml(alert.state || '');
+            const location = [city, state].filter(Boolean).join(', ');
+            const rent = formatRent(alert.rentAmount);
+            const beds = alert.bedrooms != null ? `${alert.bedrooms} bed` : null;
+            const baths = alert.bathrooms != null ? `${alert.bathrooms} bath` : null;
+            const timeAgo = formatRelative(alert.createdAt);
+            const unreadCls = isUnread ? ' unread' : '';
+
+            const metaParts = [];
+            if (location) metaParts.push(`<span class="alert-meta-item"><i class="fas fa-map-marker-alt"></i>${location}</span>`);
+            if (rent) metaParts.push(`<span class="alert-meta-item"><i class="fas fa-tag"></i><span class="alert-price">${rent}</span></span>`);
+            if (beds) metaParts.push(`<span class="alert-meta-item"><i class="fas fa-bed"></i>${escHtml(beds)}</span>`);
+            if (baths) metaParts.push(`<span class="alert-meta-item"><i class="fas fa-bath"></i>${escHtml(baths)}</span>`);
+
+            const statusTag = isUnread
+                ? `<span class="alert-tag-new"><i class="fas fa-circle" style="font-size:0.5rem"></i> New</span>`
+                : `<span class="alert-tag-read"><i class="fas fa-check"></i> Read</span>`;
+
+            const markReadBtn = isUnread
+                ? `<button class="btn-mark-read-single" onclick="event.stopPropagation(); markSingleRead(${alertId})" title="Mark as read">
+                       <i class="fas fa-envelope-open"></i>
+                   </button>`
+                : '';
+
+            return `
+            <div class="alert-card${unreadCls}" data-alert-id="${alertId}" data-property-id="${propId}">
+                <div class="alert-card-inner">
+                    <div class="alert-thumb">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="alert-content">
+                        <div class="alert-top-row">
+                            <div class="alert-title">${title}</div>
+                            <div class="alert-time">${timeAgo}</div>
+                        </div>
+                        <div class="alert-meta">${metaParts.join('') || '<span class="alert-meta-item"><i class="fas fa-info-circle"></i>New matching property</span>'}</div>
+                    </div>
+                </div>
+                <div class="alert-footer">
+                    <div>${statusTag}</div>
+                    <div style="display:flex;align-items:center">
+                        ${markReadBtn}
+                        <a href="property-details.html?id=${propId}"
+                           class="btn-view-property"
+                           onclick="if(${isUnread}) markSingleReadSilent(${alertId})">
+                            <i class="fas fa-eye"></i> View Property
+                        </a>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ── Actions ─────────────────────────────────────────────
+
+        function handleCardClick(alertId, propertyId) {
+            markSingleReadSilent(alertId);
+            window.location.href = `property-details.html?id=${propertyId}`;
+        }
+
+        async function markSingleRead(alertId) {
+            try {
+                await HouseHunta.API.propertyAlerts.markAsRead(alertId);
+                const alert = allAlerts.find(a => Number(a.id) === alertId);
+                if (alert) alert.isRead = true;
+
+                const unread = allAlerts.filter(a => !a.isRead).length;
+                updateStats(allAlerts, unread);
+                renderAlerts();
+                showToast('Alert marked as read', 'success');
+            } catch (err) {
+                showToast('Could not mark as read. Try again.', 'error');
+            }
+        }
+
+        async function markSingleReadSilent(alertId) {
+            try {
+                await HouseHunta.API.propertyAlerts.markAsRead(alertId);
+                const alert = allAlerts.find(a => Number(a.id) === alertId);
+                if (alert) alert.isRead = true;
+            } catch (_) { /* silent */ }
+        }
+
+        async function markAllRead() {
+            const btn = document.getElementById('markAllBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Marking…';
+
+            try {
+                await HouseHunta.API.propertyAlerts.markAllAsRead();
+                allAlerts.forEach(a => a.isRead = true);
+                updateStats(allAlerts, 0);
+                renderAlerts();
+                showToast('All alerts marked as read ✓', 'success');
+            } catch (err) {
+                showToast('Could not mark all as read. Try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check-double"></i> Mark all as read';
+            }
+        }
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            document.getElementById('tabAll').classList.toggle('active', filter === 'all');
+            document.getElementById('tabUnread').classList.toggle('active', filter === 'unread');
+            renderAlerts();
+        }
+
+        // ── UI States ───────────────────────────────────────────
+        function showState(state) {
+            document.getElementById('loadingState').style.display = state === 'loading' ? 'block' : 'none';
+            document.getElementById('alertsList').style.display = state === 'list' ? 'flex' : 'none';
+            document.getElementById('emptyState').style.display = state === 'empty' ? 'block' : 'none';
+            document.getElementById('errorState').style.display = state === 'error' ? 'block' : 'none';
+        }
+
+        // ── Toast ───────────────────────────────────────────────
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('pageToast');
+            t.textContent = msg;
+            t.className = `toast ${type} show`;
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ── Helpers ─────────────────────────────────────────────
+        function escHtml(s) {
+            if (!s) return '';
+            return String(s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function formatRent(amount) {
+            if (amount == null) return null;
+            const n = parseFloat(amount);
+            if (isNaN(n)) return null;
+            return '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + '/mo';
+        }
+
+        function formatRelative(dateStr) {
+            if (!dateStr) return 'Just now';
+            const diff = Date.now() - new Date(dateStr).getTime();
+            const m = Math.floor(diff / 60000);
+            if (m < 1) return 'Just now';
+            if (m < 60) return `${m}m ago`;
+            const h = Math.floor(m / 60);
+            if (h < 24) return `${h}h ago`;
+            const d = Math.floor(h / 24);
+            if (d < 7) return `${d}d ago`;
+            return new Date(dateStr).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' });
+        }
+
+        // ── WebSocket: real-time new alert toast ─────────────────
+        try {
+            HouseHunta.WebSocket.connect();
+            HouseHunta.WebSocket.onMessage(msg => {
+                if (msg.type === 'property_alert' || msg.type === 'NEW_PROPERTY_ALERT') {
+                    showToast('🏠 New matching property alert!', 'success');
+                    setTimeout(() => loadAlerts(), 800); // reload list
+                }
+            });
+        } catch (_) { /* WebSocket optional */ }
+    </script>
+</body>
+
+</html>

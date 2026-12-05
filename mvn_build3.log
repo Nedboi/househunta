@@ -1,0 +1,51 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< com.househunt:househunt-backend >-------------------
+[INFO] Building HouseHunt Backend 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ househunt-backend ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 38 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ househunt-backend ---
+[INFO] Recompiling the module because of added or removed source files.
+[INFO] Compiling 368 source files with javac [debug parameters release 24] to target\classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] --add-opens has no effect at compile time
+[INFO] 1 warning
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/FfmpegUtils.java:[78,5] illegal start of expression
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/FfmpegUtils.java:[222,5] class, interface, enum, or record expected
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[103,27] ';' expected
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[103,56] ';' expected
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[190,5] illegal start of expression
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[257,5] class, interface, enum, or record expected
+[INFO] 6 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.389 s
+[INFO] Finished at: 2026-11-05T15:13:25+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project househunt-backend: Compilation failure: Compilation failure: 
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/FfmpegUtils.java:[78,5] illegal start of expression
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/FfmpegUtils.java:[222,5] class, interface, enum, or record expected
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[103,27] ';' expected
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[103,56] ';' expected
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[190,5] illegal start of expression
+[ERROR] /C:/xampp/htdocs/househunt/src/main/java/com/househunt/service/tiktok/TiktokVideoProcessingService.java:[257,5] class, interface, enum, or record expected
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

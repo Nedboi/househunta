@@ -1,0 +1,779 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Dashboard - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .agent-dashboard {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .agent-header {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white;
+            padding: 2rem 1.5rem;
+        }
+
+        .agent-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .agent-welcome {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .agent-avatar-large {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .agent-welcome h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-welcome p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .agent-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+        }
+
+        .agent-status-badge i {
+            color: #10b981;
+        }
+
+        .agent-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .agent-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .agent-stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .agent-stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .agent-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .agent-stat-icon.properties {
+            background: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
+        }
+
+        .agent-stat-icon.appointments {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .agent-stat-icon.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .agent-stat-icon.chats {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+        }
+
+        .agent-stat-content {
+            flex: 1;
+        }
+
+        .agent-stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .agent-stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .agent-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .agent-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .agent-card-link {
+            font-size: 0.875rem;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .agent-card-link:hover {
+            text-decoration: underline;
+        }
+
+        .pending-appointment {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .pending-appointment:last-child {
+            margin-bottom: 0;
+        }
+
+        .pending-appointment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f59e0b;
+        }
+
+        .pending-appointment-info {
+            flex: 1;
+        }
+
+        .pending-appointment-property {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.875rem;
+        }
+
+        .pending-appointment-details {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .pending-appointment-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .pending-appointment-actions button {
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-confirm-small {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .btn-confirm-small:hover {
+            background: #059669;
+        }
+
+        .btn-reject-small {
+            background: white;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .btn-reject-small:hover {
+            background: #fef2f2;
+        }
+
+        .active-chat {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .active-chat:hover {
+            background: #eff6ff;
+        }
+
+        .active-chat:last-child {
+            margin-bottom: 0;
+        }
+
+        .active-chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .active-chat-info {
+            flex: 1;
+        }
+
+        .active-chat-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.875rem;
+        }
+
+        .active-chat-preview {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .active-chat-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .active-chat-unread {
+            width: 20px;
+            height: 20px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+
+        .assigned-property {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .assigned-property:last-child {
+            margin-bottom: 0;
+        }
+
+        .assigned-property-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .assigned-property-info {
+            flex: 1;
+        }
+
+        .assigned-property-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.875rem;
+        }
+
+        .assigned-property-address {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .assigned-property-stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .assigned-property-stat {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .assigned-property-stat i {
+            margin-right: 0.25rem;
+            color: #9ca3af;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #4b5563;
+        }
+
+        .quick-action-btn:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .quick-action-btn i {
+            font-size: 1.5rem;
+        }
+
+        .quick-action-btn span {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .empty-state-mini {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #9ca3af;
+        }
+
+        .empty-state-mini i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-mini p {
+            font-size: 0.875rem;
+        }
+
+        .agent-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem;
+            z-index: 100;
+        }
+
+        .agent-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .agent-nav-item.active {
+            color: #2563eb;
+        }
+
+        .agent-nav-item i {
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .agent-header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .agent-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .agent-container {
+                padding: 1rem;
+                padding-bottom: 5rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="agent-dashboard">
+        <!-- Header -->
+        <div class="agent-header">
+            <div class="agent-header-content">
+                <div class="agent-welcome">
+                    <div class="agent-avatar-large">SA</div>
+                    <div>
+                        <h1>Welcome back, Sarah!</h1>
+                        <p>Here's what's happening with your properties today</p>
+                    </div>
+                </div>
+                <div class="agent-status-badge">
+                    <i class="fas fa-circle"></i>
+                    Online
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="agent-container">
+            <!-- Stats Grid -->
+            <div class="agent-stats-grid">
+                <div class="agent-stat-card">
+                    <div class="agent-stat-icon properties">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="agent-stat-content">
+                        <div class="agent-stat-value">12</div>
+                        <div class="agent-stat-label">Assigned Properties</div>
+                    </div>
+                </div>
+                <div class="agent-stat-card">
+                    <div class="agent-stat-icon appointments">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="agent-stat-content">
+                        <div class="agent-stat-value">8</div>
+                        <div class="agent-stat-label">Upcoming Appointments</div>
+                    </div>
+                </div>
+                <div class="agent-stat-card">
+                    <div class="agent-stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="agent-stat-content">
+                        <div class="agent-stat-value">3</div>
+                        <div class="agent-stat-label">Pending Requests</div>
+                    </div>
+                </div>
+                <div class="agent-stat-card">
+                    <div class="agent-stat-icon chats">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="agent-stat-content">
+                        <div class="agent-stat-value">5</div>
+                        <div class="agent-stat-label">Active Chats</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="agent-grid">
+                <!-- Pending Appointments -->
+                <div class="agent-card">
+                    <div class="agent-card-header">
+                        <h3 class="agent-card-title">Pending Appointments</h3>
+                        <a href="appointments.html" class="agent-card-link">View All</a>
+                    </div>
+                    <div id="pendingAppointments">
+                        <div class="pending-appointment">
+                            <div class="pending-appointment-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="pending-appointment-info">
+                                <div class="pending-appointment-property">Downtown Apartment</div>
+                                <div class="pending-appointment-details">John Doe • Mar 30, 2:00 PM</div>
+                            </div>
+                            <div class="pending-appointment-actions">
+                                <button class="btn-confirm-small" onclick="confirmAppointment(1)">Confirm</button>
+                                <button class="btn-reject-small" onclick="rejectAppointment(1)">Reject</button>
+                            </div>
+                        </div>
+                        <div class="pending-appointment">
+                            <div class="pending-appointment-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="pending-appointment-info">
+                                <div class="pending-appointment-property">Sunset Villa</div>
+                                <div class="pending-appointment-details">Jane Smith • Apr 2, 10:00 AM</div>
+                            </div>
+                            <div class="pending-appointment-actions">
+                                <button class="btn-confirm-small" onclick="confirmAppointment(2)">Confirm</button>
+                                <button class="btn-reject-small" onclick="rejectAppointment(2)">Reject</button>
+                            </div>
+                        </div>
+                        <div class="pending-appointment">
+                            <div class="pending-appointment-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="pending-appointment-info">
+                                <div class="pending-appointment-property">City Loft</div>
+                                <div class="pending-appointment-details">Mike Johnson • Apr 3, 4:00 PM</div>
+                            </div>
+                            <div class="pending-appointment-actions">
+                                <button class="btn-confirm-small" onclick="confirmAppointment(3)">Confirm</button>
+                                <button class="btn-reject-small" onclick="rejectAppointment(3)">Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Chats -->
+                <div class="agent-card">
+                    <div class="agent-card-header">
+                        <h3 class="agent-card-title">Active Chats</h3>
+                        <a href="chat.html" class="agent-card-link">View All</a>
+                    </div>
+                    <div id="activeChats">
+                        <div class="active-chat" onclick="openChat(1)">
+                            <div class="active-chat-avatar">JD</div>
+                            <div class="active-chat-info">
+                                <div class="active-chat-name">John Doe</div>
+                                <div class="active-chat-preview">I'm interested in scheduling a viewing...</div>
+                            </div>
+                            <div>
+                                <div class="active-chat-time">2m ago</div>
+                                <div class="active-chat-unread">2</div>
+                            </div>
+                        </div>
+                        <div class="active-chat" onclick="openChat(2)">
+                            <div class="active-chat-avatar">JS</div>
+                            <div class="active-chat-info">
+                                <div class="active-chat-name">Jane Smith</div>
+                                <div class="active-chat-preview">Thank you for the information!</div>
+                            </div>
+                            <div>
+                                <div class="active-chat-time">1h ago</div>
+                            </div>
+                        </div>
+                        <div class="active-chat" onclick="openChat(3)">
+                            <div class="active-chat-avatar">MJ</div>
+                            <div class="active-chat-info">
+                                <div class="active-chat-name">Mike Johnson</div>
+                                <div class="active-chat-preview">Is the property still available?</div>
+                            </div>
+                            <div>
+                                <div class="active-chat-time">3h ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assigned Properties -->
+                <div class="agent-card">
+                    <div class="agent-card-header">
+                        <h3 class="agent-card-title">Assigned Properties</h3>
+                        <a href="properties.html" class="agent-card-link">View All</a>
+                    </div>
+                    <div id="assignedProperties">
+                        <div class="assigned-property">
+                            <div class="assigned-property-image">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="assigned-property-info">
+                                <div class="assigned-property-name">Downtown Apartment</div>
+                                <div class="assigned-property-address">123 Main St, San Francisco</div>
+                                <div class="assigned-property-stats">
+                                    <span class="assigned-property-stat"><i class="fas fa-eye"></i> 45 views</span>
+                                    <span class="assigned-property-stat"><i class="fas fa-heart"></i> 12 matches</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="assigned-property">
+                            <div class="assigned-property-image">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="assigned-property-info">
+                                <div class="assigned-property-name">Sunset Villa</div>
+                                <div class="assigned-property-address">456 Sunset Blvd, San Francisco</div>
+                                <div class="assigned-property-stats">
+                                    <span class="assigned-property-stat"><i class="fas fa-eye"></i> 32 views</span>
+                                    <span class="assigned-property-stat"><i class="fas fa-heart"></i> 8 matches</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="assigned-property">
+                            <div class="assigned-property-image">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="assigned-property-info">
+                                <div class="assigned-property-name">City Loft</div>
+                                <div class="assigned-property-address">789 Market St, San Francisco</div>
+                                <div class="assigned-property-stats">
+                                    <span class="assigned-property-stat"><i class="fas fa-eye"></i> 28 views</span>
+                                    <span class="assigned-property-stat"><i class="fas fa-heart"></i> 6 matches</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="agent-card">
+                    <div class="agent-card-header">
+                        <h3 class="agent-card-title">Quick Actions</h3>
+                    </div>
+                    <div class="quick-actions">
+                        <a href="appointments.html" class="quick-action-btn">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Appointments</span>
+                        </a>
+                        <a href="chat.html" class="quick-action-btn">
+                            <i class="fas fa-comments"></i>
+                            <span>Messages</span>
+                        </a>
+                        <a href="properties.html" class="quick-action-btn">
+                            <i class="fas fa-building"></i>
+                            <span>Properties</span>
+                        </a>
+                        <a href="profile.html" class="quick-action-btn">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="agent-bottom-nav">
+            <a href="dashboard.html" class="agent-nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="properties.html" class="agent-nav-item">
+                <i class="fas fa-building"></i>
+                <span>Properties</span>
+            </a>
+            <a href="appointments.html" class="agent-nav-item">
+                <i class="fas fa-calendar"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="chat.html" class="agent-nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Chats</span>
+            </a>
+            <a href="profile.html" class="agent-nav-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        function confirmAppointment(id) {
+            if (confirm('Confirm this appointment?')) {
+                alert('Appointment confirmed! The tenant will be notified.');
+                // TODO: Call API to confirm appointment
+            }
+        }
+
+        function rejectAppointment(id) {
+            const reason = prompt('Reason for rejection (optional):');
+            if (reason !== null) {
+                alert('Appointment rejected. The tenant will be notified.');
+                // TODO: Call API to reject appointment
+            }
+        }
+
+        function openChat(id) {
+            window.location.href = `chat.html?conversation=${id}`;
+        }
+
+        // Load dashboard data
+        document.addEventListener('DOMContentLoaded', () => {
+            // TODO: Load real data from API
+            console.log('Agent dashboard loaded');
+        });
+    </script>
+</body>
+
+</html>

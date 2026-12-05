@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Apply for Property — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-logo"><i class="fas fa-home"></i></div>
+            <div class="loading-spinner"></div>
+        </div>
+
+        <main class="page">
+            <div class="container" style="padding-top: 20px;">
+                <h1 class="section-title" style="text-align:left; font-size:20px;">Property Application</h1>
+                <form id="applicationForm" style="margin-top: 20px; display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Message to Landlord</label>
+                        <textarea name="message" placeholder="Tell the landlord why you're interested in this property..." rows="5" style="width:100%; padding:12px; background:var(--gray-800); border:1.5px solid var(--gray-700); border-radius:var(--radius-sm); color:var(--white); font-size:14px; resize:vertical;"></textarea>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Desired Move-in Date</label>
+                        <input type="date" name="moveInDate" class="auth-input" required>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:600; color:var(--gray-400); margin-bottom:6px;">Proposed Rent (NGN)</label>
+                        <input type="number" name="proposedRent" class="auth-input" placeholder="e.g. 500000" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full" style="margin-top:12px;">
+                        <i class="fas fa-paper-plane"></i> Submit Application
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <div id="app-footer-nav"></div>
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="/pwa/js/app.js"></script>
+    <script>
+        const applyPage = {
+            propertyId: null,
+
+            init: function() {
+                HouseHunta.hideLoading();
+                HouseHunta.renderAuthState();
+                const params = new URLSearchParams(window.location.search);
+                this.propertyId = params.get('propertyId');
+                document.getElementById('applicationForm').addEventListener('submit', (e) => this.handleSubmit(e));
+            },
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                const form = e.target;
+                const data = {
+                    message: form.message.value,
+                    moveInDate: form.moveInDate.value,
+                    proposedRent: parseFloat(form.proposedRent.value)
+                };
+                try {
+                    const res = await HouseHunta.request(`/properties/${this.propertyId}/apply`, {
+                        method: 'POST',
+                        body: JSON.stringify(data)
+                    });
+                    HouseHunta.showToast('Application submitted successfully!', 'success');
+                    setTimeout(() => window.location.href = 'browse.html', 1500);
+                } catch(err) {
+                    HouseHunta.showToast('Failed to submit application', 'error');
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => applyPage.init());
+    </script>
+</body>
+</html>

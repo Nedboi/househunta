@@ -1,0 +1,68 @@
+# ============================================================
+# HouseHunta Production .htaccess
+# Server: househunta.com.ng (cPanel shared hosting)
+# ============================================================
+# NOTE: cPanel's "Setup Java App" tool handles API proxying
+# internally. The Java app runs on a random high port and cPanel
+# Apache config forwards /api/* requests to it automatically.
+# DO NOT add mod_proxy rules here - they are NOT needed and will
+# cause 500 errors on cPanel shared hosting.
+
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# Remove trailing slashes for non-directories
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Block access to sensitive files
+<FilesMatch "\.(env|properties|json|md|sql|log|sh|bat|cmd)$">
+    Require all denied
+</FilesMatch>
+
+# Block access to hidden files (starting with .)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Enable Browser Caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/html "access plus 1 hour"
+    ExpiresByType application/json "access plus 0 seconds"
+</IfModule>
+
+# Enable Gzip Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/plain
+</IfModule>
+
+# Custom Error Pages
+ErrorDocument 404 /error-404.html
+ErrorDocument 500 /error-500.html
+ErrorDocument 502 /error-502.html
+ErrorDocument 503 /error-503.html
+
+# Directory Index
+DirectoryIndex index.html

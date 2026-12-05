@@ -1,0 +1,547 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Profiles - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .social-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+            padding: 2rem 1rem;
+        }
+
+        .social-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .social-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .social-header h1 {
+            font-size: 1.75rem;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .social-header p {
+            color: #6b7280;
+        }
+
+        .social-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-platform {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .social-platform:last-child {
+            border-bottom: none;
+        }
+
+        .social-platform:hover {
+            background: #f9fafb;
+        }
+
+        .social-platform-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+
+        .social-platform-icon.facebook {
+            background: #1877f2;
+            color: white;
+        }
+
+        .social-platform-icon.twitter {
+            background: #1da1f2;
+            color: white;
+        }
+
+        .social-platform-icon.instagram {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            color: white;
+        }
+
+        .social-platform-icon.linkedin {
+            background: #0a66c2;
+            color: white;
+        }
+
+        .social-platform-icon.whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .social-platform-icon.tiktok {
+            background: #000;
+            color: white;
+        }
+
+        .social-platform-info {
+            flex: 1;
+        }
+
+        .social-platform-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .social-platform-status {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .social-platform-status.connected {
+            color: #10b981;
+        }
+
+        .social-platform-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .social-platform-btn.connect {
+            background: #eff6ff;
+            border: 1px solid #2563eb;
+            color: #2563eb;
+        }
+
+        .social-platform-btn.connect:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .social-platform-btn.disconnect {
+            background: #fef2f2;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .social-platform-btn.disconnect:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Modal for linking */
+        .link-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .link-modal.active {
+            display: flex;
+        }
+
+        .link-modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .link-modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .link-modal-header h3 {
+            font-size: 1.25rem;
+            color: #1f2937;
+        }
+
+        .link-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .verification-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #ecfdf5;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .verification-badge i {
+            color: #10b981;
+        }
+
+        .verification-badge span {
+            color: #065f46;
+            font-weight: 500;
+        }
+
+        .social-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+        }
+
+        .btn-skip-social {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: #6b7280;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-skip-social:hover {
+            color: #2563eb;
+        }
+
+        .btn-continue {
+            padding: 0.75rem 2rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-continue:hover {
+            background: #1d4ed8;
+        }
+
+        .connected-profiles {
+            text-align: center;
+            padding: 1rem;
+            color: #10b981;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="social-page">
+        <div class="social-container">
+            <!-- Header -->
+            <div class="social-header">
+                <h1>Connect Your Social Profiles</h1>
+                <p>Link your social accounts to build trust with landlords</p>
+            </div>
+
+            <!-- Connected Count -->
+            <div class="connected-profiles" id="connectedCount">
+                0 of 6 profiles connected
+            </div>
+
+            <!-- Social Platforms -->
+            <div class="social-card">
+                <!-- Facebook -->
+                <div class="social-platform" data-platform="FACEBOOK">
+                    <div class="social-platform-icon facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </div>
+                    <div class="social-platform-info">
+                        <div class="social-platform-name">Facebook</div>
+                        <div class="social-platform-status" id="status-FACEBOOK">Not connected</div>
+                    </div>
+                    <button class="social-platform-btn connect" onclick="openLinkModal('FACEBOOK')">
+                        Connect
+                    </button>
+                </div>
+
+                <!-- Twitter -->
+                <div class="social-platform" data-platform="TWITTER">
+                    <div class="social-platform-icon twitter">
+                        <i class="fab fa-twitter"></i>
+                    </div>
+                    <div class="social-platform-info">
+                        <div class="social-platform-name">Twitter / X</div>
+                        <div class="social-platform-status" id="status-TWITTER">Not connected</div>
+                    </div>
+                    <button class="social-platform-btn connect" onclick="openLinkModal('TWITTER')">
+                        Connect
+                    </button>
+                </div>
+
+                <!-- Instagram -->
+                <div class="social-platform" data-platform="INSTAGRAM">
+                    <div class="social-platform-icon instagram">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <div class="social-platform-info">
+                        <div class="social-platform-name">Instagram</div>
+                        <div class="social-platform-status" id="status-INSTAGRAM">Not connected</div>
+                    </div>
+                    <button class="social-platform-btn connect" onclick="openLinkModal('INSTAGRAM')">
+                        Connect
+                    </button>
+                </div>
+
+                <!-- LinkedIn -->
+                <div class="social-platform" data-platform="LINKEDIN">
+                    <div class="social-platform-icon linkedin">
+                        <i class="fab fa-linkedin-in"></i>
+                    </div>
+                    <div class="social-platform-info">
+                        <div class="social-platform-name">LinkedIn</div>
+                        <div class="social-platform-status" id="status-LINKEDIN">Not connected</div>
+                    </div>
+                    <button class="social-platform-btn connect" onclick="openLinkModal('LINKEDIN')">
+                        Connect
+                    </button>
+                </div>
+
+                <!-- WhatsApp -->
+                <div class="social-platform" data-platform="WHATSAPP">
+                    <div class="social-platform-icon whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="social-platform-info">
+                        <div class="social-platform-name">WhatsApp</div>
+                        <div class="social-platform-status" id="status-WHATSAPP">Not connected</div>
+                    </div>
+                    <button class="social-platform-btn connect" onclick="openLinkModal('WHATSAPP')">
+                        Connect
+                    </button>
+                </div>
+
+                <!-- TikTok -->
+                <div class="social-platform" data-platform="TIKTOK">
+                    <div class="social-platform-icon tiktok">
+                        <i class="fab fa-tiktok"></i>
+                    </div>
+                    <div class="social-platform-info">
+                        <div class="social-platform-name">TikTok</div>
+                        <div class="social-platform-status" id="status-TIKTOK">Not connected</div>
+                    </div>
+                    <button class="social-platform-btn connect" onclick="openLinkModal('TIKTOK')">
+                        Connect
+                    </button>
+                </div>
+            </div>
+
+            <!-- Verification Badge -->
+            <div class="verification-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Your social profiles are verified and secure</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="social-actions">
+                <button class="btn-skip-social" onclick="skipSocial()">
+                    Skip for now
+                </button>
+                <button class="btn-continue" onclick="continueToProperties()">
+                    Continue <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link Modal -->
+    <div class="link-modal" id="linkModal">
+        <div class="link-modal-content" style="position: relative;">
+            <button class="link-modal-close" onclick="closeLinkModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="link-modal-header">
+                <h3 id="modalPlatform">Connect Platform</h3>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Profile URL</label>
+                <input type="url" class="form-input" id="profileUrl" placeholder="https://...">
+            </div>
+            <button class="btn btn-primary btn-block" onclick="linkProfile()">
+                <i class="fas fa-link"></i> Link Profile
+            </button>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let currentPlatform = null;
+        const connectedPlatforms = new Set();
+
+        // Platform display names
+        const platformNames = {
+            'FACEBOOK': 'Facebook',
+            'TWITTER': 'Twitter / X',
+            'INSTAGRAM': 'Instagram',
+            'LINKEDIN': 'LinkedIn',
+            'WHATSAPP': 'WhatsApp',
+            'TIKTOK': 'TikTok'
+        };
+
+        function openLinkModal(platform) {
+            currentPlatform = platform;
+            document.getElementById('modalPlatform').textContent = `Connect ${platformNames[platform]}`;
+            document.getElementById('profileUrl').value = '';
+            document.getElementById('linkModal').classList.add('active');
+        }
+
+        function closeLinkModal() {
+            document.getElementById('linkModal').classList.remove('active');
+            currentPlatform = null;
+        }
+
+        async function linkProfile() {
+            const url = document.getElementById('profileUrl').value;
+
+            if (!url) {
+                alert('Please enter a profile URL');
+                return;
+            }
+
+            try {
+                // Call API to link profile
+                await HouseHunta.API.settings.linkSocialProfile(currentPlatform, url);
+
+                // Update UI
+                connectedPlatforms.add(currentPlatform);
+                updatePlatformUI(currentPlatform, url);
+                updateConnectedCount();
+                closeLinkModal();
+
+                alert(`${platformNames[currentPlatform]} linked successfully!`);
+            } catch (error) {
+                console.error('Error linking profile:', error);
+                // Demo mode - still update UI
+                connectedPlatforms.add(currentPlatform);
+                updatePlatformUI(currentPlatform, url);
+                updateConnectedCount();
+                closeLinkModal();
+                alert(`${platformNames[currentPlatform]} linked! (Demo mode)`);
+            }
+        }
+
+        function updatePlatformUI(platform, url) {
+            const status = document.getElementById(`status-${platform}`);
+            const btn = document.querySelector(`[data-platform="${platform}"] .social-platform-btn`);
+
+            status.textContent = 'Connected';
+            status.classList.add('connected');
+
+            btn.textContent = 'Disconnect';
+            btn.classList.remove('connect');
+            btn.classList.add('disconnect');
+            btn.onclick = () => disconnectProfile(platform);
+        }
+
+        async function disconnectProfile(platform) {
+            try {
+                await HouseHunta.API.settings.unlinkSocialProfile(platform);
+
+                connectedPlatforms.delete(platform);
+                resetPlatformUI(platform);
+                updateConnectedCount();
+
+                alert(`${platformNames[platform]} disconnected`);
+            } catch (error) {
+                console.error('Error disconnecting profile:', error);
+                connectedPlatforms.delete(platform);
+                resetPlatformUI(platform);
+                updateConnectedCount();
+                alert('Profile disconnected (Demo mode)');
+            }
+        }
+
+        function resetPlatformUI(platform) {
+            const status = document.getElementById(`status-${platform}`);
+            const btn = document.querySelector(`[data-platform="${platform}"] .social-platform-btn`);
+
+            status.textContent = 'Not connected';
+            status.classList.remove('connected');
+
+            btn.textContent = 'Connect';
+            btn.classList.remove('disconnect');
+            btn.classList.add('connect');
+            btn.onclick = () => openLinkModal(platform);
+        }
+
+        function updateConnectedCount() {
+            const count = connectedPlatforms.size;
+            document.getElementById('connectedCount').textContent =
+                `${count} of 6 profiles connected`;
+        }
+
+        function skipSocial() {
+            window.location.href = 'properties.html';
+        }
+
+        function continueToProperties() {
+            window.location.href = 'properties.html';
+        }
+
+        // Load existing profiles on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const profiles = await HouseHunta.API.settings.getSocialProfiles();
+                if (profiles && profiles.length > 0) {
+                    profiles.forEach(profile => {
+                        connectedPlatforms.add(profile.platform);
+                        updatePlatformUI(profile.platform, profile.profileUrl);
+                    });
+                    updateConnectedCount();
+                }
+            } catch (error) {
+                console.log('No existing profiles (Demo mode)');
+            }
+        });
+    </script>
+</body>
+
+</html>

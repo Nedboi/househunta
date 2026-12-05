@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Landlord Profile — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-logo"><i class="fas fa-home"></i></div>
+            <div class="loading-spinner"></div>
+        </div>
+
+        <main class="page">
+            <div class="container" style="padding-top: 20px;">
+                <h1 class="section-title" style="text-align:left; font-size:20px;">Landlord Settings</h1>
+                <div id="profile-content" style="margin-top:20px;">
+                    <div style="text-align:center; padding:40px; color:var(--gray-500);">
+                        <div class="loading-spinner"></div>
+                        <p>Loading profile...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="app-footer-nav"></div>
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="/pwa/js/app.js"></script>
+    <script>
+        const landlordProfilePage = {
+            profile: null,
+
+            init: async function() {
+                HouseHunta.hideLoading();
+                HouseHunta.renderAuthState();
+                await this.loadProfile();
+            },
+
+            async loadProfile() {
+                try {
+                    const res = await HouseHunta.request('/settings/landlord-profile');
+                    this.profile = res.data || res;
+                    this.renderProfile();
+                } catch(e) {
+                    HouseHunta.showToast('Failed to load profile', 'error');
+                }
+            },
+
+            renderProfile: function() {
+                const container = document.getElementById('profile-content');
+                if (!container || !this.profile) return;
+                const p = this.profile;
+                const name = p.user?.name || p.name || 'User';
+                const email = p.user?.email || p.email || 'user@example.com';
+                container.innerHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:24px; margin-top:20px;">
+                        <div class="avatar" style="width:100px; height:100px; border-radius:50%; font-size:32px; background:linear-gradient(135deg, var(--indigo), var(--indigo-dark)); display:flex; align-items:center; justify-content:center;">
+                            ${HouseHunta.getInitials(name)}
+                        </div>
+                        <div style="text-align:center;">
+                            <h2 style="font-size:24px; font-weight:700;">${name}</h2>
+                            <p style="color:var(--gray-500); font-size:14px;">${email}</p>
+                            <div style="margin-top:8px;">
+                                <span class="badge">${p.verified ? 'Verified' : 'Pending Verification'}</span>
+                            </div>
+                        </div>
+                        <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+                            <a href="/pwa/pages/add-property.html" class="btn btn-primary btn-full">
+                                <i class="fas fa-plus"></i> Add New Property
+                            </a>
+                            <button class="btn btn-ghost btn-full" onclick="HouseHunta.showToast('Preferences coming soon', 'info')">
+                                <i class="fas fa-cog"></i> Preferences
+                            </button>
+                            <button class="btn btn-ghost btn-full" onclick="HouseHunta.logout()">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => landlordProfilePage.init());
+    </script>
+</body>
+</html>

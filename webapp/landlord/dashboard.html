@@ -1,0 +1,995 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landlord Dashboard - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-user {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #374151;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .sidebar-user-info {
+            flex: 1;
+        }
+
+        .sidebar-user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .sidebar-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-item .badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-add-property {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-property:hover {
+            background: #1d4ed8;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: transform 0.15s, box-shadow 0.15s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-icon.green {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .stat-icon.yellow {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .stat-icon.red {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Sections */
+        .dashboard-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .section-link {
+            color: #2563eb;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        /* Applications Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #4b5563;
+            font-size: 0.875rem;
+        }
+
+        .table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .applicant-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .applicant-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .applicant-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .applicant-details p {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .status-badge.approved {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .status-badge.rejected {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            border-color: #2563eb;
+            background: #f9fafb;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.application {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .activity-icon.message {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .activity-icon.view {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content p {
+            color: #4b5563;
+            font-size: 0.875rem;
+        }
+
+        .activity-content span {
+            color: #9ca3af;
+            font-size: 0.75rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name">John Doe</div>
+                        <div class="sidebar-user-role">Landlord</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="dashboard.html" class="sidebar-item active">
+                        <i class="fas fa-th-large"></i>
+                        Dashboard
+                    </a>
+                    <a href="properties.html" class="sidebar-item">
+                        <i class="fas fa-building"></i>
+                        Properties
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Talent Search</div>
+                    <a href="swipe.html" class="sidebar-item">
+                        <i class="fas fa-fire"></i>
+                        Discover Tenants
+                    </a>
+                    <a href="matches.html" class="sidebar-item">
+                        <i class="fas fa-heart"></i>
+                        Matches
+                        <span class="badge">3</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Communication</div>
+                    <a href="chat.html" class="sidebar-item">
+                        <i class="fas fa-comment"></i>
+                        Messages
+                    </a>
+                    <a href="applications.html" class="sidebar-item">
+                        <i class="fas fa-file-alt"></i>
+                        Applications
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Settings</div>
+                    <a href="preferences.html" class="sidebar-item">
+                        <i class="fas fa-sliders-h"></i>
+                        Preferences
+                    </a>
+                    <a href="profile.html" class="sidebar-item">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Welcome back, John! Here's your overview.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-add-property" onclick="window.location.href='properties.html'">
+                        <i class="fas fa-plus"></i>
+                        Add Property
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <a href="properties.html" class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-value" id="stat-properties">…</div>
+                    <div class="stat-label">Active Properties</div>
+                </a>
+                <a href="applications.html" class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="stat-applications">…</div>
+                    <div class="stat-label">Total Applications</div>
+                </a>
+                <a href="applications.html?filter=pending" class="stat-card">
+                    <div class="stat-icon yellow">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value" id="stat-pending">…</div>
+                    <div class="stat-label">Pending</div>
+                </a>
+                <a href="matches.html" class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="stat-value" id="stat-matches">…</div>
+                    <div class="stat-label">Matches</div>
+                </a>
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Applications</h2>
+                    <a href="applications.html" class="section-link">View All →</a>
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Property</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appsTbody">
+                            <tr>
+                                <td colspan="5" style="text-align:center;padding:2rem;color:#9ca3af"><i
+                                        class="fas fa-spinner fa-spin"></i> Loading applications…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Agent Overview -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Your Property Agents</h2>
+                    <a href="agents.html" class="section-link">Manage Agents →</a>
+                </div>
+                <div class="agents-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                    <div class="agent-card"
+                        style="background: #f9fafb; border-radius: 12px; padding: 1.5rem; border: 1px solid #e5e7eb;">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                            <div
+                                style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #10b981); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                SA</div>
+                            <div>
+                                <div style="font-weight: 600; color: #1f2937;">Sarah Agent</div>
+                                <div style="font-size: 0.875rem; color: #6b7280;">Premier Realty</div>
+                                <span
+                                    style="display: inline-flex; align-items: center; gap: 0.25rem; background: #2563eb; color: white; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.625rem; font-weight: 600; margin-top: 0.25rem;">
+                                    <i class="fas fa-check-circle"></i> Verified
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <div
+                                style="flex: 1; text-align: center; padding: 0.75rem; background: white; border-radius: 8px;">
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #2563eb;">3</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Properties</div>
+                            </div>
+                            <div
+                                style="flex: 1; text-align: center; padding: 0.75rem; background: white; border-radius: 8px;">
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #10b981;">8</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Appointments</div>
+                            </div>
+                            <div
+                                style="flex: 1; text-align: center; padding: 0.75rem; background: white; border-radius: 8px;">
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #f59e0b;">4.9</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Rating</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-outline btn-sm" style="flex: 1;" onclick="viewAgentProperties(1)">
+                                <i class="fas fa-building"></i> Properties
+                            </button>
+                            <button class="btn btn-primary btn-sm" style="flex: 1;" onclick="contactAgent(1)">
+                                <i class="fas fa-comment"></i> Contact
+                            </button>
+                        </div>
+                    </div>
+                    <div class="agent-card"
+                        style="background: #f9fafb; border-radius: 12px; padding: 1.5rem; border: 1px solid #e5e7eb;">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                            <div
+                                style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #ec4899); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                MA</div>
+                            <div>
+                                <div style="font-weight: 600; color: #1f2937;">Michael Agent</div>
+                                <div style="font-size: 0.875rem; color: #6b7280;">City Properties</div>
+                                <span
+                                    style="display: inline-flex; align-items: center; gap: 0.25rem; background: #2563eb; color: white; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.625rem; font-weight: 600; margin-top: 0.25rem;">
+                                    <i class="fas fa-check-circle"></i> Verified
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <div
+                                style="flex: 1; text-align: center; padding: 0.75rem; background: white; border-radius: 8px;">
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #2563eb;">2</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Properties</div>
+                            </div>
+                            <div
+                                style="flex: 1; text-align: center; padding: 0.75rem; background: white; border-radius: 8px;">
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #10b981;">5</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Appointments</div>
+                            </div>
+                            <div
+                                style="flex: 1; text-align: center; padding: 0.75rem; background: white; border-radius: 8px;">
+                                <div style="font-size: 1.25rem; font-weight: 700; color: #f59e0b;">4.7</div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Rating</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-outline btn-sm" style="flex: 1;" onclick="viewAgentProperties(2)">
+                                <i class="fas fa-building"></i> Properties
+                            </button>
+                            <button class="btn btn-primary btn-sm" style="flex: 1;" onclick="contactAgent(2)">
+                                <i class="fas fa-comment"></i> Contact
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Appointments -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Upcoming Viewings</h2>
+                    <a href="appointments.html" class="section-link">View All →</a>
+                </div>
+                <div class="appointments-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="appointment-item"
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f9fafb; border-radius: 8px; border-left: 4px solid #10b981;">
+                        <div
+                            style="width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, #10b981, #059669); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #1f2937;">Modern Downtown Apartment</div>
+                            <div style="font-size: 0.875rem; color: #6b7280;">
+                                <i class="fas fa-user" style="margin-right: 0.25rem;"></i> John Doe •
+                                <i class="fas fa-calendar" style="margin-right: 0.25rem;"></i> Mar 30, 2:00 PM
+                            </div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">
+                                Agent: Sarah Agent
+                            </div>
+                        </div>
+                        <span class="status-badge confirmed">Confirmed</span>
+                    </div>
+                    <div class="appointment-item"
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f9fafb; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                        <div
+                            style="width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #1f2937;">Sunset Villa</div>
+                            <div style="font-size: 0.875rem; color: #6b7280;">
+                                <i class="fas fa-user" style="margin-right: 0.25rem;"></i> Jane Smith •
+                                <i class="fas fa-calendar" style="margin-right: 0.25rem;"></i> Apr 2, 10:00 AM
+                            </div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">
+                                Agent: Michael Agent
+                            </div>
+                        </div>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="appointment-item"
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f9fafb; border-radius: 8px; border-left: 4px solid #2563eb;">
+                        <div
+                            style="width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #1f2937;">City Loft</div>
+                            <div style="font-size: 0.875rem; color: #6b7280;">
+                                <i class="fas fa-user" style="margin-right: 0.25rem;"></i> Mike Johnson •
+                                <i class="fas fa-calendar" style="margin-right: 0.25rem;"></i> Apr 3, 4:00 PM
+                            </div>
+                            <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">
+                                Agent: Sarah Agent
+                            </div>
+                        </div>
+                        <span class="status-badge confirmed">Confirmed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Activity</h2>
+                    <a href="#" class="section-link">View All →</a>
+                </div>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon application">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>New viewing scheduled by <strong>Sarah Agent</strong> for Modern Downtown Apartment</p>
+                            <span>1 hour ago</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon application">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>New application from <strong>Alice Smith</strong> for Modern Downtown Apartment</p>
+                            <span>2 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon view">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>Your profile was viewed by <strong>5 tenants</strong> today</p>
+                            <span>5 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon message">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Michael Agent</strong> confirmed viewing for Sunset Villa</p>
+                            <span>Yesterday</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Review Modal -->
+    <div id="reviewOverlay"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;">
+        <div
+            style="background:#fff;border-radius:16px;width:90%;max-width:520px;padding:2rem;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                <h3 style="font-size:1.25rem;font-weight:700;color:#1f2937;">Application Details</h3>
+                <button onclick="closeReview()"
+                    style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#6b7280;">✕</button>
+            </div>
+            <div id="reviewBody"></div>
+            <div id="reviewActions" style="display:flex;gap:.75rem;margin-top:1.5rem;"></div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const API = `http://${window.location.hostname || 'localhost'}:8080/api/v1`;
+        let allApplications = [];
+        let currentAppId = null;
+        let currentPropId = null;
+
+        function authHeaders() {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            return token ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!HouseHunta.Auth.isLoggedIn()) {
+                window.location.href = '../index.html';
+                return;
+            }
+            loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            // Load profile
+            try {
+                const profile = await HouseHunta.API.settings.getLandlordProfile();
+                if (profile) {
+                    document.querySelector('.sidebar-user-name').textContent = profile.name || profile.fullName || 'Landlord';
+                    document.querySelector('.sidebar-avatar').textContent = HouseHunta.UI.getInitials(profile.name || profile.fullName || 'L');
+                    document.querySelector('.page-subtitle').textContent = 'Welcome back, ' + (profile.name || 'Landlord').split(' ')[0] + '! Here\'s your overview.';
+                }
+            } catch { }
+
+            // Load properties
+            let properties = [];
+            try {
+                const r = await fetch(API + '/properties/landlord?page=0&size=100', { headers: authHeaders() });
+                if (r.ok) {
+                    const data = await r.json();
+                    properties = data.content || data || [];
+                }
+            } catch { }
+
+            // Update properties stat
+            const activeProp = properties.filter(p => (p.listingStatus || p.status) !== 'INACTIVE').length;
+            document.getElementById('stat-properties').textContent = activeProp || properties.length;
+
+            // Load applications for each property
+            allApplications = [];
+            for (const prop of properties) {
+                try {
+                    const r = await fetch(API + '/properties/' + prop.id + '/applications', { headers: authHeaders() });
+                    if (r.ok) {
+                        const apps = await r.json();
+                        const list = Array.isArray(apps) ? apps : (apps.content || []);
+                        list.forEach(a => { a._property = prop; });
+                        allApplications.push(...list);
+                    }
+                } catch { }
+            }
+
+            // Sort by appliedAt desc
+            allApplications.sort((a, b) => new Date(b.appliedAt || 0) - new Date(a.appliedAt || 0));
+
+            // Update stats
+            const pending = allApplications.filter(a => ['APPLIED', 'REVIEWING', 'SHORTLISTED'].includes(a.status)).length;
+            const matched = allApplications.filter(a => ['MATCHED', 'ACCEPTED'].includes(a.status)).length;
+            const total = allApplications.length;
+            document.getElementById('stat-applications').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-matches').textContent = matched;
+
+            renderApplicationsTable(allApplications.slice(0, 10));
+        }
+
+        function renderApplicationsTable(apps) {
+            const tbody = document.getElementById('appsTbody');
+            if (!apps.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#9ca3af;">No applications yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = apps.map(app => {
+                const tenant = app.tenant || {};
+                const name = tenant.fullName || tenant.name || tenant.email || 'Tenant';
+                const email = tenant.email || '';
+                const propName = (app._property || {}).title || (app.property || {}).title || 'Property';
+                const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+                const date = app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+                const statusMap = { APPLIED: 'pending', REVIEWING: 'pending', SHORTLISTED: 'pending', MATCHED: 'approved', ACCEPTED: 'approved', REJECTED: 'rejected', WITHDRAWN: 'rejected' };
+                const badgeCls = statusMap[app.status] || 'pending';
+                const statusLbl = (app.status || 'APPLIED').replace('_', ' ');
+                const isPending = ['APPLIED', 'REVIEWING', 'SHORTLISTED'].includes(app.status);
+                const btnHtml = isPending
+                    ? `<button class="btn btn-sm btn-primary" onclick="openReview(${app.id}, ${(app._property || {}).id || ''}, event)">Review</button>`
+                    : `<button class="btn btn-sm btn-outline"  onclick="openReview(${app.id}, ${(app._property || {}).id || ''}, event)">View</button>`;
+                return `<tr>
+                    <td><div class="applicant-info"><div class="applicant-avatar">${initials}</div><div class="applicant-details"><h4>${name}</h4><p>${email}</p></div></div></td>
+                    <td>${propName}</td><td>${date}</td>
+                    <td><span class="status-badge ${badgeCls}">${statusLbl}</span></td>
+                    <td>${btnHtml}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openReview(appId, propId, e) {
+            if (e) e.stopPropagation();
+            const app = allApplications.find(a => a.id == appId);
+            if (!app) { alert('Application data not loaded yet, please wait.'); return; }
+            currentAppId = appId;
+            currentPropId = propId;
+
+            const tenant = app.tenant || {};
+            const name = tenant.fullName || tenant.name || tenant.email || 'Tenant';
+            const email = tenant.email || '';
+            const propName = (app._property || {}).title || 'Property';
+            const date = app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+            const letter = app.coverLetter || app.message || null;
+            const moveIn = app.moveInDate ? new Date(app.moveInDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+            const isPending = ['APPLIED', 'REVIEWING', 'SHORTLISTED'].includes(app.status);
+
+            document.getElementById('reviewBody').innerHTML = `
+                <div style="display:grid;gap:.75rem;">
+                    <div style="display:flex;gap:1rem;align-items:center;background:#f9fafb;border-radius:10px;padding:1rem;">
+                        <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#10b981);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem;">${name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}</div>
+                        <div><div style="font-weight:700;color:#1f2937;">${name}</div><div style="color:#6b7280;font-size:.875rem;">${email}</div></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+                        <div style="background:#f3f4f6;border-radius:8px;padding:.75rem;"><div style="font-size:.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">Property</div><div style="font-weight:600;font-size:.9rem;color:#1f2937;">${propName}</div></div>
+                        <div style="background:#f3f4f6;border-radius:8px;padding:.75rem;"><div style="font-size:.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">Applied</div><div style="font-weight:600;font-size:.9rem;color:#1f2937;">${date}</div></div>
+                        ${moveIn ? `<div style="background:#f3f4f6;border-radius:8px;padding:.75rem;"><div style="font-size:.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">Move-in</div><div style="font-weight:600;font-size:.9rem;color:#1f2937;">${moveIn}</div></div>` : ''}
+                        <div style="background:#f3f4f6;border-radius:8px;padding:.75rem;"><div style="font-size:.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;">Status</div><div style="font-weight:600;font-size:.9rem;color:#1f2937;">${app.status}</div></div>
+                    </div>
+                    ${letter ? `<div style="background:#f9fafb;border-radius:8px;padding:1rem;"><div style="font-size:.72rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">Cover Letter</div><p style="color:#374151;font-size:.875rem;line-height:1.6;">${letter}</p></div>` : ''}
+                </div>
+            `;
+
+            const actDiv = document.getElementById('reviewActions');
+            if (isPending) {
+                actDiv.innerHTML = `
+                    <button onclick="updateStatus(${appId}, 'ACCEPTED')"  style="flex:1;padding:.75rem;background:#10b981;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;"><i class="fas fa-check"></i> Approve</button>
+                    <button onclick="updateStatus(${appId}, 'REJECTED')"  style="flex:1;padding:.75rem;background:#ef4444;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;"><i class="fas fa-times"></i> Reject</button>
+                    <button onclick="closeReview()" style="padding:.75rem 1.25rem;background:#f3f4f6;border:none;border-radius:10px;font-weight:600;cursor:pointer;">Cancel</button>
+                `;
+            } else {
+                actDiv.innerHTML = `<button onclick="closeReview()" style="padding:.75rem 1.75rem;background:#2563eb;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;">Close</button>`;
+            }
+
+            const ov = document.getElementById('reviewOverlay');
+            ov.style.display = 'flex';
+        }
+
+        function closeReview() {
+            document.getElementById('reviewOverlay').style.display = 'none';
+        }
+
+        async function updateStatus(appId, status) {
+            try {
+                const r = await fetch(API + '/properties/applications/' + appId + '/status?status=' + status, {
+                    method: 'PATCH',
+                    headers: authHeaders()
+                });
+                if (r.ok) {
+                    const app = allApplications.find(a => a.id == appId);
+                    if (app) app.status = status;
+                    closeReview();
+                    renderApplicationsTable(allApplications.slice(0, 10));
+                    // Update pending count
+                    const pending = allApplications.filter(a => ['APPLIED', 'REVIEWING', 'SHORTLISTED'].includes(a.status)).length;
+                    document.querySelectorAll('.stat-value')[2].textContent = pending;
+                    alert('Application ' + (status === 'ACCEPTED' ? 'approved' : 'rejected') + ' successfully.');
+                } else {
+                    const err = await r.json().catch(() => ({}));
+                    alert('Error: ' + (err.message || r.statusText));
+                }
+            } catch (e) {
+                alert('Network error: ' + e.message);
+            }
+        }
+
+        function viewAgentProperties(agentId) {
+            window.location.href = 'properties.html';
+        }
+
+        function contactAgent(agentId) {
+            window.location.href = 'chat.html';
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('reviewOverlay').addEventListener('click', function (e) {
+            if (e.target === this) closeReview();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,2500 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Properties - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .swipe-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        .sidebar-item .badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .swipe-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .swipe-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .swipe-subtitle {
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        /* Swipe Container */
+        .swipe-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        /* Property Card */
+        .swipe-card {
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .swipe-card-image {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 5rem;
+            position: relative;
+        }
+
+        .swipe-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .property-price {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .swipe-card-content {
+            padding: 1.5rem;
+        }
+
+        .swipe-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .swipe-card-name {
+            font-size: 1.375rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .property-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .swipe-card-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-size: 0.9375rem;
+            margin-bottom: 1rem;
+        }
+
+        .swipe-card-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .swipe-card-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4b5563;
+            font-size: 0.9375rem;
+        }
+
+        .swipe-card-info-item i {
+            color: #10b981;
+        }
+
+        .swipe-card-description {
+            color: #6b7280;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .amenities-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .amenity-tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Swipe Actions */
+        .swipe-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .swipe-action {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .swipe-action:hover {
+            transform: scale(1.1);
+        }
+
+        .swipe-action i {
+            font-size: 1.5rem;
+        }
+
+        .swipe-action.reject {
+            background: white;
+            color: #ef4444;
+            border: 2px solid #ef4444;
+        }
+
+        .swipe-action.reject:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .swipe-action.save {
+            background: white;
+            color: #f59e0b;
+            border: 2px solid #f59e0b;
+            width: 48px;
+            height: 48px;
+        }
+
+        .swipe-action.save:hover {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .swipe-action.save i {
+            font-size: 1.25rem;
+        }
+
+        .swipe-action.apply {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .swipe-action.apply:hover {
+            background: #059669;
+        }
+
+        /* Empty State */
+        .swipe-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .swipe-empty i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .swipe-empty h3 {
+            font-size: 1.5rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .swipe-empty p {
+            color: #9ca3af;
+            margin-bottom: 1.5rem;
+        }
+
+        .swipe-empty button {
+            padding: 0.75rem 2rem;
+            background: #10b981;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Match Modal */
+        .match-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .match-modal.active {
+            display: flex;
+        }
+
+        .match-modal-content {
+            text-align: center;
+            animation: matchPopup 0.5s ease;
+        }
+
+        @keyframes matchPopup {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .match-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .match-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .match-property {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            max-width: 300px;
+        }
+
+        .match-property-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .match-property-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .match-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .match-buttons button {
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-send-application {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .btn-send-application:hover {
+            transform: scale(1.05);
+            background: #059669;
+        }
+
+        .btn-keep-swiping {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-keep-swiping:hover {
+            background: white;
+            color: #10b981;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+
+        /* Property Detail Modal */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3000;
+        }
+
+        .detail-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .detail-modal-content {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: detailModalSlide 0.3s ease;
+        }
+
+        @keyframes detailModalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .detail-modal-close:hover {
+            background: #e5e7eb;
+        }
+
+        .detail-modal-body {
+            padding: 0;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .detail-price-badge {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .detail-content {
+            padding: 1.5rem;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .detail-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .detail-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .detail-stats {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .detail-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .detail-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .detail-stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .detail-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-description {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .detail-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-amenity {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .detail-actions button {
+            flex: 1;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-detail-apply {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .btn-detail-apply:hover {
+            background: #059669;
+        }
+
+        .btn-detail-share {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+        }
+
+        .btn-detail-share:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .btn-detail-close {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+            margin-top: 0.75rem;
+        }
+
+        .btn-detail-close:hover {
+            background: #e5e7eb;
+        }
+
+        /* Share Modal */
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5000;
+        }
+
+        .share-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .share-modal-content {
+            position: relative;
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 400px;
+            animation: shareModalSlide 0.3s ease;
+        }
+
+        @keyframes shareModalSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .share-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .share-modal-header h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .share-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-modal-close:hover {
+            background: #e5e7eb;
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .share-link-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #4b5563;
+            background: #f9fafb;
+        }
+
+        .share-link-copy {
+            padding: 0.75rem 1rem;
+            background: #10b981;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-link-copy:hover {
+            background: #059669;
+        }
+
+        .share-link-copy.copied {
+            background: #059669;
+        }
+
+        .share-options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .share-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .share-option:hover {
+            transform: scale(1.1);
+        }
+
+        .share-option.whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .share-option.twitter {
+            background: #1da1f2;
+            color: white;
+        }
+
+        .share-option.facebook {
+            background: #1877f2;
+            color: white;
+        }
+
+        .share-option.copy {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .share-option.copy:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-detail-link {
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 8px;
+            color: #4b5563;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-detail-link:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        /* Filter Modal */
+        .filter-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3000;
+        }
+
+        .filter-modal.active {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .filter-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .filter-modal-content {
+            position: relative;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .filter-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .filter-modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .filter-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-modal-body {
+            padding: 1.5rem;
+        }
+
+        .filter-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-label {
+            display: block;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .filter-input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .filter-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #f3f4f6;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-option:hover {
+            background: #e5e7eb;
+        }
+
+        .filter-option input:checked+span {
+            color: #10b981;
+        }
+
+        .filter-modal-footer {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-filter-reset {
+            flex: 1;
+            padding: 0.875rem;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .btn-filter-apply {
+            flex: 1;
+            padding: 0.875rem;
+            background: #10b981;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Tutorial Overlay */
+        .tutorial-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tutorial-overlay.active {
+            display: flex;
+        }
+
+        .tutorial-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .tutorial-step {
+            display: none;
+        }
+
+        .tutorial-step.active {
+            display: block;
+        }
+
+        .tutorial-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .tutorial-content h3 {
+            font-size: 1.5rem;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .tutorial-content p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .tutorial-swipe-demo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .tutorial-swipe-card {
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .tutorial-swipe-arrow {
+            font-size: 1.5rem;
+            color: #d1d5db;
+        }
+
+        .tutorial-direction {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .direction-label {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .direction-label.skip {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .direction-label.apply {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .direction-arrow {
+            font-size: 1.5rem;
+            color: #10b981;
+        }
+
+        .tutorial-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+        }
+
+        .tutorial-skip {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .tutorial-next {
+            padding: 0.75rem 1.5rem;
+            background: #10b981;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tutorial-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tutorial-dot {
+            width: 8px;
+            height: 8px;
+            background: #d1d5db;
+            border-radius: 50%;
+        }
+
+        .tutorial-dot.active {
+            background: #10b981;
+        }
+
+        /* Filter Button */
+        .filter-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1rem;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-weight: 500;
+            color: #1f2937;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        .filter-btn:hover {
+            background: #f3f4f6;
+        }
+
+        /* Swipe Limit Indicator */
+        .swipe-limit-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            margin-right: 1rem;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            min-width: 80px;
+        }
+
+        .swipe-count {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .swipe-label {
+            font-size: 0.625rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .swipe-limit-indicator.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .swipe-limit-indicator.blocked {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Subscription Modal */
+        .subscription-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 6000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .subscription-modal.active {
+            display: flex;
+        }
+
+        .subscription-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .subscription-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .subscription-modal h2 {
+            font-size: 1.5rem;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .subscription-modal p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .subscription-plans {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .plan-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .plan-card:hover {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .plan-card.selected {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .plan-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .plan-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 0.25rem;
+        }
+
+        .plan-features {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .subscription-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .subscription-actions button {
+            flex: 1;
+            padding: 0.875rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-subscribe {
+            background: #10b981;
+            color: white;
+            border: none;
+        }
+
+        .btn-subscribe:hover {
+            background: #059669;
+        }
+
+        .btn-cancel {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+        }
+
+        .btn-cancel:hover {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="swipe-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+                <div class="swipe-limit-indicator" id="swipeLimitIndicator">
+                    <span class="swipe-count" id="swipeCount">0/7</span>
+                    <span class="swipe-label">Free Swipes</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="onboarding.html" class="sidebar-item">Dashboard</a>
+                    <a href="profile.html" class="sidebar-item">Profile</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Property Search</div>
+                    <a href="swipe.html" class="sidebar-item active">
+                        <i class="fas fa-fire"></i> Discover Properties
+                    </a>
+                    <a href="matches.html" class="sidebar-item">
+                        <i class="fas fa-heart"></i> Matches
+                        <span class="badge">2</span>
+                    </a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Communication</div>
+                    <a href="chat.html" class="sidebar-item">Messages</a>
+                    <a href="social-profiles.html" class="sidebar-item">Social Profiles</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="swipe-header">
+                <h1 class="swipe-title">Discover Properties</h1>
+                <p class="swipe-subtitle">Swipe right to apply, left to skip</p>
+            </div>
+
+            <!-- Swipe Cards Container -->
+            <div class="swipe-container" id="swipeContainer">
+                <!-- Card will be loaded here -->
+            </div>
+
+            <!-- Filter Button -->
+            <button class="filter-btn" onclick="openFilterModal()">
+                <i class="fas fa-sliders-h"></i> Filters
+            </button>
+
+            <!-- Empty State -->
+            <div class="swipe-empty" id="swipeEmpty" style="display: none;">
+                <i class="fas fa-building"></i>
+                <h3>No more properties to review</h3>
+                <p>Check back later for new listings or adjust your search preferences</p>
+                <button onclick="loadMoreProperties()">
+                    <i class="fas fa-sync"></i> Load More
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Match Modal -->
+    <div class="match-modal" id="matchModal">
+        <div class="match-modal-content">
+            <h2 class="match-title">Application Sent!</h2>
+            <p class="match-subtitle">Your application has been submitted</p>
+            <div class="match-property">
+                <div class="match-property-name" id="matchPropertyName">Modern Apartment</div>
+                <div class="match-property-price" id="matchPropertyPrice">₦250,000/month</div>
+            </div>
+            <div class="match-buttons">
+                <button class="btn-send-application" onclick="sendMessage()">
+                    <i class="fas fa-comment"></i> Contact Landlord
+                </button>
+                <button class="btn-keep-swiping" onclick="closeMatchModal()">
+                    Keep Browsing
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Detail Modal -->
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-modal-overlay" onclick="closeDetailModal()"></div>
+        <div class="detail-modal-content">
+            <button class="detail-modal-close" onclick="closeDetailModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="detail-modal-body" id="detailModalBody">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Modal -->
+    <div class="filter-modal" id="filterModal">
+        <div class="filter-modal-overlay" onclick="closeFilterModal()"></div>
+        <div class="filter-modal-content">
+            <div class="filter-modal-header">
+                <h3>Filter Properties</h3>
+                <button class="filter-modal-close" onclick="closeFilterModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="filter-modal-body">
+                <div class="filter-section">
+                    <label class="filter-label">Price Range</label>
+                    <div class="filter-input-group">
+                        <input type="number" id="filterMinPrice" class="filter-input" placeholder="Min Price">
+                        <span>to</span>
+                        <input type="number" id="filterMaxPrice" class="filter-input" placeholder="Max Price">
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <label class="filter-label">Property Type</label>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="propertyType" value="APARTMENT">
+                            <span>Apartment</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="propertyType" value="HOUSE">
+                            <span>House</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="propertyType" value="CONDO">
+                            <span>Condo</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="propertyType" value="STUDIO">
+                            <span>Studio</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="propertyType" value="PENTHOUSE">
+                            <span>Penthouse</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <label class="filter-label">Bedrooms</label>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="bedrooms" value="0">
+                            <span>Studio</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="bedrooms" value="1">
+                            <span>1 Bed</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="bedrooms" value="2">
+                            <span>2 Beds</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="bedrooms" value="3">
+                            <span>3+ Beds</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <label class="filter-label">Location</label>
+                    <input type="text" id="filterLocation" class="filter-input"
+                        placeholder="Enter city or neighborhood">
+                </div>
+            </div>
+            <div class="filter-modal-footer">
+                <button class="btn-filter-reset" onclick="resetFilters()">Reset</button>
+                <button class="btn-filter-apply" onclick="applyFilters()">Apply Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-modal-overlay" onclick="closeShareModal()"></div>
+        <div class="share-modal-content">
+            <div class="share-modal-header">
+                <h4>Share Property</h4>
+                <button class="share-modal-close" onclick="closeShareModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="share-link-container">
+                <input type="text" class="share-link-input" id="shareLink" readonly>
+                <button class="share-link-copy" onclick="copyShareLink()">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="share-options">
+                <button class="share-option whatsapp" onclick="shareVia('whatsapp')">
+                    <i class="fab fa-whatsapp"></i>
+                </button>
+                <button class="share-option twitter" onclick="shareVia('twitter')">
+                    <i class="fab fa-twitter"></i>
+                </button>
+                <button class="share-option facebook" onclick="shareVia('facebook')">
+                    <i class="fab fa-facebook-f"></i>
+                </button>
+                <button class="share-option copy" onclick="copyShareLink()">
+                    <i class="fas fa-link"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Modal -->
+    <div class="subscription-modal" id="subscriptionModal">
+        <div class="subscription-modal-content">
+            <div class="subscription-icon">
+                <i class="fas fa-crown"></i>
+            </div>
+            <h2>Unlock More Matches!</h2>
+            <p>You've reached your free swipe limit. Subscribe to continue swiping and find your perfect home!</p>
+
+            <div class="subscription-plans">
+                <div class="plan-card" onclick="selectPlan('BASIC')">
+                    <div class="plan-name">Basic Plan</div>
+                    <div class="plan-price">₦15,000/month</div>
+                    <div class="plan-features">Unlimited swipes for 30 days</div>
+                </div>
+                <div class="plan-card" onclick="selectPlan('PREMIUM')">
+                    <div class="plan-name">Premium Plan</div>
+                    <div class="plan-price">₦30,000/month</div>
+                    <div class="plan-features">Unlimited swipes + Priority visibility</div>
+                </div>
+            </div>
+
+            <div class="subscription-actions">
+                <button class="btn-cancel" onclick="closeSubscriptionModal()">Maybe Later</button>
+                <button class="btn-subscribe" onclick="subscribe()">Subscribe Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Overlay -->
+    <div class="tutorial-overlay" id="tutorialOverlay">
+        <div class="tutorial-content">
+            <div class="tutorial-step active" data-step="1">
+                <div class="tutorial-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Swipe to Decide</h3>
+                <p>Use touch gestures or buttons to browse properties</p>
+                <div class="tutorial-swipe-demo">
+                    <div class="tutorial-swipe-arrow left"><i class="fas fa-arrow-left"></i></div>
+                    <div class="tutorial-swipe-card">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="tutorial-swipe-arrow right"><i class="fas fa-arrow-right"></i></div>
+                </div>
+            </div>
+            <div class="tutorial-step" data-step="2">
+                <div class="tutorial-icon">
+                    <i class="fas fa-hand-pointer"></i>
+                </div>
+                <h3>Swipe Right to Apply</h3>
+                <p>When you find a property you like, swipe right to send an application</p>
+                <div class="tutorial-direction">
+                    <span class="direction-label skip">Skip</span>
+                    <span class="direction-arrow">→</span>
+                    <span class="direction-label apply">Apply</span>
+                </div>
+            </div>
+            <div class="tutorial-step" data-step="3">
+                <div class="tutorial-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Get Matched</h3>
+                <p>If the landlord also likes you, you'll get a match and can start chatting!</p>
+            </div>
+            <div class="tutorial-nav">
+                <button class="tutorial-skip" onclick="skipTutorial()">Skip</button>
+                <div class="tutorial-dots">
+                    <span class="tutorial-dot active"></span>
+                    <span class="tutorial-dot"></span>
+                    <span class="tutorial-dot"></span>
+                </div>
+                <button class="tutorial-next" onclick="nextTutorialStep()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        let properties = [];
+        let currentIndex = 0;
+        let currentPage = 1;
+        let totalPages = 1;
+
+        // Demo properties data - used when API fails
+        const demoProperties = [
+            {
+                id: 1,
+                title: 'Modern Downtown Apartment',
+                propertyType: 'APARTMENT',
+                address: '123 Main Street, Downtown',
+                rentAmount: 2500,
+                bedrooms: 2,
+                bathrooms: 2,
+                squareFeet: 1200,
+                description: 'Beautiful modern apartment in the heart of downtown. Features floor-to-ceiling windows, modern kitchen with granite countertops, and in-unit laundry. Walking distance to restaurants, shops, and public transit.',
+                amenities: ['Parking', 'Gym', 'Pool', 'Laundry', 'Balcony'],
+                isAvailable: true
+            },
+            {
+                id: 2,
+                title: 'Cozy Suburban House',
+                propertyType: 'HOUSE',
+                address: '456 Oak Avenue, Suburbs',
+                rentAmount: 3200,
+                bedrooms: 3,
+                bathrooms: 2,
+                squareFeet: 1800,
+                description: 'Spacious family home in a quiet suburban neighborhood. Features a large backyard, updated kitchen, and attached garage. Perfect for families looking for space and tranquility.',
+                amenities: ['Garage', 'Backyard', 'Fireplace', 'Dishwasher'],
+                isAvailable: true
+            },
+            {
+                id: 3,
+                title: 'Luxury Penthouse Suite',
+                propertyType: 'PENTHOUSE',
+                address: '789 Skyline Tower, City Center',
+                rentAmount: 5500,
+                bedrooms: 3,
+                bathrooms: 3,
+                squareFeet: 2500,
+                description: 'Stunning penthouse with panoramic city views. Features high-end finishes, private terrace, and premium amenities. Building includes 24/7 concierge, rooftop pool, and fitness center.',
+                amenities: ['Concierge', 'Terrace', 'City View', 'Smart Home', 'Wine Cellar'],
+                isAvailable: true
+            },
+            {
+                id: 4,
+                title: 'Charming Studio Loft',
+                propertyType: 'STUDIO',
+                address: '321 Arts District, Creative Quarter',
+                rentAmount: 1800,
+                bedrooms: 0,
+                bathrooms: 1,
+                squareFeet: 650,
+                description: 'Industrial-chic studio loft in the vibrant arts district. Exposed brick walls, high ceilings, and large windows create a unique living space. Perfect for creative professionals.',
+                amenities: ['High Ceilings', 'Exposed Brick', 'Natural Light', 'Pet Friendly'],
+                isAvailable: true
+            },
+            {
+                id: 5,
+                title: 'Waterfront Condo',
+                propertyType: 'CONDO',
+                address: '555 Harbor View, Marina District',
+                rentAmount: 3800,
+                bedrooms: 2,
+                bathrooms: 2,
+                squareFeet: 1400,
+                description: 'Beautiful waterfront condo with stunning ocean views. Features open floor plan, modern finishes, and private balcony. Building includes boat slips, pool, and fitness center.',
+                amenities: ['Ocean View', 'Balcony', 'Boat Slip', 'Pool', 'Gym'],
+                isAvailable: true
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProperties();
+            initSwipeGestures();
+        });
+
+        function initSwipeGestures() {
+            const container = document.getElementById('swipeContainer');
+            if (!container) return;
+
+            // Create a hammer manager for touch gestures
+            const hammer = new Hammer(container);
+
+            // Enable swipe in all directions
+            hammer.get('swipe').set({
+                direction: Hammer.DIRECTION_ALL,
+                threshold: 50,
+                velocity: 0.3
+            });
+
+            // Handle swipe events
+            hammer.on('swipe', function (e) {
+                // Add haptic feedback if available
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+
+                // Determine direction based on swipe
+                let direction;
+                switch (e.direction) {
+                    case Hammer.DIRECTION_LEFT:
+                        direction = 'LEFT';
+                        break;
+                    case Hammer.DIRECTION_RIGHT:
+                        direction = 'RIGHT';
+                        break;
+                    case Hammer.DIRECTION_UP:
+                        direction = 'UP';
+                        break;
+                    case Hammer.DIRECTION_DOWN:
+                        direction = 'DOWN';
+                        break;
+                    default:
+                        return;
+                }
+
+                // Visual feedback
+                animateSwipe(direction);
+
+                // Execute the swipe
+                setTimeout(() => swipe(direction), 150);
+            });
+
+            // Add touch feedback visuals
+            let startX = 0, startY = 0;
+            container.addEventListener('touchstart', function (e) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            });
+
+            container.addEventListener('touchmove', function (e) {
+                const card = container.querySelector('.swipe-card');
+                if (!card) return;
+
+                const deltaX = e.touches[0].clientX - startX;
+                const deltaY = e.touches[0].clientY - startY;
+
+                // Apply rotation and translation based on swipe
+                const rotation = deltaX * 0.05;
+                card.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${rotation}deg)`;
+
+                // Update card opacity based on direction
+                if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                    if (deltaX > 0) {
+                        card.style.opacity = Math.min(deltaX / 100, 1);
+                        card.style.borderColor = '#10b981';
+                    } else {
+                        card.style.opacity = Math.min(-deltaX / 100, 1);
+                        card.style.borderColor = '#ef4444';
+                    }
+                }
+            });
+
+            container.addEventListener('touchend', function (e) {
+                const card = container.querySelector('.swipe-card');
+                if (card) {
+                    card.style.transform = '';
+                    card.style.opacity = '1';
+                    card.style.borderColor = 'transparent';
+                }
+            });
+        }
+
+        function animateSwipe(direction) {
+            const container = document.getElementById('swipeContainer');
+            const card = container.querySelector('.swipe-card');
+            if (!card) return;
+
+            const color = direction === 'RIGHT' ? '#10b981' :
+                direction === 'LEFT' ? '#ef4444' :
+                    direction === 'UP' ? '#f59e0b' : '#6b7280';
+
+            // Add visual overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'swipe-overlay';
+            overlay.style.cssText = `
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 4rem;
+                font-weight: 800;
+                color: ${color};
+                opacity: 0.8;
+                border-radius: 20px;
+                z-index: 10;
+            `;
+
+            if (direction === 'RIGHT') {
+                overlay.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            } else if (direction === 'LEFT') {
+                overlay.innerHTML = '<i class="fas fa-times"></i>';
+            } else if (direction === 'UP') {
+                overlay.innerHTML = '<i class="fas fa-bookmark"></i>';
+            }
+
+            card.style.position = 'relative';
+            card.appendChild(overlay);
+
+            setTimeout(() => overlay.remove(), 200);
+        }
+
+        async function loadProperties() {
+            try {
+                const response = await HouseHunta.API.property.getAvailable(currentPage, 20);
+
+                if (response && response.properties && response.properties.length > 0) {
+                    properties = response.properties;
+
+                    // Update pagination info
+                    if (response.pagination) {
+                        totalPages = response.pagination.totalPages || 1;
+                    }
+                } else {
+                    // Fallback to demo data if API returns empty
+                    console.log('API returned empty, using demo data');
+                    properties = demoProperties;
+                }
+            } catch (error) {
+                console.error('Error loading properties:', error);
+                properties = demoProperties;
+            }
+
+            if (properties.length > 0) {
+                renderCard();
+            } else {
+                showEmptyState();
+            }
+        }
+
+        function renderCard() {
+            const container = document.getElementById('swipeContainer');
+            const property = properties[currentIndex];
+
+            if (!property) {
+                showEmptyState();
+                return;
+            }
+
+            const propertyType = formatPropertyType(property.propertyType);
+            const price = `$${property.rentAmount?.toLocaleString() || '0'}/month`;
+
+            // Build amenities if available
+            let amenitiesHtml = '';
+            if (property.amenities && property.amenities.length > 0) {
+                amenitiesHtml = '<div class="amenities-list">' +
+                    property.amenities.slice(0, 5).map(amenity =>
+                        `<span class="amenity-tag">${amenity}</span>`
+                    ).join('') +
+                    '</div>';
+            }
+
+            container.innerHTML = `
+                <div class="swipe-card">
+                    <div class="swipe-card-image">
+                        <i class="fas fa-building"></i>
+                        <div class="property-price">${price}</div>
+                    </div>
+                    <div class="swipe-card-content">
+                        <div class="swipe-card-header">
+                            <span class="swipe-card-name">${property.title || 'Property'}</span>
+                            <span class="property-type-badge">
+                                <i class="fas fa-home"></i> ${propertyType}
+                            </span>
+                        </div>
+                        
+                        <div class="swipe-card-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${property.address || 'Location not specified'}</span>
+                        </div>
+                        
+                        <div class="swipe-card-info">
+                            ${property.bedrooms !== undefined ? `
+                            <div class="swipe-card-info-item">
+                                <i class="fas fa-bed"></i>
+                                <span>${property.bedrooms} ${property.bedrooms === 1 ? 'Bed' : 'Beds'}</span>
+                            </div>
+                            ` : ''}
+                            ${property.bathrooms !== undefined ? `
+                            <div class="swipe-card-info-item">
+                                <i class="fas fa-bath"></i>
+                                <span>${property.bathrooms} ${property.bathrooms === 1 ? 'Bath' : 'Baths'}</span>
+                            </div>
+                            ` : ''}
+                            ${property.squareFeet ? `
+                            <div class="swipe-card-info-item">
+                                <i class="fas fa-ruler-combined"></i>
+                                <span>${property.squareFeet.toLocaleString()} sq ft</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="swipe-card-description">
+                            ${property.description || 'No description available'}
+                        </div>
+                        
+                        ${amenitiesHtml}
+                    </div>
+                </div>
+                
+                <button class="btn-detail-link" onclick="showPropertyDetail()">
+                    <i class="fas fa-info-circle"></i> View Full Details
+                </button>
+                <div class="swipe-actions">
+                    <button class="swipe-action reject" onclick="swipe('LEFT')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="swipe-action save" onclick="swipe('UP')">
+                        <i class="fas fa-bookmark"></i>
+                    </button>
+                    <button class="swipe-action apply" onclick="swipe('RIGHT')">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function formatPropertyType(type) {
+            if (!type) return 'Property';
+            const formatMap = {
+                'APARTMENT': 'Apartment',
+                'HOUSE': 'House',
+                'CONDO': 'Condo',
+                'STUDIO': 'Studio',
+                'PENTHOUSE': 'Penthouse',
+                'TOWNHOUSE': 'Townhouse',
+                'DUPLEX': 'Duplex'
+            };
+            return formatMap[type] || type;
+        }
+
+        async function swipe(direction) {
+            const property = properties[currentIndex];
+            if (!property) return;
+
+            // Check swipe limit before allowing swipe
+            try {
+                const token = localStorage.getItem('househunt_token');
+                if (token && direction === 'RIGHT') {
+                    const response = await fetch('/api/v1/subscription/can-swipe', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (!data.canSwipe && !data.hasSubscription) {
+                            showSubscriptionModal();
+                            return;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('Could not check swipe limit:', error);
+            }
+
+            try {
+                if (direction === 'RIGHT') {
+                    // Apply to property
+                    await HouseHunta.API.property.apply(property.id, {
+                        message: 'I am interested in this property and would like to schedule a viewing.'
+                    });
+
+                    // Show application confirmation
+                    showMatchModal(property);
+                }
+            } catch (error) {
+                console.log('Demo mode - simulating swipe', error);
+                if (direction === 'RIGHT') {
+                    showMatchModal(property);
+                }
+            }
+
+            // Move to next card
+            currentIndex++;
+
+            if (currentIndex < properties.length) {
+                renderCard();
+            } else if (currentPage < totalPages) {
+                // Load next page
+                currentPage++;
+                loadProperties();
+            } else {
+                showEmptyState();
+            }
+        }
+
+        function showMatchModal(property) {
+            document.getElementById('matchPropertyName').textContent = property.title || 'Property';
+            document.getElementById('matchPropertyPrice').textContent = `$${property.rentAmount?.toLocaleString() || '0'}/month`;
+            document.getElementById('matchModal').classList.add('active');
+        }
+
+        function closeMatchModal() {
+            document.getElementById('matchModal').classList.remove('active');
+        }
+
+        function sendMessage() {
+            window.location.href = 'chat.html';
+        }
+
+        function showEmptyState() {
+            document.getElementById('swipeContainer').style.display = 'none';
+            document.getElementById('swipeEmpty').style.display = 'block';
+        }
+
+        function loadMoreProperties() {
+            // Reset for demo
+            currentIndex = 0;
+            document.getElementById('swipeContainer').style.display = 'flex';
+            document.getElementById('swipeEmpty').style.display = 'none';
+            renderCard();
+        }
+
+        function showPropertyDetail() {
+            const property = properties[currentIndex];
+            if (!property) return;
+
+            const propertyType = formatPropertyType(property.propertyType);
+            const price = `${property.rentAmount?.toLocaleString() || '0'}/month`;
+
+            let amenitiesHtml = '';
+            if (property.amenities && property.amenities.length > 0) {
+                amenitiesHtml = '<div class="detail-amenities">' +
+                    property.amenities.map(amenity =>
+                        `<span class="detail-amenity">${amenity}</span>`
+                    ).join('') +
+                    '</div>';
+            }
+
+            const modalBody = document.getElementById('detailModalBody');
+            modalBody.innerHTML = `
+                <div class="detail-image">
+                    <i class="fas fa-building"></i>
+                    <div class="detail-price-badge">${price}</div>
+                </div>
+                <div class="detail-content">
+                    <div class="detail-header">
+                        <span class="detail-title">${property.title || 'Property'}</span>
+                        <span class="detail-type-badge">
+                            <i class="fas fa-home"></i> ${propertyType}
+                        </span>
+                    </div>
+                    
+                    <div class="detail-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${property.address || 'Location not specified'}</span>
+                    </div>
+                    
+                    <div class="detail-stats">
+                        <div class="detail-stat">
+                            <span class="detail-stat-value">${property.bedrooms || 0}</span>
+                            <span class="detail-stat-label">Bedrooms</span>
+                        </div>
+                        <div class="detail-stat">
+                            <span class="detail-stat-value">${property.bathrooms || 0}</span>
+                            <span class="detail-stat-label">Bathrooms</span>
+                        </div>
+                        <div class="detail-stat">
+                            <span class="detail-stat-value">${property.squareFeet?.toLocaleString() || 'N/A'}</span>
+                            <span class="detail-stat-label">Sq Ft</span>
+                        </div>
+                    </div>
+                    
+                    <h4 class="detail-section-title">Description</h4>
+                    <p class="detail-description">${property.description || 'No description available'}</p>
+                    
+                    ${property.amenities ? `
+                    <h4 class="detail-section-title">Amenities</h4>
+                    ${amenitiesHtml}
+                    ` : ''}
+                    
+                    <div class="detail-actions">
+                        <button class="btn-detail-share" onclick="shareProperty()">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                        <button class="btn-detail-apply" onclick="applyFromDetail()">Apply Now</button>
+                    </div>
+                    <button class="btn-detail-close" onclick="closeDetailModal()">Close</button>
+                </div>
+            `;
+
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function applyFromDetail() {
+            closeDetailModal();
+            swipe('RIGHT');
+        }
+
+        // Share Functions
+        let currentShareProperty = null;
+
+        function shareProperty() {
+            const property = properties[currentIndex];
+            if (!property) return;
+
+            currentShareProperty = property;
+            const shareUrl = `${window.location.origin}/tenant/property-details.html?id=${property.id}`;
+            document.getElementById('shareLink').value = shareUrl;
+            document.getElementById('shareModal').classList.add('active');
+
+            // Try Web Share API first (for mobile)
+            if (navigator.share) {
+                navigator.share({
+                    title: property.title,
+                    text: `Check out this property: ${property.title} - $${property.rentAmount?.toLocaleString()}/month`,
+                    url: shareUrl
+                }).then(() => {
+                    closeShareModal();
+                }).catch((error) => {
+                    // User cancelled or error, keep modal open
+                    console.log('Share cancelled or failed:', error);
+                });
+            }
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+            currentShareProperty = null;
+        }
+
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            shareLink.setSelectionRange(0, 99999); // For mobile devices
+
+            navigator.clipboard.writeText(shareLink.value).then(() => {
+                const copyBtn = document.querySelector('.share-link-copy');
+                copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                copyBtn.classList.add('copied');
+
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            }).catch((err) => {
+                // Fallback for older browsers
+                document.execCommand('copy');
+                alert('Link copied to clipboard!');
+            });
+        }
+
+        function shareVia(platform) {
+            if (!currentShareProperty) return;
+
+            const shareUrl = document.getElementById('shareLink').value;
+            const shareText = `Check out this property: ${currentShareProperty.title} - $${currentShareProperty.rentAmount?.toLocaleString()}/month`;
+
+            let url;
+            switch (platform) {
+                case 'whatsapp':
+                    url = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+                    break;
+                case 'twitter':
+                    url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+                    break;
+                case 'facebook':
+                    url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+                    break;
+                default:
+                    return;
+            }
+
+            window.open(url, '_blank', 'width=600,height=400');
+            closeShareModal();
+        }
+
+        // Filter Modal Functions
+        function openFilterModal() {
+            document.getElementById('filterModal').classList.add('active');
+        }
+
+        function closeFilterModal() {
+            document.getElementById('filterModal').classList.remove('active');
+        }
+
+        function resetFilters() {
+            document.getElementById('filterMinPrice').value = '';
+            document.getElementById('filterMaxPrice').value = '';
+            document.getElementById('filterLocation').value = '';
+            document.querySelectorAll('input[name="propertyType"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[name="bedrooms"]').forEach(cb => cb.checked = false);
+        }
+
+        function applyFilters() {
+            const minPrice = document.getElementById('filterMinPrice').value;
+            const maxPrice = document.getElementById('filterMaxPrice').value;
+            const location = document.getElementById('filterLocation').value;
+            const propertyTypes = Array.from(document.querySelectorAll('input[name="propertyType"]:checked')).map(cb => cb.value);
+            const bedrooms = Array.from(document.querySelectorAll('input[name="bedrooms"]:checked')).map(cb => cb.value);
+
+            // Apply filters (in real app, would reload properties with filters)
+            console.log('Applying filters:', { minPrice, maxPrice, location, propertyTypes, bedrooms });
+
+            // Reload properties with filters
+            loadProperties();
+            closeFilterModal();
+        }
+
+        // Tutorial Functions
+        let tutorialStep = 1;
+
+        function showTutorial() {
+            // Check if user has seen tutorial
+            const seenTutorial = localStorage.getItem('househunt_tutorial_seen');
+            if (!seenTutorial) {
+                document.getElementById('tutorialOverlay').classList.add('active');
+            }
+        }
+
+        function skipTutorial() {
+            document.getElementById('tutorialOverlay').classList.remove('active');
+            localStorage.setItem('househunt_tutorial_seen', 'true');
+        }
+
+        function nextTutorialStep() {
+            const steps = document.querySelectorAll('.tutorial-step');
+            const dots = document.querySelectorAll('.tutorial-dot');
+
+            if (tutorialStep < 3) {
+                steps[tutorialStep - 1].classList.remove('active');
+                dots[tutorialStep - 1].classList.remove('active');
+
+                tutorialStep++;
+
+                steps[tutorialStep - 1].classList.add('active');
+                dots[tutorialStep - 1].classList.add('active');
+
+                if (tutorialStep === 3) {
+                    document.querySelector('.tutorial-next').textContent = 'Get Started';
+                }
+            } else {
+                skipTutorial();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProperties();
+            initSwipeGestures();
+            showTutorial();
+            loadSwipeStatus();
+        });
+
+        // Load swipe status and update indicator
+        async function loadSwipeStatus() {
+            try {
+                const token = localStorage.getItem('househunt_token');
+                if (!token) return;
+
+                const response = await fetch('/api/v1/subscription/swipe-limit-info', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateSwipeIndicator(data);
+                }
+            } catch (error) {
+                console.error('Error loading swipe status:', error);
+            }
+        }
+
+        // Update swipe indicator UI
+        function updateSwipeIndicator(data) {
+            const indicator = document.getElementById('swipeLimitIndicator');
+            const countElement = document.getElementById('swipeCount');
+
+            if (!indicator || !countElement) return;
+
+            const remaining = data.remainingFreeSwipes;
+            const total = 7;
+            const used = data.freeSwipesUsed;
+
+            // Update count display
+            countElement.textContent = `${used}/${total}`;
+
+            // Update indicator style based on status
+            indicator.classList.remove('warning', 'blocked');
+
+            if (!data.canSwipeMore) {
+                indicator.classList.add('blocked');
+                indicator.title = 'Swipe limit reached. Subscribe to continue!';
+            } else if (remaining <= 2) {
+                indicator.classList.add('warning');
+                indicator.title = `${remaining} free swipes remaining`;
+            } else {
+                indicator.title = `${remaining} free swipes remaining`;
+            }
+
+            // Show subscription modal if blocked
+            if (!data.canSwipeMore && !data.hasActiveSubscription) {
+                // Could trigger subscription modal here
+                console.log('User has reached swipe limit');
+            }
+        }
+
+        // Update swipe count after each swipe
+        async function updateSwipeCount() {
+            await loadSwipeStatus();
+        }
+
+        // Modify existing swipe function to update count
+        const originalSwipe = swipe;
+        swipe = async function (direction) {
+            await originalSwipe(direction);
+            if (direction === 'RIGHT') {
+                updateSwipeCount();
+            }
+        };
+
+        // Subscription Modal Functions
+        let selectedPlan = null;
+
+        function selectPlan(planType) {
+            selectedPlan = planType;
+
+            // Update UI to show selected plan
+            document.querySelectorAll('.plan-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            event.currentTarget.classList.add('selected');
+        }
+
+        function closeSubscriptionModal() {
+            document.getElementById('subscriptionModal').classList.remove('active');
+            selectedPlan = null;
+        }
+
+        async function subscribe() {
+            if (!selectedPlan) {
+                alert('Please select a plan first');
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('househunt_token');
+                if (!token) {
+                    alert('Please log in to subscribe');
+                    return;
+                }
+
+                // In a real app, this would integrate with a payment processor
+                // For now, we'll simulate the subscription
+                const response = await fetch('/api/v1/subscription/subscribe?planType=' + selectedPlan, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Subscription successful! You now have unlimited swipes.');
+                    closeSubscriptionModal();
+                    loadSwipeStatus(); // Refresh the swipe indicator
+                } else {
+                    const error = await response.json();
+                    alert(error.message || 'Subscription failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Subscription error:', error);
+                alert('An error occurred. Please try again.');
+            }
+        }
+
+        // Show subscription modal when swipe limit is reached
+        function showSubscriptionModal() {
+            document.getElementById('subscriptionModal').classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

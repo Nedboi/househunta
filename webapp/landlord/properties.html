@@ -1,0 +1,1037 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Properties - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .properties-page {
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        /* Sidebar - Reused from dashboard */
+        .sidebar {
+            width: 260px;
+            background: #1f2937;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .sidebar-logo i {
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-section {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            padding: 0 0.75rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            color: #d1d5db;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 0.25rem;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: #374151;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .btn-add {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Properties Grid */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .property-image {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+        }
+
+        .property-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .property-status-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .property-status-badge.available {
+            background: #10b981;
+            color: white;
+        }
+
+        .property-status-badge.rented {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .property-status-badge.inactive {
+            background: #6b7280;
+            color: white;
+        }
+
+        .property-menu {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+        }
+
+        .property-menu button {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .property-content {
+            padding: 1.5rem;
+        }
+
+        .property-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .property-stats {
+            display: flex;
+            gap: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .property-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .property-stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .property-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-price span {
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: #6b7280;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            background: #f9fafb;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view {
+            background: white;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+        }
+
+        .btn-view:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .btn-edit {
+            background: #2563eb;
+            border: none;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #1d4ed8;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            padding: 0 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: normal;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 0.75rem;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 0.75rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Image Upload Styles */
+        .image-upload-container {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .upload-area {
+            text-align: center;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area.dragover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .upload-area i {
+            font-size: 2rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-area p {
+            color: #374151;
+            margin: 0.5rem 0;
+        }
+
+        .upload-area span {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .image-preview {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview button {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="properties-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Overview</div>
+                    <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+                    <a href="properties.html" class="sidebar-item active">Properties</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Talent Search</div>
+                    <a href="swipe.html" class="sidebar-item">Discover Tenants</a>
+                    <a href="matches.html" class="sidebar-item">Matches</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Communication</div>
+                    <a href="chat.html" class="sidebar-item">Messages</a>
+                    <a href="applications.html" class="sidebar-item">Applications</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Settings</div>
+                    <a href="preferences.html" class="sidebar-item">Preferences</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">My Properties</h1>
+                <button class="btn-add" onclick="addProperty()">
+                    <i class="fas fa-plus"></i> Add Property
+                </button>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="property-filters" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <div class="filter-group">
+                    <input type="text" id="searchProperties" placeholder="Search properties..."
+                        oninput="searchProperties()"
+                        style="padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 8px; width: 250px;">
+                </div>
+                <div class="filter-group">
+                    <select id="statusFilter" onchange="filterByStatus()"
+                        style="padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <option value="">All Status</option>
+                        <option value="AVAILABLE">Available</option>
+                        <option value="RENTED">Rented</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="sortBy" onchange="sortProperties()"
+                        style="padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="price_low">Price (Low to High)</option>
+                        <option value="price_high">Price (High to Low)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="properties-grid" id="propertiesGrid">
+                <!-- Properties will be loaded here -->
+            </div>
+
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-building"></i>
+                <h3>No properties yet</h3>
+                <p>Add your first property to start receiving applications</p>
+                <button class="btn-add" onclick="addProperty()">
+                    <i class="fas fa-plus"></i> Add Property
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let properties = [];
+
+        const demoProperties = [
+            {
+                id: '1',
+                title: 'Modern Downtown Apartment',
+                location: '123 Main Street, Downtown',
+                price: 150000,
+                status: 'AVAILABLE',
+                bedrooms: 2,
+                bathrooms: 1,
+                views: 45,
+                applications: 5,
+                image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400'
+            },
+            {
+                id: '2',
+                title: 'Cozy Suburban House',
+                location: '456 Oak Avenue, Suburbs',
+                price: 220000,
+                status: 'RENTED',
+                bedrooms: 3,
+                bathrooms: 2,
+                views: 120,
+                applications: 12,
+                image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400'
+            },
+            {
+                id: '3',
+                title: 'Luxury Waterfront Condo',
+                location: '789 Marina Bay, Waterfront',
+                price: 350000,
+                status: 'AVAILABLE',
+                bedrooms: 2,
+                bathrooms: 2,
+                views: 89,
+                applications: 8,
+                image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400'
+            }
+        ];
+
+        const API_BASE = `http://${window.location.hostname || 'localhost'}:8080/api/v1`;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProperties();
+        });
+
+        let allProperties = [];
+
+        async function loadProperties() {
+            try {
+                const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                const r = await fetch(`${API_BASE}/properties/landlord?page=0&size=100`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (r.status === 401 || r.status === 403) {
+                    window.location.href = '../index.html';
+                    return;
+                }
+                if (!r.ok) throw new Error('Failed to load properties: ' + r.status);
+                const response = await r.json();
+                const list = response.content || response || [];
+                allProperties = list.map(p => ({
+                    id: p.id,
+                    title: p.title || 'Untitled',
+                    location: [p.addressLine1, p.city, p.state].filter(Boolean).join(', '),
+                    price: parseFloat(p.rentAmount) || 0,
+                    status: p.listingStatus || (p.isAvailable ? 'AVAILABLE' : 'RENTED'),
+                    bedrooms: p.bedrooms || 0,
+                    bathrooms: parseFloat(p.bathrooms) || 0,
+                    views: p.views || 0,
+                    applications: p.applicationCount || 0,
+                    image: (() => { try { const imgs = JSON.parse(p.images || '[]'); return imgs[0] || ''; } catch { return p.images || ''; } })()
+                }));
+                properties = [...allProperties];
+            } catch (error) {
+                console.error('loadProperties error:', error);
+                properties = [];
+            }
+            renderProperties();
+        }
+
+        function searchProperties() {
+            const query = document.getElementById('searchProperties').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+
+            let filtered = [...allProperties];
+
+            if (query) {
+                filtered = filtered.filter(p =>
+                    p.title.toLowerCase().includes(query) ||
+                    p.location.toLowerCase().includes(query)
+                );
+            }
+
+            if (status) {
+                filtered = filtered.filter(p => p.status === status);
+            }
+
+            properties = filtered;
+            renderProperties();
+        }
+
+        function filterByStatus() {
+            searchProperties();
+        }
+
+        function sortProperties() {
+            const sortBy = document.getElementById('sortBy').value;
+
+            switch (sortBy) {
+                case 'newest':
+                    // Already default
+                    break;
+                case 'oldest':
+                    properties.reverse();
+                    break;
+                case 'price_low':
+                    properties.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price_high':
+                    properties.sort((a, b) => b.price - a.price);
+                    break;
+            }
+
+            renderProperties();
+        }
+
+        function renderProperties() {
+            const grid = document.getElementById('propertiesGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (properties.length === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            empty.style.display = 'none';
+
+            grid.innerHTML = properties.map(property => `
+                <div class="property-card">
+                    <div class="property-image">
+                        <img src="${property.image}" alt="${property.title}" onerror="this.src='https://via.placeholder.com/400x200?text=Property'">
+                        <div class="property-menu">
+                            <button onclick="togglePropertyMenu('${property.id}')">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                        </div>
+                        <span class="property-status-badge ${property.status.toLowerCase()}">${property.status}</span>
+                    </div>
+                    <div class="property-content">
+                        <h3 class="property-title">${property.title}</h3>
+                        <div class="property-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${property.location}
+                        </div>
+                        <div class="property-price">
+                            ₦${property.price.toLocaleString('en-NG')}<span>/year</span>
+                        </div>
+                        <div class="property-stats">
+                            <div class="property-stat">
+                                <span class="property-stat-value">${property.bedrooms}</span>
+                                <span class="property-stat-label">Beds</span>
+                            </div>
+                            <div class="property-stat">
+                                <span class="property-stat-value">${property.bathrooms}</span>
+                                <span class="property-stat-label">Baths</span>
+                            </div>
+                            <div class="property-stat">
+                                <span class="property-stat-value">${property.views}</span>
+                                <span class="property-stat-label">Views</span>
+                            </div>
+                            <div class="property-stat">
+                                <span class="property-stat-value">${property.applications}</span>
+                                <span class="property-stat-label">Apps</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="property-actions">
+                        <button class="btn-action btn-view" onclick="viewProperty('${property.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn-action btn-edit" onclick="editProperty('${property.id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addProperty() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'addPropertyModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Add New Property</h2>
+                        <button class="modal-close" onclick="closeModal('addPropertyModal')">&times;</button>
+                    </div>
+                    <form id="addPropertyForm" onsubmit="submitProperty(event)">
+                        <div class="form-group">
+                            <label>Property Title</label>
+                            <input type="text" name="title" required placeholder="e.g., Modern Downtown Apartment">
+                        </div>
+                        <div class="form-group">
+                            <label>Property Type</label>
+                            <select name="propertyType" required>
+                                <option value="">Select type</option>
+                                <option value="APARTMENT">Apartment</option>
+                                <option value="HOUSE">House</option>
+                                <option value="CONDO">Condo</option>
+                                <option value="TOWNHOUSE">Townhouse</option>
+                                <option value="STUDIO">Studio</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" name="addressLine1" required placeholder="Street address">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" name="city" required placeholder="City">
+                            </div>
+                            <div class="form-group">
+                                <label>State</label>
+                                <input type="text" name="state" required placeholder="State">
+                            </div>
+                        </div>
+                        <input type="hidden" name="zipCode" value="000000">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Bedrooms</label>
+                                <input type="number" name="bedrooms" required min="0" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Bathrooms</label>
+                                <input type="number" name="bathrooms" required min="0" step="0.5" value="1">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Rent Amount (₦/year)</label>
+                                <input type="number" name="rentAmount" required min="1" step="1" placeholder="e.g., 1800000">
+                            </div>
+                            <div class="form-group">
+                                <label>Agency & Agreement (₦)</label>
+                                <input type="number" name="depositAmount" required min="0" step="1" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" rows="4" placeholder="Describe your property..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Property Images</label>
+                            <div class="image-upload-container" id="imageUploadContainer">
+                                <div class="upload-area" id="uploadArea">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Drag and drop images here or click to browse</p>
+                                    <span>Maximum 5 images, 10MB each</span>
+                                    <input type="file" id="imageInput" accept="image/*" multiple hidden>
+                                </div>
+                                <div class="image-preview-grid" id="imagePreviewGrid"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Amenities</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="amenities" value="PARKING"> Parking</label>
+                                <label><input type="checkbox" name="amenities" value="AC"> Air Conditioning</label>
+                                <label><input type="checkbox" name="amenities" value="FURNISHED"> Furnished</label>
+                                <label><input type="checkbox" name="amenities" value="PET_FRIENDLY"> Pet Friendly</label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-cancel" onclick="closeModal('addPropertyModal')">Cancel</button>
+                            <button type="submit" class="btn-submit">Create Property</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            setupImageUpload();
+            modal.style.display = 'flex';
+        }
+
+        function setupImageUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const imageInput = document.getElementById('imageInput');
+
+            uploadArea.addEventListener('click', () => imageInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            imageInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        let uploadedImages = [];
+
+        function handleFiles(files) {
+            const grid = document.getElementById('imagePreviewGrid');
+            const maxImages = 5 - uploadedImages.length;
+
+            Array.from(files).slice(0, maxImages).forEach(file => {
+                if (file.size > 10 * 1024 * 1024) {
+                    alert(`File ${file.name} is too large (max 10MB)`);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imageData = e.target.result;
+                    uploadedImages.push(imageData);
+
+                    const preview = document.createElement('div');
+                    preview.className = 'image-preview';
+                    preview.innerHTML = `
+                        <img src="${imageData}" alt="Property image">
+                        <button type="button" onclick="removeImage(${uploadedImages.length - 1})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    grid.appendChild(preview);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            const grid = document.getElementById('imagePreviewGrid');
+            grid.innerHTML = '';
+            uploadedImages.forEach((img, i) => {
+                const preview = document.createElement('div');
+                preview.className = 'image-preview';
+                preview.innerHTML = `
+                    <img src="${img}" alt="Property image">
+                    <button type="button" onclick="removeImage(${i})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                grid.appendChild(preview);
+            });
+        }
+
+        function getCsrfToken() {
+            const m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+            return m ? decodeURIComponent(m[1]) : '';
+        }
+
+        async function submitProperty(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+
+            // Collect amenities
+            const amenities = [];
+            form.querySelectorAll('input[name="amenities"]:checked').forEach(cb => {
+                amenities.push(cb.value);
+            });
+
+            const propertyData = {
+                title: formData.get('title'),
+                propertyType: formData.get('propertyType'),
+                addressLine1: formData.get('addressLine1'),
+                city: formData.get('city'),
+                state: formData.get('state'),
+                zipCode: formData.get('zipCode') || '000000',
+                bedrooms: parseInt(formData.get('bedrooms')),
+                bathrooms: parseFloat(formData.get('bathrooms')),
+                rentAmount: parseFloat(formData.get('rentAmount')),
+                depositAmount: parseFloat(formData.get('depositAmount')),
+                description: formData.get('description'),
+                amenities: JSON.stringify(amenities),
+                images: JSON.stringify(uploadedImages),
+                listingStatus: 'ACTIVE',
+                isAvailable: true
+            };
+
+            const submitBtn = form.querySelector('.btn-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating…';
+            try {
+                const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/properties`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'X-XSRF-TOKEN': getCsrfToken() },
+                    body: JSON.stringify(propertyData)
+                });
+                if (res.status === 401 || res.status === 403) {
+                    alert('Your session has expired. Please log in again.');
+                    window.location.href = '../index.html';
+                    return;
+                }
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    const fieldErrors = err.data && typeof err.data === 'object' && !Array.isArray(err.data)
+                        ? Object.entries(err.data).map(([k, v]) => `${k}: ${v}`).join('\n')
+                        : null;
+                    const msg = fieldErrors || err.message || res.statusText;
+                    throw new Error(msg);
+                }
+                alert('Property created successfully!');
+                closeModal('addPropertyModal');
+                uploadedImages = [];
+                loadProperties();
+            } catch (error) {
+                alert('Failed to create property: ' + error.message);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Property';
+            }
+        }
+
+        function viewProperty(id) {
+            alert('Property details coming soon!');
+        }
+
+        function editProperty(id) {
+            alert('Edit property coming soon!');
+        }
+
+        function togglePropertyMenu(id) {
+            alert('Property menu options coming soon!');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.remove();
+            }
+        }
+    </script>
+</body>
+
+</html>

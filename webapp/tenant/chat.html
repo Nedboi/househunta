@@ -1,0 +1,783 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-page {
+            height: 100vh;
+            display: flex;
+            background: #f3f4f6;
+        }
+
+        /* Sidebar - Conversation List */
+        .chat-sidebar {
+            width: 350px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-sidebar-header h2 {
+            font-size: 1.25rem;
+            color: #1f2937;
+        }
+
+        .chat-sidebar-header button {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+
+        .chat-search {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .chat-search input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .chat-search input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: white;
+        }
+
+        .conversation-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            display: flex;
+            padding: 1rem;
+            gap: 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .conversation-item:hover {
+            background: #f9fafb;
+        }
+
+        .conversation-item.active {
+            background: #eff6ff;
+            border-left: 3px solid #2563eb;
+        }
+
+        .conversation-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .conversation-property {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-bottom: 0.25rem;
+        }
+
+        .conversation-preview {
+            font-size: 0.875rem;
+            color: #6b7280;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .conversation-unread {
+            width: 20px;
+            height: 20px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .agent-verified-small {
+            color: #2563eb;
+            font-size: 0.75rem;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-area-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+
+        .chat-area-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-area-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .chat-area-info h3 {
+            font-size: 1rem;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chat-area-info p {
+            font-size: 0.75rem;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .agent-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #2563eb;
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+
+        .agent-verified i {
+            font-size: 0.5rem;
+        }
+
+        .chat-area-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-area-actions button {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .chat-area-actions button:hover {
+            background: #f3f4f6;
+            color: #2563eb;
+        }
+
+        .btn-schedule-viewing-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white !important;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-schedule-viewing-header:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            background: linear-gradient(135deg, #1d4ed8, #059669) !important;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: #f9fafb;
+        }
+
+        .message {
+            max-width: 70%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+        }
+
+        .message.sent .message-bubble {
+            background: #2563eb;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background: white;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+            padding: 0 0.5rem;
+        }
+
+        .message.sent .message-time {
+            text-align: right;
+        }
+
+        .message-date {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin: 1rem 0;
+        }
+
+        /* Chat Input */
+        .chat-input-area {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .chat-input-area button {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input-area button:hover {
+            background: #f3f4f6;
+            color: #2563eb;
+        }
+
+        .chat-input-wrapper {
+            flex: 1;
+            display: flex;
+            gap: 0.5rem;
+            background: #f3f4f6;
+            border-radius: 24px;
+            padding: 0.5rem 1rem;
+        }
+
+        .chat-input-wrapper input {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            font-size: 0.9375rem;
+        }
+
+        .chat-input-wrapper input:focus {
+            outline: none;
+        }
+
+        .chat-input-wrapper input::placeholder {
+            color: #9ca3af;
+        }
+
+        .send-button {
+            background: #2563eb !important;
+            color: white !important;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-button:hover {
+            background: #1d4ed8 !important;
+        }
+
+        /* Empty State */
+        .chat-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+        }
+
+        .chat-empty i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .chat-empty h3 {
+            font-size: 1.25rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .chat-page {
+                flex-direction: column;
+            }
+
+            .chat-sidebar {
+                width: 100%;
+                height: 40vh;
+            }
+
+            .chat-area {
+                height: 60vh;
+            }
+
+            .btn-schedule-viewing-header {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-page">
+        <!-- Sidebar -->
+        <div class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h2>Messages</h2>
+                <button><i class="fas fa-edit"></i></button>
+            </div>
+            <div class="chat-search">
+                <input type="text" placeholder="Search conversations...">
+            </div>
+            <div class="conversation-list" id="conversationList">
+                <!-- Conversations will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <!-- Empty State -->
+            <div class="chat-empty" id="chatEmpty">
+                <i class="fas fa-comments"></i>
+                <h3>Select a conversation</h3>
+                <p>Choose a conversation from the list to start messaging</p>
+            </div>
+
+            <!-- Active Chat -->
+            <div id="activeChat" style="display: none; flex-direction: column; height: 100%;">
+                <div class="chat-area-header">
+                    <div class="chat-area-user">
+                        <div class="chat-area-avatar" id="chatAvatar">SA</div>
+                        <div class="chat-area-info">
+                            <h3 id="chatName">Sarah Agent <span class="agent-verified"><i
+                                        class="fas fa-check-circle"></i> Verified</span></h3>
+                            <p id="chatStatus">
+                                <span style="color: #10b981;"><i class="fas fa-circle" style="font-size: 0.5rem;"></i>
+                                    Online</span>
+                                • Your agent for Downtown Apartment
+                            </p>
+                        </div>
+                    </div>
+                    <div class="chat-area-actions">
+                        <button class="btn-schedule-viewing-header" onclick="scheduleViewing()">
+                            <i class="fas fa-calendar-plus"></i>
+                            Schedule Viewing
+                        </button>
+                        <button><i class="fas fa-phone"></i></button>
+                        <button><i class="fas fa-info-circle"></i></button>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be loaded here -->
+                </div>
+                <div class="chat-input-area">
+                    <button><i class="fas fa-paperclip"></i></button>
+                    <button><i class="fas fa-image"></i></button>
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="messageInput" placeholder="Type a message..."
+                            onkeypress="handleEnter(event)">
+                    </div>
+                    <button class="send-button" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let currentConversation = null;
+        let messages = [];
+
+        // Demo data - Agent-based conversations
+        const demoConversations = [
+            {
+                id: '1',
+                name: 'Sarah Agent',
+                property: 'Downtown Apartment',
+                lastMessage: 'Hi! I saw your application for the downtown apartment...',
+                time: '2 min ago',
+                unread: 2,
+                avatar: 'SA',
+                isAgent: true,
+                verified: true
+            },
+            {
+                id: '2',
+                name: 'Michael Agent',
+                property: 'Sunset Villa',
+                lastMessage: 'The property is still available! Would you like to schedule a viewing?',
+                time: '1 hour ago',
+                unread: 0,
+                avatar: 'MA',
+                isAgent: true,
+                verified: true
+            },
+            {
+                id: '3',
+                name: 'Jennifer Agent',
+                property: 'City Loft',
+                lastMessage: 'I can arrange a viewing for this weekend.',
+                time: 'Yesterday',
+                unread: 0,
+                avatar: 'JA',
+                isAgent: true,
+                verified: false
+            },
+            {
+                id: '4',
+                name: 'David Agent',
+                property: 'Garden House',
+                lastMessage: 'Thanks for your interest! Let me know if you have any questions.',
+                time: '2 days ago',
+                unread: 0,
+                avatar: 'DA',
+                isAgent: true,
+                verified: true
+            }
+        ];
+
+        const demoMessages = [
+            {
+                id: '1',
+                sender: 'them',
+                text: 'Hi! I saw your application for the downtown apartment. It looks great!',
+                time: '10:30 AM'
+            },
+            {
+                id: '2',
+                sender: 'me',
+                text: 'Thank you! I\'m very interested in the property. Can you tell me more about it?',
+                time: '10:32 AM'
+            },
+            {
+                id: '3',
+                sender: 'them',
+                text: 'Of course! It\'s a 2-bedroom apartment with a modern kitchen and parking space. The rent is $1500/month including utilities.',
+                time: '10:35 AM'
+            },
+            {
+                id: '4',
+                sender: 'me',
+                text: 'That sounds perfect! When would be a good time to view the property?',
+                time: '10:38 AM'
+            },
+            {
+                id: '5',
+                sender: 'them',
+                text: 'I\'m available this weekend. Would Saturday at 2 PM work for you? I can show you the apartment and answer any questions you might have.',
+                time: '10:40 AM'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadConversations();
+        });
+
+        function loadConversations() {
+            const list = document.getElementById('conversationList');
+            list.innerHTML = demoConversations.map(conv => `
+                <div class="conversation-item" onclick="selectConversation('${conv.id}', '${conv.name}', '${conv.avatar}', '${conv.property}', ${conv.verified})">
+                    <div class="conversation-avatar">${conv.avatar}</div>
+                    <div class="conversation-info">
+                        <div class="conversation-name">
+                            ${conv.name}
+                            ${conv.verified ? '<span class="agent-verified-small"><i class="fas fa-check-circle"></i></span>' : ''}
+                        </div>
+                        <div class="conversation-property">${conv.property}</div>
+                        <div class="conversation-preview">${conv.lastMessage}</div>
+                    </div>
+                    <div>
+                        <div class="conversation-time">${conv.time}</div>
+                        ${conv.unread > 0 ? `<div class="conversation-unread">${conv.unread}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectConversation(id, name, avatar, property, verified) {
+            // Update active state
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Show chat area
+            document.getElementById('chatEmpty').style.display = 'none';
+            document.getElementById('activeChat').style.display = 'flex';
+
+            // Update header with agent info
+            document.getElementById('chatName').innerHTML = name +
+                (verified ? ' <span class="agent-verified"><i class="fas fa-check-circle"></i> Verified</span>' : '');
+            document.getElementById('chatAvatar').textContent = avatar;
+            document.getElementById('chatStatus').innerHTML = `
+                <span style="color: #10b981;"><i class="fas fa-circle" style="font-size: 0.5rem;"></i> Online</span>
+                • Your agent for ${property}
+            `;
+
+            currentConversation = id;
+            messages = [...demoMessages];
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = messages.map(msg => `
+                <div class="message ${msg.sender === 'me' ? 'sent' : 'received'}">
+                    <div class="message-bubble">${msg.text}</div>
+                    <div class="message-time">${msg.time}</div>
+                </div>
+            `).join('');
+
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (!text || !currentConversation) return;
+
+            // Add message
+            const newMessage = {
+                id: Date.now().toString(),
+                sender: 'me',
+                text: text,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            messages.push(newMessage);
+            renderMessages();
+
+            // Clear input
+            input.value = '';
+
+            // Simulate agent reply after 2 seconds
+            setTimeout(() => {
+                const reply = {
+                    id: (Date.now() + 1).toString(),
+                    sender: 'them',
+                    text: 'Thanks for your message! I\'ll get back to you shortly with more details.',
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                messages.push(reply);
+                renderMessages();
+            }, 2000);
+        }
+
+        function scheduleViewing() {
+            // Open appointment booking modal
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 500px;">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #2563eb, #10b981); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                            <i class="fas fa-calendar-alt" style="font-size: 1.5rem; color: white;"></i>
+                        </div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; color: #1f2937; margin-bottom: 0.5rem;">Schedule a Viewing</h2>
+                        <p style="color: #6b7280;">Book an appointment to view the property with your agent</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Date</label>
+                        <input type="date" class="form-input" id="appointmentDate" min="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Time</label>
+                        <div class="time-slot-picker" id="timeSlots">
+                            <div class="time-slot" onclick="selectTimeSlot(this)">9:00 AM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">10:00 AM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">11:00 AM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">1:00 PM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">2:00 PM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">3:00 PM</div>
+                            <div class="time-slot" onclick="selectTimeSlot(this)">4:00 PM</div>
+                            <div class="time-slot disabled">5:00 PM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea class="form-input form-textarea" rows="3" placeholder="Any specific questions or requirements..."></textarea>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button onclick="closeModal()" class="btn btn-outline" style="flex: 1;">Cancel</button>
+                        <button onclick="confirmAppointment()" class="btn btn-primary" style="flex: 1;">
+                            <i class="fas fa-check"></i>
+                            Confirm Booking
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function selectTimeSlot(element) {
+            document.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function closeModal() {
+            document.querySelector('.modal-overlay').remove();
+        }
+
+        function confirmAppointment() {
+            const date = document.getElementById('appointmentDate').value;
+            const timeSlot = document.querySelector('.time-slot.selected');
+
+            if (!date || !timeSlot) {
+                alert('Please select a date and time slot');
+                return;
+            }
+
+            alert(`Appointment scheduled for ${date} at ${timeSlot.textContent}!\n\nYour agent will confirm the appointment shortly.`);
+            closeModal();
+        }
+
+        // WebSocket integration for real-time messages
+        document.addEventListener('DOMContentLoaded', () => {
+            if (HouseHunta && HouseHunta.Auth && HouseHunta.Auth.isLoggedIn()) {
+                HouseHunta.WebSocket.connect();
+
+                HouseHunta.WebSocket.onMessage((data) => {
+                    if (data.type === 'MESSAGE' && data.conversationId === currentConversation) {
+                        const reply = {
+                            id: data.id,
+                            sender: 'them',
+                            text: data.text,
+                            time: new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        };
+                        messages.push(reply);
+                        renderMessages();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

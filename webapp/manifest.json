@@ -1,0 +1,51 @@
+﻿{
+  "name": "HouseHunta - Rental Matching Platform",
+  "short_name": "HouseHunta",
+  "description": "Swipe-based rental matching platform connecting landlords and tenants",
+  "start_url": "/pwa/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "minimal-ui"],
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/pwa/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "orientation": "portrait",
+  "categories": ["productivity", "lifestyle"],
+  "prefer_related_applications": true,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "com.househunt.app",
+      "url": "https://play.google.com/store/apps/details?id=com.househunt.app"
+    },
+    {
+      "platform": "app-store",
+      "id": "com.househunt.app",
+      "url": "https://apps.apple.com/app/househunta/id1234567890"
+    }
+  ]
+}

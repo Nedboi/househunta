@@ -1,0 +1,528 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Role — HouseHunta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --indigo: #6366f1;
+            --indigo-dark: #4f46e5;
+            --indigo-light: #818cf8;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --white: #ffffff;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-900);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #0f172a 100%);
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+        }
+
+        .bg-orb-1 {
+            width: 500px;
+            height: 500px;
+            top: -100px;
+            left: -100px;
+            background: radial-gradient(circle, #6366f1, transparent);
+        }
+
+        .bg-orb-2 {
+            width: 400px;
+            height: 400px;
+            bottom: -80px;
+            right: -80px;
+            background: radial-gradient(circle, #10b981, transparent);
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2.5rem;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--indigo), var(--indigo-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, .4);
+        }
+
+        .logo em {
+            font-style: normal;
+            color: var(--indigo-light);
+        }
+
+        .heading-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, .15);
+            border: 1px solid rgba(99, 102, 241, .3);
+            color: var(--indigo-light);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: .75rem;
+        }
+
+        .subtitle {
+            color: var(--gray-400);
+            font-size: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 480px) {
+            .role-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, .04);
+            border: 2px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            cursor: pointer;
+            transition: all .25s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .25s;
+        }
+
+        .role-card.tenant::before {
+            background: linear-gradient(135deg, rgba(99, 102, 241, .12), transparent);
+        }
+
+        .role-card.landlord::before {
+            background: linear-gradient(135deg, rgba(16, 185, 129, .12), transparent);
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .role-card.tenant:hover {
+            border-color: rgba(99, 102, 241, .5);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, .2);
+        }
+
+        .role-card.landlord:hover {
+            border-color: rgba(16, 185, 129, .5);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, .2);
+        }
+
+        .role-card.selected.tenant {
+            border-color: var(--indigo);
+            background: rgba(99, 102, 241, .1);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, .25);
+        }
+
+        .role-card.selected.landlord {
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, .1);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, .25);
+        }
+
+        .role-card:hover::before,
+        .role-card.selected::before {
+            opacity: 1;
+        }
+
+        .role-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            transition: transform .25s;
+        }
+
+        .role-card:hover .role-icon-wrap {
+            transform: scale(1.08);
+        }
+
+        .tenant .role-icon-wrap {
+            background: rgba(99, 102, 241, .15);
+            color: var(--indigo-light);
+        }
+
+        .landlord .role-icon-wrap {
+            background: rgba(16, 185, 129, .15);
+            color: #34d399;
+        }
+
+        .role-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: .5rem;
+        }
+
+        .role-desc {
+            font-size: .875rem;
+            color: var(--gray-500);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .role-perks {
+            list-style: none;
+            text-align: left;
+        }
+
+        .role-perks li {
+            font-size: .8rem;
+            color: var(--gray-400);
+            padding: 3px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-perks li i {
+            font-size: .65rem;
+            width: 14px;
+        }
+
+        .tenant .role-perks li i {
+            color: var(--indigo-light);
+        }
+
+        .landlord .role-perks li i {
+            color: #34d399;
+        }
+
+        .check-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--indigo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .7rem;
+            opacity: 0;
+            transition: opacity .2s;
+        }
+
+        .role-card.selected.tenant .check-badge {
+            opacity: 1;
+            background: var(--indigo);
+        }
+
+        .role-card.selected.landlord .check-badge {
+            opacity: 1;
+            background: var(--emerald);
+        }
+
+        .continue-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, .4);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .continue-btn.enabled {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .continue-btn.enabled:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, .5);
+        }
+
+        .skip-link {
+            display: block;
+            margin-top: 1rem;
+            color: var(--gray-500);
+            font-size: .85rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .skip-link:hover {
+            color: var(--gray-400);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, .15);
+            border-top-color: var(--indigo);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            color: var(--gray-400);
+            font-size: .95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-scene">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+
+    <div class="page">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-home"></i></div>
+            <span>House<em>Hunt</em></span>
+        </div>
+
+        <div class="heading-badge">
+            <i class="fab fa-google"></i>
+            Google Sign-in Successful
+        </div>
+
+        <h1>How will you use HouseHunta?</h1>
+        <p class="subtitle">Pick your role to personalise your experience. You can't change this later.</p>
+
+        <div class="role-grid">
+            <!-- TENANT -->
+            <div class="role-card tenant" onclick="selectRole('TENANT', this)" id="cardTenant">
+                <div class="check-badge"><i class="fas fa-check"></i></div>
+                <div class="role-icon-wrap"><i class="fas fa-search-location"></i></div>
+                <h3 class="role-title">Tenant</h3>
+                <p class="role-desc">I'm looking for a property to rent in Lagos.</p>
+                <ul class="role-perks">
+                    <li><i class="fas fa-check-circle"></i> Swipe through 100+ listings</li>
+                    <li><i class="fas fa-check-circle"></i> Match with verified landlords</li>
+                    <li><i class="fas fa-check-circle"></i> Book viewings & chat</li>
+                    <li><i class="fas fa-check-circle"></i> WhatsApp match alerts</li>
+                </ul>
+            </div>
+
+            <!-- LANDLORD -->
+            <div class="role-card landlord" onclick="selectRole('LANDLORD', this)" id="cardLandlord">
+                <div class="check-badge"><i class="fas fa-check"></i></div>
+                <div class="role-icon-wrap"><i class="fas fa-building"></i></div>
+                <h3 class="role-title">Landlord</h3>
+                <p class="role-desc">I own or manage properties I want to list.</p>
+                <ul class="role-perks">
+                    <li><i class="fas fa-check-circle"></i> List unlimited properties</li>
+                    <li><i class="fas fa-check-circle"></i> Review tenant applications</li>
+                    <li><i class="fas fa-check-circle"></i> Set tenant preferences</li>
+                    <li><i class="fas fa-check-circle"></i> Manage viewings & KYC</li>
+                </ul>
+            </div>
+        </div>
+
+        <button class="continue-btn" id="continueBtn" onclick="submitRole()">
+            <i class="fas fa-arrow-right"></i>
+            Continue to Dashboard
+        </button>
+
+        <a class="skip-link" onclick="skipToTenant()">Skip for now — explore as tenant</a>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p class="loading-text">Setting up your account…</p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let selectedRole = null;
+
+        // Guard: if no token, redirect to home
+        (function checkAuth() {
+            const token = HouseHunta.Auth.getAuthToken();
+            if (!token) {
+                window.location.replace('index.html');
+            }
+        })();
+
+        function selectRole(role, card) {
+            selectedRole = role;
+
+            // Deselect all
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+
+            // Select clicked
+            card.classList.add('selected');
+
+            // Enable button
+            const btn = document.getElementById('continueBtn');
+            btn.classList.add('enabled');
+            btn.innerHTML = `<i class="fas fa-arrow-right"></i> Continue as ${role === 'TENANT' ? 'Tenant' : 'Landlord'}`;
+        }
+
+        async function submitRole() {
+            if (!selectedRole) return;
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const token = HouseHunta.Auth.getAuthToken();
+
+                // Call API to update user role
+                const res = await fetch('/api/auth/set-role', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ role: selectedRole })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    // Update stored token if a new one was issued
+                    if (data.token) {
+                        HouseHunta.Auth.setAuthToken(data.token);
+                    }
+                    localStorage.setItem('userRole', selectedRole);
+                }
+
+                // Redirect regardless (graceful fallback)
+                redirectToDashboard(selectedRole);
+
+            } catch (err) {
+                console.error('Role set error:', err);
+                // Redirect anyway — backend may have already set default role
+                redirectToDashboard(selectedRole);
+            }
+        }
+
+        function skipToTenant() {
+            redirectToDashboard('TENANT');
+        }
+
+        function redirectToDashboard(role) {
+            localStorage.setItem('userRole', role);
+            if (role === 'LANDLORD') {
+                window.location.replace('landlord/dashboard.html');
+            } else {
+                window.location.replace('tenant/onboarding.html');
+            }
+        }
+    </script>
+</body>
+
+</html>

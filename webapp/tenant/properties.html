@@ -1,0 +1,1377 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Discover — HouseHunta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --brand:      #7c3aed;
+            --brand-2:    #a78bfa;
+            --accept:     #10b981;
+            --reject:     #f43f5e;
+            --save:       #3b82f6;
+            --bg:         #0d0d1f;
+            --card-r:     22px;
+            --shadow:     0 20px 60px rgba(0,0,0,.55);
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
+
+        /* ── LAYOUT ─────────────────────────────────────── */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100dvh;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ── TOP BAR ─────────────────────────────────────── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.25rem 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .topbar-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--brand-2), #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+        }
+        .topbar-logo i { -webkit-text-fill-color: #a78bfa; }
+
+        .topbar-icon {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.12);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: rgba(255,255,255,.7);
+            font-size: 1rem;
+            transition: background .2s, color .2s;
+        }
+        .topbar-icon:hover { background: rgba(255,255,255,.14); color: #fff; }
+
+        /* ── FILTER PILLS ────────────────────────────────── */
+        .filter-row {
+            display: flex;
+            gap: .5rem;
+            padding: 0 1.25rem .6rem;
+            overflow-x: auto;
+            flex-shrink: 0;
+            scrollbar-width: none;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .pill {
+            flex-shrink: 0;
+            padding: .35rem .9rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,.18);
+            background: rgba(255,255,255,.06);
+            color: rgba(255,255,255,.7);
+            font-size: .78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            appearance: none;
+        }
+        .pill:hover { border-color: var(--brand-2); color: var(--brand-2); }
+        .pill option { background: #1e1e3a; color: #fff; }
+
+        /* ── CARD AREA ───────────────────────────────────── */
+        .card-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1rem;
+            min-height: 0;
+        }
+
+        /* ── CARD ────────────────────────────────────────── */
+        .p-card {
+            position: absolute;
+            width: 100%;
+            max-width: 440px;
+            height: 100%;
+            max-height: 620px;
+            border-radius: var(--card-r);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            will-change: transform;
+            transition: box-shadow .25s;
+            background: #1a1a3a;
+        }
+        .p-card:active { cursor: grabbing; }
+        .p-card.is-back-1 { transform: scale(.95) translateY(14px); z-index: 1; pointer-events: none; }
+        .p-card.is-back-2 { transform: scale(.90) translateY(26px); z-index: 0; opacity: .6; pointer-events: none; }
+        .p-card.front     { z-index: 10; }
+
+        /* ── CARD IMAGE ──────────────────────────────────── */
+        .card-img {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #2d2d5e, #4a1d7e);
+        }
+        .card-img img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* photo navigation overlays */
+        .photo-nav-left, .photo-nav-right {
+            position: absolute;
+            top: 0; bottom: 30%;
+            width: 40%;
+            z-index: 5;
+        }
+        .photo-nav-left { left: 0; }
+        .photo-nav-right { right: 0; }
+
+        /* ── PHOTO DOTS ──────────────────────────────────── */
+        .photo-dots {
+            position: absolute;
+            top: .75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            z-index: 8;
+        }
+        .photo-dot {
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(255,255,255,.35);
+            transition: all .3s;
+        }
+        .photo-dot.active { background: #fff; }
+
+        /* ── GRADIENT OVERLAY ────────────────────────────── */
+        .card-gradient {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 72%;
+            background: linear-gradient(
+                to top,
+                rgba(0,0,0,.92) 0%,
+                rgba(0,0,0,.7) 40%,
+                rgba(0,0,0,.2) 70%,
+                transparent 100%
+            );
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* ── CARD INFO ───────────────────────────────────── */
+        .card-info {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 1.5rem 1.35rem 1.35rem;
+            z-index: 4;
+        }
+
+        .info-top-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: .4rem;
+        }
+
+        .card-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+            text-shadow: 0 2px 8px rgba(0,0,0,.5);
+            max-width: 75%;
+        }
+
+        .card-price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #a78bfa;
+            white-space: nowrap;
+            text-shadow: 0 1px 6px rgba(0,0,0,.6);
+        }
+        .card-price small {
+            font-size: .65rem;
+            font-weight: 400;
+            color: rgba(255,255,255,.6);
+        }
+
+        .card-location {
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+            color: rgba(255,255,255,.75);
+            font-size: .82rem;
+            margin-bottom: .75rem;
+        }
+        .card-location i { color: var(--brand-2); font-size: .72rem; }
+
+        .card-stats-row {
+            display: flex;
+            gap: .6rem;
+            flex-wrap: wrap;
+            margin-bottom: .65rem;
+        }
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: .3rem;
+            padding: .28rem .65rem;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 20px;
+            font-size: .72rem;
+            color: rgba(255,255,255,.9);
+            backdrop-filter: blur(4px);
+        }
+        .stat-chip i { color: var(--brand-2); font-size: .65rem; }
+
+        .card-tags {
+            display: flex;
+            gap: .4rem;
+            flex-wrap: wrap;
+        }
+        .tag {
+            padding: .22rem .55rem;
+            border-radius: 12px;
+            font-size: .68rem;
+            font-weight: 600;
+        }
+        .tag-type   { background: rgba(124,58,237,.45); color: #d8b4fe; border: 1px solid rgba(167,139,250,.3); }
+        .tag-green  { background: rgba(16,185,129,.3);  color: #6ee7b7; border: 1px solid rgba(16,185,129,.3); }
+        .tag-yellow { background: rgba(245,158,11,.3);  color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
+
+        /* ── MATCH SCORE BADGE ───────────────────────────── */
+        .match-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, var(--accept), #059669);
+            border-radius: 20px;
+            padding: .3rem .8rem;
+            font-size: .72rem;
+            font-weight: 700;
+            color: #fff;
+            z-index: 8;
+            box-shadow: 0 2px 10px rgba(16,185,129,.5);
+        }
+
+        /* ── INFO EXPAND BUTTON ──────────────────────────── */
+        .card-expand-btn {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.3);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: .85rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            z-index: 8;
+        }
+
+        /* ── SWIPE STAMPS ────────────────────────────────── */
+        .stamp {
+            position: absolute;
+            top: 2.5rem;
+            padding: .5rem 1.2rem;
+            border-radius: 10px;
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 12;
+        }
+        .stamp-like {
+            left: 1.25rem;
+            color: var(--accept);
+            border: 4px solid var(--accept);
+            transform: rotate(-15deg);
+        }
+        .stamp-nope {
+            right: 1.25rem;
+            color: var(--reject);
+            border: 4px solid var(--reject);
+            transform: rotate(15deg);
+        }
+        .stamp-save {
+            left: 50%; transform: translateX(-50%) rotate(-5deg);
+            top: 3rem;
+            color: var(--save);
+            border: 4px solid var(--save);
+        }
+
+        /* ── ACTION BUTTONS ──────────────────────────────── */
+        .actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.4rem;
+            padding: .8rem 1rem 1rem;
+            flex-shrink: 0;
+        }
+
+        .act-btn {
+            border: none;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .2s;
+        }
+        .act-btn:hover  { transform: scale(1.1); }
+        .act-btn:active { transform: scale(.93); }
+
+        .btn-reject {
+            width: 58px; height: 58px;
+            background: #fff;
+            color: var(--reject);
+            font-size: 1.35rem;
+            box-shadow: 0 6px 20px rgba(244,63,94,.35);
+        }
+        .btn-reject:hover { box-shadow: 0 8px 28px rgba(244,63,94,.55); }
+
+        .btn-save {
+            width: 48px; height: 48px;
+            background: #fff;
+            color: var(--save);
+            font-size: 1.15rem;
+            box-shadow: 0 5px 16px rgba(59,130,246,.3);
+        }
+        .btn-save:hover { box-shadow: 0 7px 22px rgba(59,130,246,.5); }
+
+        .btn-like {
+            width: 58px; height: 58px;
+            background: #fff;
+            color: var(--accept);
+            font-size: 1.35rem;
+            box-shadow: 0 6px 20px rgba(16,185,129,.35);
+        }
+        .btn-like:hover { box-shadow: 0 8px 28px rgba(16,185,129,.55); }
+
+        .btn-aux {
+            width: 38px; height: 38px;
+            background: rgba(255,255,255,.08);
+            color: rgba(255,255,255,.5);
+            font-size: .9rem;
+            border: 1px solid rgba(255,255,255,.15);
+        }
+
+        /* ── PROGRESS ────────────────────────────────────── */
+        .progress-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .8rem;
+            padding: .3rem 1rem 0;
+            flex-shrink: 0;
+        }
+        .progress-text {
+            font-size: .72rem;
+            color: rgba(255,255,255,.4);
+        }
+        .progress-bar-wrap {
+            flex: 1;
+            height: 3px;
+            background: rgba(255,255,255,.1);
+            border-radius: 2px;
+            max-width: 160px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand), var(--brand-2));
+            border-radius: 2px;
+            transition: width .4s ease;
+        }
+
+        /* ── EMPTY STATE ─────────────────────────────────── */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            height: 100%;
+        }
+        .empty-state.show { display: flex; }
+        .empty-icon {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(124,58,237,.3), rgba(167,139,250,.15));
+            border: 1px solid rgba(124,58,237,.4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .empty-state h3 { font-size: 1.3rem; margin-bottom: .5rem; }
+        .empty-state p  { color: rgba(255,255,255,.5); font-size: .875rem; margin-bottom: 1.5rem; }
+        .empty-reload {
+            padding: .7rem 1.75rem;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: .9rem;
+            transition: opacity .2s;
+        }
+        .empty-reload:hover { opacity: .85; }
+
+        /* ── LOADING ─────────────────────────────────────── */
+        .loading-wrap {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 1rem;
+            color: rgba(255,255,255,.4);
+            font-size: .875rem;
+        }
+        .loading-wrap.show { display: flex; }
+        .spinner {
+            width: 42px; height: 42px;
+            border: 3px solid rgba(124,58,237,.25);
+            border-top-color: var(--brand-2);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── DETAIL SHEET ────────────────────────────────── */
+        .detail-sheet {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+        }
+        .detail-sheet.show { display: flex; }
+        .sheet-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,.75);
+            backdrop-filter: blur(4px);
+        }
+        .sheet-content {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #1c1c38;
+            border-radius: 24px 24px 0 0;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            animation: slideUp .3s cubic-bezier(.22,.68,0,1.2);
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .sheet-handle {
+            width: 40px; height: 4px;
+            background: rgba(255,255,255,.2);
+            border-radius: 2px;
+            margin: 0 auto 1.25rem;
+        }
+        .sheet-title    { font-size: 1.4rem; font-weight: 800; margin-bottom: .3rem; }
+        .sheet-price    { font-size: 1.3rem; font-weight: 700; color: var(--brand-2); margin-bottom: .5rem; }
+        .sheet-location { color: rgba(255,255,255,.6); font-size: .85rem; margin-bottom: 1rem; display: flex; align-items: center; gap: .35rem; }
+        .sheet-section  { margin-bottom: 1.25rem; }
+        .sheet-section h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,.4); margin-bottom: .6rem; }
+        .sheet-desc     { font-size: .875rem; color: rgba(255,255,255,.75); line-height: 1.6; }
+        .sheet-stats    { display: flex; gap: .75rem; flex-wrap: wrap; }
+        .sheet-stat     { display: flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.08); padding: .5rem .9rem; border-radius: 10px; font-size: .82rem; color: rgba(255,255,255,.85); }
+        .sheet-stat i   { color: var(--brand-2); }
+        .sheet-amenities { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .amenity-chip   { padding: .3rem .75rem; border-radius: 16px; background: rgba(124,58,237,.25); border: 1px solid rgba(167,139,250,.3); font-size: .75rem; color: #c4b5fd; }
+        .sheet-actions  { display: flex; gap: 1rem; margin-top: .5rem; }
+        .sheet-btn-apply {
+            flex: 1; padding: .85rem;
+            background: linear-gradient(135deg, var(--accept), #059669);
+            border: none; border-radius: 14px;
+            color: #fff; font-weight: 700; font-size: .95rem;
+            cursor: pointer; transition: opacity .2s;
+        }
+        .sheet-btn-apply:hover { opacity: .88; }
+        .sheet-btn-close {
+            padding: .85rem 1.25rem;
+            background: rgba(255,255,255,.08);
+            border: none; border-radius: 14px;
+            color: rgba(255,255,255,.7); font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ── APPLICATION MODAL ───────────────────────────── */
+        .apply-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.8);
+            z-index: 300; align-items: flex-end; justify-content: center;
+        }
+        .apply-overlay.show { display: flex; }
+        .apply-box {
+            background: #1c1c38;
+            border-radius: 24px 24px 0 0;
+            width: 100%; max-width: 500px;
+            padding: 1.5rem;
+            max-height: 90vh; overflow-y: auto;
+            animation: slideUp .3s ease;
+        }
+        .apply-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+        .apply-header h3 { font-size: 1.2rem; font-weight: 700; }
+        .apply-close { background: none; border: none; color: rgba(255,255,255,.5); font-size: 1.4rem; cursor: pointer; }
+        .apply-prop-preview {
+            background: rgba(255,255,255,.06);
+            border-radius: 14px; padding: 1rem;
+            display: flex; gap: .75rem;
+            margin-bottom: 1.25rem;
+            align-items: center;
+        }
+        .apply-prop-img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; background: #2d2d5e; flex-shrink: 0; }
+        .apply-prop-info h4 { font-size: .95rem; font-weight: 700; margin-bottom: .2rem; }
+        .apply-prop-info p  { font-size: .8rem; color: rgba(255,255,255,.55); }
+        .apply-prop-info .price { color: var(--brand-2); font-weight: 700; font-size: .9rem; }
+        .f-group    { margin-bottom: 1rem; }
+        .f-label    { display: block; font-size: .8rem; color: rgba(255,255,255,.5); margin-bottom: .4rem; font-weight: 500; }
+        .f-input, .f-select, .f-textarea {
+            width: 100%; padding: .75rem 1rem;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 12px;
+            color: #fff; font-size: .9rem;
+        }
+        .f-input:focus, .f-select:focus, .f-textarea:focus { outline: none; border-color: var(--brand-2); }
+        .f-select option { background: #1c1c38; }
+        .f-textarea { resize: vertical; min-height: 80px; }
+        .apply-submit {
+            width: 100%; padding: .9rem;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            border: none; border-radius: 14px;
+            color: #fff; font-size: 1rem; font-weight: 700;
+            cursor: pointer; margin-top: .5rem;
+        }
+
+        /* ── SUCCESS SPLASH ──────────────────────────────── */
+        .success-splash {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.9);
+            z-index: 400;
+            align-items: center; justify-content: center;
+            flex-direction: column; text-align: center;
+        }
+        .success-splash.show { display: flex; animation: fadeIn .3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .splash-icon { font-size: 5rem; margin-bottom: 1rem; animation: pop .6s cubic-bezier(.175,.885,.32,1.275); }
+        @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .splash-title { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+        .splash-sub   { color: rgba(255,255,255,.6); margin-bottom: 2rem; }
+        .splash-card  { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 1.25rem 2rem; margin-bottom: 2rem; }
+        .splash-card .sn { font-size: 1.1rem; font-weight: 700; margin-bottom: .25rem; }
+        .splash-card .sl { color: rgba(255,255,255,.5); font-size: .85rem; margin-bottom: .4rem; }
+        .splash-card .sp { font-size: 1.1rem; font-weight: 700; color: var(--brand-2); }
+        .splash-btns { display: flex; gap: 1rem; }
+        .splash-btn-msg  { padding: .8rem 1.75rem; background: #fff; color: var(--brand); border: none; border-radius: 30px; font-weight: 700; cursor: pointer; }
+        .splash-btn-cont { padding: .8rem 1.75rem; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 30px; font-weight: 600; cursor: pointer; }
+
+        /* ── BOTTOM NAV ──────────────────────────────────── */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(13,13,31,.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,.07);
+            padding: .6rem .5rem calc(.6rem + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        .nav-item {
+            display: flex; flex-direction: column;
+            align-items: center; gap: .25rem;
+            color: rgba(255,255,255,.35);
+            font-size: .65rem; font-weight: 600;
+            text-decoration: none;
+            transition: color .2s;
+            padding: .25rem .75rem;
+            cursor: pointer;
+        }
+        .nav-item i { font-size: 1.2rem; }
+        .nav-item.active { color: var(--brand-2); }
+
+        @media (min-height: 800px) { .p-card { max-height: 660px; } }
+        @media (max-height: 650px) { .filter-row { display: none; } }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <a href="profile.html" class="topbar-icon"><i class="fas fa-user-circle"></i></a>
+        <div class="topbar-logo"><i class="fas fa-home"></i> HouseHunta</div>
+        <div class="topbar-icon" onclick="toggleFilterRow()" title="Filters"><i class="fas fa-sliders-h"></i></div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="filter-row" id="filterRow">
+        <select class="pill" id="typeFilter" onchange="applyFilters()">
+            <option value="">🏠 All Types</option>
+            <option value="APARTMENT">Apartment</option>
+            <option value="HOUSE">House</option>
+            <option value="CONDO">Condo</option>
+            <option value="STUDIO">Studio</option>
+            <option value="TOWNHOUSE">Townhouse</option>
+        </select>
+        <select class="pill" id="priceFilter" onchange="applyFilters()">
+            <option value="">💰 All Prices</option>
+            <option value="0-50000">Under ₦50k</option>
+            <option value="50000-150000">₦50k–₦150k</option>
+            <option value="150000-300000">₦150k–₦300k</option>
+            <option value="300000-99999999">₦300k+</option>
+        </select>
+        <select class="pill" id="bedFilter" onchange="applyFilters()">
+            <option value="">🛏 Any Beds</option>
+            <option value="1">1 Bed</option>
+            <option value="2">2 Beds</option>
+            <option value="3">3+ Beds</option>
+        </select>
+        <select class="pill" id="sortFilter" onchange="applyFilters()">
+            <option value="">Sort: Default</option>
+            <option value="price-asc">Price ↑</option>
+            <option value="price-desc">Price ↓</option>
+        </select>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-row" id="progressRow" style="display:none">
+        <span class="progress-text" id="progressText"></span>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <span class="progress-text" id="progressLeft"></span>
+    </div>
+
+    <!-- Card Area -->
+    <div class="card-area" id="cardArea">
+        <div class="loading-wrap show" id="loadingWrap">
+            <div class="spinner"></div>
+            <span>Finding properties for you…</span>
+        </div>
+        <div id="cardStack" style="position:relative;width:100%;max-width:440px;height:100%;"></div>
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🏡</div>
+            <h3>You've seen them all!</h3>
+            <p>Check back later for new listings or expand your filters.</p>
+            <button class="empty-reload" onclick="reloadAll()">
+                <i class="fas fa-sync"></i> Show Again
+            </button>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions" id="actionsBar" style="display:none">
+        <button class="act-btn btn-aux" onclick="triggerUndo()" title="Undo"><i class="fas fa-undo"></i></button>
+        <button class="act-btn btn-reject" onclick="triggerSwipe('LEFT')" title="Skip"><i class="fas fa-times"></i></button>
+        <button class="act-btn btn-save"   onclick="triggerSwipe('UP')"   title="Save"><i class="fas fa-star"></i></button>
+        <button class="act-btn btn-like"   onclick="triggerSwipe('RIGHT')" title="Apply"><i class="fas fa-heart"></i></button>
+        <button class="act-btn btn-aux"    onclick="openDetail()"          title="Details"><i class="fas fa-info"></i></button>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <a href="properties.html" class="nav-item active"><i class="fas fa-fire"></i><span>Discover</span></a>
+        <a href="matches.html"    class="nav-item"><i class="fas fa-heart"></i><span>Matches</span></a>
+        <a href="applications.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Applied</span></a>
+        <a href="chat.html"       class="nav-item"><i class="fas fa-comment-dots"></i><span>Chat</span></a>
+        <a href="profile.html"    class="nav-item"><i class="fas fa-user"></i><span>Me</span></a>
+    </nav>
+</div>
+
+<!-- Detail Sheet -->
+<div class="detail-sheet" id="detailSheet">
+    <div class="sheet-backdrop" onclick="closeDetail()"></div>
+    <div class="sheet-content" id="sheetContent"></div>
+</div>
+
+<!-- Apply Modal -->
+<div class="apply-overlay" id="applyOverlay">
+    <div class="apply-box">
+        <div class="apply-header">
+            <h3>Apply for Property</h3>
+            <button class="apply-close" onclick="closeApply()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="apply-prop-preview" id="applyPreview"></div>
+        <form id="applyForm" onsubmit="submitApplication(event)">
+            <div class="f-group">
+                <label class="f-label">Move-in Date</label>
+                <input type="date" class="f-input" name="moveInDate" required id="moveInDate">
+            </div>
+            <div class="f-group">
+                <label class="f-label">Lease Duration</label>
+                <select class="f-select" name="leaseDuration">
+                    <option value="6">6 months</option>
+                    <option value="12" selected>12 months</option>
+                    <option value="18">18 months</option>
+                    <option value="24">24 months</option>
+                </select>
+            </div>
+            <div class="f-group">
+                <label class="f-label">Message to Landlord <span style="color:rgba(255,255,255,.35)">(optional)</span></label>
+                <textarea class="f-textarea" name="message" rows="3" placeholder="Introduce yourself…"></textarea>
+            </div>
+            <button type="submit" class="apply-submit">
+                <i class="fas fa-paper-plane"></i> Send Application
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Success Splash -->
+<div class="success-splash" id="successSplash">
+    <div class="splash-icon">🏡</div>
+    <h2 class="splash-title">Application Sent!</h2>
+    <p class="splash-sub">Your application is on its way to the landlord</p>
+    <div class="splash-card">
+        <div class="sn" id="splashName"></div>
+        <div class="sl" id="splashLoc"></div>
+        <div class="sp" id="splashPrice"></div>
+    </div>
+    <div class="splash-btns">
+        <button class="splash-btn-msg"  onclick="goToChat()"><i class="fas fa-comment"></i> Message</button>
+        <button class="splash-btn-cont" onclick="closeSplash()">Keep Browsing</button>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+/* ──────────────────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────────────────── */
+let rawProps     = [];
+let props        = [];
+let idx          = 0;
+let selectedProp = null;
+let undoStack    = [];
+let dragState    = null;
+let busy         = false;
+
+/* ──────────────────────────────────────────────────────────
+   NORMALIZE  — maps backend fields to UI fields
+────────────────────────────────────────────────────────── */
+function normalize(p) {
+    const imgs = (() => {
+        if (Array.isArray(p.images) && p.images.length) return p.images;
+        if (typeof p.images === 'string' && p.images) {
+            try {
+                const a = JSON.parse(p.images);
+                if (Array.isArray(a) && a.length) return a;
+            } catch {}
+        }
+        if (p.imageUrl) return [p.imageUrl];
+        if (p.image)    return [p.image];
+        return [];
+    })();
+
+    const price = parseFloat(p.rentAmount ?? p.price ?? p.rent ?? 0);
+
+    const loc = p.location ||
+        [p.addressLine1, p.city, p.state].filter(Boolean).join(', ') ||
+        'Location not specified';
+
+    const amenList = (() => {
+        const raw = p.amenities;
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === 'string' && raw) {
+            try { return JSON.parse(raw); } catch {}
+            return raw.split(',').map(s => s.trim()).filter(Boolean);
+        }
+        return [];
+    })();
+
+    return {
+        id:          p.id,
+        title:       p.title || p.name || 'Property',
+        description: p.description || '',
+        type:        (p.propertyType || p.type || 'PROPERTY').replace(/_/g, ' '),
+        location:    loc,
+        city:        p.city || '',
+        state:       p.state || '',
+        price,
+        deposit:     parseFloat(p.depositAmount || p.deposit || 0),
+        bedrooms:    p.bedrooms  ?? p.numBedrooms  ?? '—',
+        bathrooms:   p.bathrooms ?? p.numBathrooms ?? '—',
+        sqft:        p.squareFeet || p.sqft || null,
+        images:      imgs,
+        amenities:   amenList,
+        hasParking:  !!p.hasParking,
+        hasAc:       !!p.hasAc,
+        furnished:   !!(p.hasFurnished || p.furnished),
+        petFriendly: !!p.petFriendly,
+        status:      (p.listingStatus || p.status || 'ACTIVE').toUpperCase(),
+        matchScore:  p.matchScore || p.score || null,
+        _raw:        p
+    };
+}
+
+/* ──────────────────────────────────────────────────────────
+   PRICE FORMAT
+────────────────────────────────────────────────────────── */
+function fmtPrice(n) {
+    if (!n) return '₦0';
+    return '₦' + Number(n).toLocaleString('en-NG', { maximumFractionDigits: 0 });
+}
+
+/* ──────────────────────────────────────────────────────────
+   DEMO DATA  (used when API is unavailable)
+────────────────────────────────────────────────────────── */
+const DEMO = [
+    { id:1, title:'Modern Ikeja Apartment', city:'Ikeja', state:'Lagos',
+      location:'Allen Avenue, Ikeja, Lagos', price:180000, type:'APARTMENT',
+      bedrooms:2, bathrooms:1, sqft:850,
+      description:'Tastefully finished 2-bedroom apartment in the heart of Ikeja. 24/7 power, estate security, and excellent road access.',
+      images:['https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600'],
+      amenities:['24/7 Power','Security','Parking','CCTV'], hasParking:true, hasAc:true, furnished:false, petFriendly:false },
+    { id:2, title:'Lekki Phase 1 Terrace', city:'Lekki', state:'Lagos',
+      location:'Admiralty Way, Lekki Phase 1, Lagos', price:450000, type:'HOUSE',
+      bedrooms:3, bathrooms:3, sqft:1800,
+      description:'Beautiful 3-bedroom terraced duplex in a serene Lekki Phase 1 estate. Swimming pool, gym, 24/7 security.',
+      images:['https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600'],
+      amenities:['Pool','Gym','24/7 Power','Security','Parking'], hasParking:true, hasAc:true, furnished:false, petFriendly:true },
+    { id:3, title:'Victoria Island Studio', city:'Victoria Island', state:'Lagos',
+      location:'Adeola Odeku Street, Victoria Island', price:120000, type:'STUDIO',
+      bedrooms:1, bathrooms:1, sqft:420,
+      description:'Sleek fully-furnished studio on the island. All utilities included. Walking distance to banks and eateries.',
+      images:['https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600'],
+      amenities:['Furnished','Water 24/7','Power','Fiber WiFi'], hasParking:false, hasAc:true, furnished:true, petFriendly:false },
+    { id:4, title:'Gbagada Executive Flat', city:'Gbagada', state:'Lagos',
+      location:'Gbagada Phase 2, Lagos', price:90000, type:'APARTMENT',
+      bedrooms:2, bathrooms:2, sqft:980,
+      description:'Spacious 2-bedroom flat in a gated estate with constant water and power supply.',
+      images:['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600'],
+      amenities:['Borehole','Generator','Security','BQ'], hasParking:true, hasAc:false, furnished:false, petFriendly:false },
+    { id:5, title:'Yaba Creative Loft', city:'Yaba', state:'Lagos',
+      location:'Herbert Macaulay Way, Yaba', price:70000, type:'APARTMENT',
+      bedrooms:1, bathrooms:1, sqft:600,
+      description:'Trendy open-plan loft near tech hubs and universities. High ceilings, natural light, fast internet.',
+      images:['https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600'],
+      amenities:['Fiber WiFi','Power','Security'], hasParking:false, hasAc:false, furnished:false, petFriendly:true },
+    { id:6, title:'Ikoyi Luxury Penthouse', city:'Ikoyi', state:'Lagos',
+      location:'Bourdillon Road, Ikoyi, Lagos', price:900000, type:'CONDO',
+      bedrooms:4, bathrooms:4, sqft:3200,
+      description:'Exquisite penthouse with panoramic views of Lagos Lagoon. Private terrace, top-grade finishes, dedicated concierge.',
+      images:['https://images.unsplash.com/photo-1484154218962-a197022b5858?w=600'],
+      amenities:['Pool','Gym','Concierge','Parking','24/7 Power','CCTV'], hasParking:true, hasAc:true, furnished:true, petFriendly:false }
+];
+
+/* ──────────────────────────────────────────────────────────
+   LOAD PROPERTIES
+────────────────────────────────────────────────────────── */
+async function loadProperties() {
+    showLoading(true);
+    try {
+        let data = null;
+
+        // Try preference-matched swipe queue first
+        if (HouseHunta && HouseHunta.API && HouseHunta.API.swipe) {
+            try {
+                const r = await HouseHunta.API.swipe.getQueue(1, 50);
+                data = r.content || r.properties || r;
+            } catch {}
+        }
+
+        // Fallback to general properties list
+        if (!data || !Array.isArray(data) || !data.length) {
+            if (HouseHunta && HouseHunta.API && HouseHunta.API.property) {
+                try {
+                    const r = await HouseHunta.API.property.getAll(0, 50);
+                    data = r.content || r;
+                } catch {}
+            }
+        }
+
+        rawProps = (Array.isArray(data) && data.length)
+            ? data.map(normalize)
+            : DEMO.map(normalize);
+    } catch {
+        rawProps = DEMO.map(normalize);
+    } finally {
+        showLoading(false);
+    }
+
+    props = [...rawProps];
+    idx   = 0;
+    render();
+}
+
+/* ──────────────────────────────────────────────────────────
+   RENDER
+────────────────────────────────────────────────────────── */
+function render() {
+    const stack = document.getElementById('cardStack');
+    stack.innerHTML = '';
+
+    const remaining = props.slice(idx);
+    if (!remaining.length) {
+        showEmpty(true);
+        showActions(false);
+        updateProgress();
+        return;
+    }
+
+    showEmpty(false);
+    showActions(true);
+    updateProgress();
+
+    const toShow = Math.min(remaining.length, 3);
+    for (let i = toShow - 1; i >= 0; i--) {
+        const card = buildCard(remaining[i], i);
+        stack.appendChild(card);
+    }
+
+    attachDrag(stack.querySelector('.front'));
+}
+
+function buildCard(p, stackPos) {
+    const el = document.createElement('div');
+    el.className = 'p-card ' + (stackPos === 0 ? 'front' : stackPos === 1 ? 'is-back-1' : 'is-back-2');
+
+    const imgs   = p.images.length ? p.images : [''];
+    const hasPh  = imgs.length > 1;
+
+    const dots = hasPh
+        ? `<div class="photo-dots">${imgs.map((_,i) =>
+            `<div class="photo-dot${i===0?' active':''}" style="width:${Math.min(100/imgs.length,40)}px"></div>`
+          ).join('')}</div>`
+        : '';
+
+    const matchBadge = p.matchScore
+        ? `<div class="match-badge"><i class="fas fa-fire" style="margin-right:.3rem"></i>${Math.round(p.matchScore)}% match</div>`
+        : '';
+
+    const tagsHtml = [
+        `<span class="tag tag-type">${p.type}</span>`,
+        p.furnished   ? '<span class="tag tag-green">Furnished</span>'   : '',
+        p.petFriendly ? '<span class="tag tag-yellow">Pet Friendly</span>' : '',
+        p.hasAc       ? '<span class="tag tag-green">AC</span>'          : '',
+        p.hasParking  ? '<span class="tag tag-green">Parking</span>'     : ''
+    ].filter(Boolean).join('');
+
+    const sqftChip = p.sqft
+        ? `<div class="stat-chip"><i class="fas fa-ruler-combined"></i> ${Number(p.sqft).toLocaleString()} sqft</div>`
+        : '';
+
+    const safeImg = imgs[0]
+        ? `<img src="${imgs[0]}"
+               alt="${p.title}"
+               data-imgs='${JSON.stringify(imgs)}'
+               data-current="0"
+               onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600'">`
+        : '';
+
+    el.innerHTML = `
+        <div class="card-img">${safeImg}</div>
+        <div class="photo-nav-left"  onclick="prevPhoto(this.closest('.p-card'))"></div>
+        <div class="photo-nav-right" onclick="nextPhoto(this.closest('.p-card'))"></div>
+        ${dots}
+        <div class="card-gradient"></div>
+        ${matchBadge}
+        <div class="card-expand-btn" onclick="openDetail(event)"><i class="fas fa-chevron-up"></i></div>
+        <div class="card-info">
+            <div class="info-top-row">
+                <div class="card-title">${p.title}</div>
+                <div class="card-price">${fmtPrice(p.price)}<br><small>/month</small></div>
+            </div>
+            <div class="card-location"><i class="fas fa-map-marker-alt"></i>${p.city || p.location}</div>
+            <div class="card-stats-row">
+                <div class="stat-chip"><i class="fas fa-bed"></i> ${p.bedrooms} bed${p.bedrooms !== 1 ? 's' : ''}</div>
+                <div class="stat-chip"><i class="fas fa-bath"></i> ${p.bathrooms} bath${p.bathrooms !== 1 ? 's' : ''}</div>
+                ${sqftChip}
+            </div>
+            <div class="card-tags">${tagsHtml}</div>
+        </div>
+        <div class="stamp stamp-like">APPLY ✓</div>
+        <div class="stamp stamp-nope">SKIP ✗</div>
+        <div class="stamp stamp-save">SAVE ★</div>
+    `;
+
+    el._prop = p;
+    return el;
+}
+
+/* ──────────────────────────────────────────────────────────
+   PHOTO NAV
+────────────────────────────────────────────────────────── */
+function nextPhoto(card) {
+    const img = card.querySelector('img[data-imgs]');
+    if (!img) return;
+    const imgs = JSON.parse(img.dataset.imgs);
+    let cur = (parseInt(img.dataset.current) + 1) % imgs.length;
+    img.dataset.current = cur;
+    img.src = imgs[cur];
+    syncDots(card, cur);
+}
+
+function prevPhoto(card) {
+    const img = card.querySelector('img[data-imgs]');
+    if (!img) return;
+    const imgs = JSON.parse(img.dataset.imgs);
+    let cur = (parseInt(img.dataset.current) - 1 + imgs.length) % imgs.length;
+    img.dataset.current = cur;
+    img.src = imgs[cur];
+    syncDots(card, cur);
+}
+
+function syncDots(card, cur) {
+    card.querySelectorAll('.photo-dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+}
+
+/* ──────────────────────────────────────────────────────────
+   DRAG / SWIPE
+────────────────────────────────────────────────────────── */
+function attachDrag(card) {
+    if (!card) return;
+    card.addEventListener('pointerdown', onDown, { passive: false });
+}
+
+function onDown(e) {
+    if (busy) return;
+    if (e.target.closest('.card-expand-btn') ||
+        e.target.closest('.photo-nav-left') ||
+        e.target.closest('.photo-nav-right')) return;
+
+    const card = e.currentTarget;
+    card.setPointerCapture(e.pointerId);
+    dragState = { card, startX: e.clientX, startY: e.clientY, dx: 0, dy: 0 };
+    card.addEventListener('pointermove', onMove);
+    card.addEventListener('pointerup',   onUp);
+    card.addEventListener('pointercancel', onUp);
+    e.preventDefault();
+}
+
+function onMove(e) {
+    if (!dragState) return;
+    const { card, startX, startY } = dragState;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    dragState.dx = dx;
+    dragState.dy = dy;
+
+    const rot = Math.max(-20, Math.min(20, dx * 0.07));
+    card.style.transition = 'none';
+    card.style.transform  = `translate(${dx}px,${dy * 0.25}px) rotate(${rot}deg)`;
+
+    const T = 30;
+    card.querySelector('.stamp-like').style.opacity = dx >  T ? Math.min((dx  - T) / 100, 1) : 0;
+    card.querySelector('.stamp-nope').style.opacity = dx < -T ? Math.min((-dx - T) / 100, 1) : 0;
+    card.querySelector('.stamp-save').style.opacity = dy < -T ? Math.min((-dy - T) / 100, 1) : 0;
+}
+
+function onUp(e) {
+    if (!dragState) return;
+    const { card, dx, dy } = dragState;
+    dragState = null;
+    card.removeEventListener('pointermove', onMove);
+    card.removeEventListener('pointerup',   onUp);
+    card.removeEventListener('pointercancel', onUp);
+
+    if      (dx  >  110) doSwipe(card, 'RIGHT');
+    else if (dx  < -110) doSwipe(card, 'LEFT');
+    else if (dy  < -110) doSwipe(card, 'UP');
+    else                 snapBack(card);
+}
+
+function snapBack(card) {
+    card.style.transition = 'transform .35s cubic-bezier(.22,.68,0,1.2)';
+    card.style.transform  = '';
+    card.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0);
+}
+
+/* ──────────────────────────────────────────────────────────
+   SWIPE ACTIONS
+────────────────────────────────────────────────────────── */
+function triggerSwipe(dir) {
+    if (busy) return;
+    const card = document.querySelector('.p-card.front');
+    if (!card) return;
+    doSwipe(card, dir, true);
+}
+
+function doSwipe(card, dir, fromButton) {
+    if (busy) return;
+    busy = true;
+
+    const prop = card._prop;
+
+    if (fromButton) {
+        const stampSel = dir === 'RIGHT' ? '.stamp-like' : dir === 'LEFT' ? '.stamp-nope' : '.stamp-save';
+        const s = card.querySelector(stampSel);
+        if (s) { s.style.opacity = 1; }
+    }
+
+    const tx  = dir === 'RIGHT' ? '150%' : dir === 'LEFT' ? '-150%' : '0';
+    const ty  = dir === 'UP'    ? '-150%' : '10px';
+    const rot = dir === 'RIGHT' ? '20deg' : dir === 'LEFT' ? '-20deg' : '5deg';
+
+    card.style.transition = 'transform .35s cubic-bezier(.4,0,.2,1), opacity .3s';
+    card.style.transform  = `translate(${tx},${ty}) rotate(${rot})`;
+    card.style.opacity    = '0';
+
+    undoStack.push({ idx });
+
+    setTimeout(() => {
+        card.remove();
+        if (dir === 'RIGHT') {
+            selectedProp = prop;
+            openApply(prop);
+        }
+        idx++;
+        busy = false;
+        render();
+    }, 350);
+}
+
+/* ──────────────────────────────────────────────────────────
+   UNDO
+────────────────────────────────────────────────────────── */
+function triggerUndo() {
+    if (!undoStack.length) return;
+    const { idx: prev } = undoStack.pop();
+    idx  = prev;
+    busy = false;
+    render();
+}
+
+/* ──────────────────────────────────────────────────────────
+   DETAIL SHEET
+────────────────────────────────────────────────────────── */
+function openDetail(e) {
+    if (e) e.stopPropagation();
+    const prop = props[idx];
+    if (!prop) return;
+
+    const amenityHtml = prop.amenities.length
+        ? prop.amenities.map(a => `<span class="amenity-chip"><i class="fas fa-check" style="font-size:.6rem;margin-right:.25rem"></i>${a}</span>`).join('')
+        : '<span style="color:rgba(255,255,255,.4);font-size:.8rem">No amenities listed</span>';
+
+    const extras = [
+        prop.hasParking  && '<span class="amenity-chip">🚗 Parking</span>',
+        prop.hasAc       && '<span class="amenity-chip">❄️ AC</span>',
+        prop.furnished   && '<span class="amenity-chip">🛋️ Furnished</span>',
+        prop.petFriendly && '<span class="amenity-chip">🐾 Pet Friendly</span>'
+    ].filter(Boolean).join('');
+
+    const sqftStat = prop.sqft
+        ? `<div class="sheet-stat"><i class="fas fa-ruler-combined"></i> ${Number(prop.sqft).toLocaleString()} sqft</div>`
+        : '';
+
+    const depositLine = prop.deposit
+        ? `<small style="color:rgba(255,255,255,.4);font-size:.72rem"> · Deposit ${fmtPrice(prop.deposit)}</small>`
+        : '';
+
+    document.getElementById('sheetContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">${prop.title}</div>
+        <div class="sheet-price">${fmtPrice(prop.price)}/month${depositLine}</div>
+        <div class="sheet-location"><i class="fas fa-map-marker-alt" style="color:#a78bfa"></i>${prop.location}</div>
+        <div class="sheet-section">
+            <h4>Overview</h4>
+            <div class="sheet-stats">
+                <div class="sheet-stat"><i class="fas fa-bed"></i> ${prop.bedrooms} Bedroom${prop.bedrooms !== 1 ? 's' : ''}</div>
+                <div class="sheet-stat"><i class="fas fa-bath"></i> ${prop.bathrooms} Bathroom${prop.bathrooms !== 1 ? 's' : ''}</div>
+                ${sqftStat}
+                <div class="sheet-stat"><i class="fas fa-home"></i> ${prop.type}</div>
+            </div>
+        </div>
+        ${prop.description ? `<div class="sheet-section"><h4>About</h4><p class="sheet-desc">${prop.description}</p></div>` : ''}
+        <div class="sheet-section"><h4>Amenities &amp; Features</h4>
+            <div class="sheet-amenities">${amenityHtml}${extras}</div>
+        </div>
+        <div class="sheet-actions">
+            <button class="sheet-btn-apply" onclick="closeDetail();openApply(props[idx])">
+                <i class="fas fa-paper-plane"></i> Apply Now
+            </button>
+            <button class="sheet-btn-close" onclick="closeDetail()">Close</button>
+        </div>
+    `;
+
+    document.getElementById('detailSheet').classList.add('show');
+}
+
+function closeDetail() {
+    document.getElementById('detailSheet').classList.remove('show');
+}
+
+/* ──────────────────────────────────────────────────────────
+   APPLY MODAL
+────────────────────────────────────────────────────────── */
+function openApply(prop) {
+    if (!prop) return;
+    selectedProp = prop;
+
+    const imgSrc = prop.images[0] || '';
+    document.getElementById('applyPreview').innerHTML = `
+        ${imgSrc ? `<img class="apply-prop-img" src="${imgSrc}" onerror="this.style.display='none'">` : ''}
+        <div class="apply-prop-info">
+            <h4>${prop.title}</h4>
+            <p><i class="fas fa-map-marker-alt" style="color:#a78bfa;font-size:.7rem"></i> ${prop.city || prop.location}</p>
+            <div class="price">${fmtPrice(prop.price)}/month</div>
+        </div>
+    `;
+
+    const di = document.getElementById('moveInDate');
+    if (di) di.min = new Date().toISOString().split('T')[0];
+
+    document.getElementById('applyOverlay').classList.add('show');
+}
+
+function closeApply() {
+    document.getElementById('applyOverlay').classList.remove('show');
+}
+
+async function submitApplication(e) {
+    e.preventDefault();
+    if (!selectedProp) return;
+
+    const fd   = new FormData(e.target);
+    const body = {
+        moveInDate:    fd.get('moveInDate'),
+        leaseDuration: fd.get('leaseDuration'),
+        message:       fd.get('message')
+    };
+
+    try {
+        if (HouseHunta && HouseHunta.API && HouseHunta.API.property) {
+            await HouseHunta.API.property.apply(selectedProp.id, body);
+        }
+    } catch {}
+
+    closeApply();
+    showSplash(selectedProp);
+    e.target.reset();
+}
+
+/* ──────────────────────────────────────────────────────────
+   SUCCESS SPLASH
+────────────────────────────────────────────────────────── */
+function showSplash(prop) {
+    document.getElementById('splashName').textContent  = prop.title;
+    document.getElementById('splashLoc').textContent   = prop.location;
+    document.getElementById('splashPrice').textContent = fmtPrice(prop.price) + '/month';
+    document.getElementById('successSplash').classList.add('show');
+}
+
+function closeSplash() {
+    document.getElementById('successSplash').classList.remove('show');
+}
+
+function goToChat() { window.location.href = 'chat.html'; }
+
+/* ──────────────────────────────────────────────────────────
+   FILTERS
+────────────────────────────────────────────────────────── */
+function applyFilters() {
+    const type  = document.getElementById('typeFilter').value;
+    const price = document.getElementById('priceFilter').value;
+    const beds  = document.getElementById('bedFilter').value;
+    const sort  = document.getElementById('sortFilter').value;
+
+    props = rawProps.filter(p => {
+        const okType = !type || p.type.replace(/\s/g,'_') === type || p.type === type || p.type.replace(/_/g,' ') === type.replace(/_/g,' ');
+        let okPrice = true;
+        if (price) {
+            const [lo, hi] = price.split('-').map(Number);
+            okPrice = p.price >= lo && (isNaN(hi) || p.price <= hi);
+        }
+        const okBeds = !beds || (parseInt(beds) >= 3 ? p.bedrooms >= 3 : p.bedrooms == beds);
+        return okType && okPrice && okBeds;
+    });
+
+    if (sort === 'price-asc')  props.sort((a,b) => a.price - b.price);
+    if (sort === 'price-desc') props.sort((a,b) => b.price - a.price);
+
+    idx = 0;
+    render();
+}
+
+function reloadAll() {
+    idx = 0;
+    props = [...rawProps];
+    ['typeFilter','priceFilter','bedFilter','sortFilter'].forEach(id => document.getElementById(id).value = '');
+    render();
+}
+
+function toggleFilterRow() {
+    const row = document.getElementById('filterRow');
+    row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+}
+
+/* ──────────────────────────────────────────────────────────
+   PROGRESS & HELPERS
+────────────────────────────────────────────────────────── */
+function updateProgress() {
+    const total = props.length, done = idx, left = total - done;
+    const pct   = total > 0 ? (done / total) * 100 : 0;
+    document.getElementById('progressRow').style.display = total > 0 ? 'flex' : 'none';
+    document.getElementById('progressText').textContent  = `${done} / ${total}`;
+    document.getElementById('progressLeft').textContent  = `${left} left`;
+    document.getElementById('progressFill').style.width  = pct + '%';
+}
+
+function showLoading(v) {
+    document.getElementById('loadingWrap').classList.toggle('show', v);
+    document.getElementById('cardStack').style.visibility = v ? 'hidden' : 'visible';
+}
+
+function showEmpty(v)   { document.getElementById('emptyState').classList.toggle('show', v); }
+function showActions(v) { document.getElementById('actionsBar').style.display = v ? 'flex' : 'none'; }
+
+/* ──────────────────────────────────────────────────────────
+   KEYBOARD
+────────────────────────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft')  triggerSwipe('LEFT');
+    if (e.key === 'ArrowRight') triggerSwipe('RIGHT');
+    if (e.key === 'ArrowUp')    triggerSwipe('UP');
+    if (e.key === 'Escape')     { closeDetail(); closeApply(); closeSplash(); }
+});
+
+/* ──────────────────────────────────────────────────────────
+   BOOT
+────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', loadProperties);
+</script>
+</body>
+</html>

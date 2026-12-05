@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Dashboard — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-logo"><i class="fas fa-home"></i></div>
+            <div class="loading-spinner"></div>
+        </div>
+
+        <main class="page">
+            <div class="container" style="padding-top: 16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h1 class="section-title" style="text-align:left; font-size:22px;">Landlord Dashboard</h1>
+                    <a href="/pwa/pages/properties.html" class="btn btn-ghost btn-sm">
+                        <i class="fas fa-building"></i> Properties
+                    </a>
+                </div>
+
+                <div id="dashboard-stats" style="display:grid; grid-templateColumns:repeat(2,1fr); gap:12px; margin-bottom:24px;">
+                    <!-- Stats populated by JS -->
+                </div>
+
+                <div id="recent-matches" style="margin-top:20px;">
+                    <h2 style="font-size:16px; font-weight:700; margin-bottom:12px;">Recent Matches</h2>
+                    <div id="matches-list" style="display:flex; flex-direction:column; gap:10px;">
+                        <!-- Matches populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="app-footer-nav"></div>
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="/pwa/js/app.js"></script>
+    <script>
+        const dashboardPage = {
+            stats: {},
+
+            init: async function() {
+                HouseHunta.hideLoading();
+                HouseHunta.renderAuthState();
+                await this.loadStats();
+                await this.loadMatches();
+            },
+
+            async loadStats() {
+                try {
+                    const res = await HouseHunta.request('/admin/dashboard');
+                    this.stats = res;
+                    this.renderStats();
+                } catch(e) {
+                    HouseHunta.showToast('Failed to load stats', 'error');
+                }
+            },
+
+            renderStats: function() {
+                const container = document.getElementById('dashboard-stats');
+                if (!container || !this.stats) return;
+                container.innerHTML = `
+                    <div class="feature-card" style="padding:16px;">
+                        <div class="feature-icon-wrap icon-indigo" style="margin-bottom:8px; width:36px; height:36px;"><i class="fas fa-home"></i></div>
+                        <div class="stat-num">${this.stats.totalProperties || 0}</div>
+                        <div class="stat-label">Properties Listed</div>
+                    </div>
+                    <div class="feature-card" style="padding:16px;">
+                        <div class="feature-icon-wrap icon-emerald" style="margin-bottom:8px; width:36px; height:36px;"><i class="fas fa-heart"></i></div>
+                        <div class="stat-num">${this.stats.totalMatches || 0}</div>
+                        <div class="stat-label">Total Matches</div>
+                    </div>
+                    <div class="feature-card" style="padding:16px;">
+                        <div class="feature-icon-wrap icon-amber" style="margin-bottom:8px; width:36px; height:36px;"><i class="fas fa-comments"></i></div>
+                        <div class="stat-num">${this.stats.totalMessages || 0}</div>
+                        <div class="stat-label">Unread Messages</div>
+                    </div>
+                    <div class="feature-card" style="padding:16px;">
+                        <div class="feature-icon-wrap icon-violet" style="margin-bottom:8px; width:36px; height:36px;"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-num">${this.stats.pendingApplications || 0}</div>
+                        <div class="stat-label">Pending Applications</div>
+                    </div>
+                `;
+            },
+
+            async loadMatches() {
+                try {
+                    const res = await HouseHunta.request('/swipe/matches');
+                    const matches = Array.isArray(res) ? res : (res.data || []);
+                    const container = document.getElementById('matches-list');
+                    if (container && matches.length) {
+                        container.innerHTML = matches.map(m => `
+                            <div class="conversation-item">
+                                <div class="avatar">${HouseHunta.getInitials(m.tenantName || 'Tenant')}</div>
+                                <div class="info">
+                                    <div class="name">${m.tenantName || 'Tenant'}</div>
+                                    <div class="preview">${m.propertyTitle || 'Property match'}</div>
+                                </div>
+                                <div class="time" style="font-size:12px; color:var(--gray-500);">${m.matchDate || ''}</div>
+                            </div>
+                        `).join('');
+                    } else if (container) {
+                        container.innerHTML = '<p style="color:var(--gray-500);">No recent matches yet.</p>';
+                    }
+                } catch(e) {
+                    const container = document.getElementById('matches-list');
+                    if (container) container.innerHTML = '<p style="color:var(--gray-500);">Unable to load matches.</p>';
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => dashboardPage.init());
+    </script>
+</body>
+</html>

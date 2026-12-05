@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Your Matches — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+</head>
+<body>
+    <div id="app">
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-logo"><i class="fas fa-home"></i></div>
+            <div class="loading-spinner"></div>
+        </div>
+
+        <main class="page">
+            <div class="container" style="padding-top: 16px;">
+                <h1 class="section-title" style="text-align:left; font-size:20px;">Your Matches</h1>
+                <p class="section-subtitle" style="text-align:left; max-width:none; margin:0 0 16px;">Tenants who liked your properties</p>
+                <div id="matches-list" style="display:flex; flex-direction:column; gap:10px;">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </main>
+
+        <div id="app-footer-nav"></div>
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="/pwa/js/app.js"></script>
+    <script>
+        const matchesPage = {
+            matches: [],
+
+            init: async function() {
+                HouseHunta.hideLoading();
+                HouseHunta.renderAuthState();
+                await this.loadMatches();
+            },
+
+            async loadMatches() {
+                try {
+                    const res = await HouseHunta.request('/swipe/matches');
+                    this.matches = Array.isArray(res) ? res : (res.data || []);
+                    this.renderMatches();
+                } catch(e) {
+                    HouseHunta.showToast('Failed to load matches', 'error');
+                }
+            },
+
+            renderMatches: function() {
+                const container = document.getElementById('matches-list');
+                if (!container) return;
+                if (!this.matches.length) {
+                    container.innerHTML = '<div style="text-align:center; padding:40px; color:var(--gray-500);"><i class="fas fa-heart" style="font-size:48px; margin-bottom:16px;"></i><p>No matches yet. Properties need mutual likes to show up here.</p></div>';
+                    return;
+                }
+                container.innerHTML = this.matches.map(m => `
+                    <div class="conversation-item" onclick="window.location.href='chat-detail.html?id=${m.conversationId || m.id}'">
+                        <div class="avatar">${HouseHunta.getInitials(m.tenantName || 'Tenant')}</div>
+                        <div class="info">
+                            <div class="name">${m.tenantName || 'Tenant'}</div>
+                            <div class="preview">${m.propertyTitle || 'Property match'}</div>
+                        </div>
+                        <div class="time" style="font-size:12px; color:var(--gray-500);">${m.matchDate || ''}</div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => matchesPage.init());
+    </script>
+</body>
+</html>

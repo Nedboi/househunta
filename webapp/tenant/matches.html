@@ -1,0 +1,748 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matches - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .matches-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .matches-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .matches-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .matches-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .matches-nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .matches-nav a {
+            color: #6b7280;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .matches-nav a:hover,
+        .matches-nav a.active {
+            color: #2563eb;
+        }
+
+        .matches-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .matches-title {
+            font-size: 1.5rem;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Matches Grid */
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .match-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .match-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .match-header {
+            position: relative;
+            height: 180px;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .match-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2563eb;
+            border: 4px solid white;
+        }
+
+        .match-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .match-expiry {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .match-expiry.expiring-soon {
+            background: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+
+        .match-expiry.expiring-critical {
+            background: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .match-expiry-label {
+            font-size: 0.625rem;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .match-expiry-time {
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .match-content {
+            padding: 1.5rem;
+        }
+
+        .match-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .match-property {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .match-info {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .match-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .match-info-item i {
+            color: #2563eb;
+        }
+
+        .match-actions {
+            padding: 1rem 1.5rem;
+            background: #f9fafb;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-message {
+            flex: 1;
+            padding: 0.75rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-message:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-view {
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .btn-block {
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #fecaca;
+            border-radius: 8px;
+            color: #ef4444;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-block:hover {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+
+        /* Block Confirmation Dialog */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .dialog-overlay.active {
+            display: flex;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dialog {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .dialog-overlay.active .dialog {
+            transform: scale(1);
+        }
+
+        .dialog-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .dialog-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fef2f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444;
+            font-size: 1.25rem;
+        }
+
+        .dialog-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .dialog-message {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .dialog-reason {
+            margin-bottom: 1.5rem;
+        }
+
+        .dialog-reason label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .dialog-reason select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #1f2937;
+            background: white;
+        }
+
+        .dialog-reason select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .dialog-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            color: #4b5563;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .btn-confirm-block {
+            flex: 1;
+            padding: 0.75rem;
+            background: #ef4444;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-confirm-block:hover {
+            background: #dc2626;
+        }
+
+        /* Empty State */
+        .matches-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .matches-empty i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .matches-empty h3 {
+            font-size: 1.25rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .matches-empty p {
+            color: #9ca3af;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-find-properties {
+            padding: 0.75rem 2rem;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="matches-page">
+        <!-- Header -->
+        <header class="matches-header">
+            <div class="matches-header-content">
+                <div class="matches-logo">
+                    <i class="fas fa-home"></i>
+                    <span>HouseHunta</span>
+                </div>
+                <nav class="matches-nav">
+                    <a href="properties.html">Properties</a>
+                    <a href="matches.html" class="active">Matches</a>
+                    <a href="chat.html">Messages</a>
+                    <a href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
+                    <a href="profile.html">Profile</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="matches-main">
+            <h1 class="matches-title">Your Matches</h1>
+
+            <!-- Matches Grid -->
+            <div class="matches-grid" id="matchesGrid">
+                <!-- Matches will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="matches-empty" id="matchesEmpty" style="display: none;">
+                <i class="fas fa-heart-broken"></i>
+                <h3>No matches yet</h3>
+                <p>Start swiping on properties to find your perfect landlord!</p>
+                <button class="btn-find-properties" onclick="window.location.href='properties.html'">
+                    Browse Properties
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Block Confirmation Dialog -->
+    <div class="dialog-overlay" id="blockDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-icon">
+                    <i class="fas fa-ban"></i>
+                </div>
+                <h3 class="dialog-title">Block User</h3>
+            </div>
+            <p class="dialog-message">
+                Are you sure you want to block <strong id="blockUserName"></strong>?
+                This will remove the match and prevent them from contacting you.
+            </p>
+            <div class="dialog-reason">
+                <label for="blockReason">Reason for blocking (optional)</label>
+                <select id="blockReason">
+                    <option value="">Select a reason...</option>
+                    <option value="inappropriate">Inappropriate behavior</option>
+                    <option value="spam">Spam or scam</option>
+                    <option value="fake">Fake profile</option>
+                    <option value="harassment">Harassment</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-cancel" onclick="closeBlockDialog()">Cancel</button>
+                <button class="btn-confirm-block" onclick="confirmBlock()">Block User</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        let matches = [];
+
+        // Demo data
+        const demoMatches = [
+            {
+                id: '1',
+                name: 'John Smith',
+                property: 'Modern Downtown Apartment',
+                location: 'Downtown, Main Street',
+                price: 1500,
+                avatar: 'JS',
+                matchedDate: '2 days ago',
+                expiresAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString() // 5 days from now
+            },
+            {
+                id: '2',
+                name: 'Sarah Wilson',
+                property: 'Cozy Suburban House',
+                location: 'Suburbs, Oak Avenue',
+                price: 2200,
+                avatar: 'SW',
+                matchedDate: '1 week ago',
+                expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() // 2 hours from now (expiring soon)
+            },
+            {
+                id: '3',
+                name: 'Mike Johnson',
+                property: 'Luxury Waterfront Condo',
+                location: 'Waterfront, Marina Bay',
+                price: 3500,
+                avatar: 'MJ',
+                matchedDate: '2 weeks ago',
+                expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString() // 30 minutes from now (critical)
+            }
+        ];
+
+        // Calculate time remaining for match expiration
+        function getTimeRemaining(expiresAt) {
+            const now = new Date().getTime();
+            const expiry = new Date(expiresAt).getTime();
+            const total = expiry - now;
+
+            if (total <= 0) {
+                return { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+            }
+
+            const seconds = Math.floor((total / 1000) % 60);
+            const minutes = Math.floor((total / 1000 / 60) % 60);
+            const hours = Math.floor((total / (1000 * 60 * 60)) % 24);
+            const days = Math.floor(total / (1000 * 60 * 60 * 24));
+
+            return {
+                total,
+                days,
+                hours,
+                minutes,
+                seconds,
+                expired: false,
+                isCritical: total < 60 * 60 * 1000, // Less than 1 hour
+                isExpiringSoon: total < 24 * 60 * 60 * 1000 // Less than 24 hours
+            };
+        }
+
+        // Format time remaining for display
+        function formatTimeRemaining(expiresAt) {
+            const time = getTimeRemaining(expiresAt);
+
+            if (time.expired) {
+                return { text: 'Expired', class: 'expiring-critical' };
+            }
+
+            if (time.days > 0) {
+                return { text: `${time.days}d ${time.hours}h`, class: '' };
+            }
+
+            if (time.hours > 0) {
+                return { text: `${time.hours}h ${time.minutes}m`, class: time.isExpiringSoon ? 'expiring-soon' : '' };
+            }
+
+            return { text: `${time.minutes}m ${time.seconds}s`, class: 'expiring-critical' };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMatches();
+            // Refresh countdown every minute
+            setInterval(() => {
+                renderMatches();
+            }, 60000);
+        });
+
+        async function loadMatches() {
+            try {
+                const response = await HouseHunta.API.swipe.getMatches();
+                matches = response || demoMatches;
+            } catch (error) {
+                console.log('Using demo matches');
+                matches = demoMatches;
+            }
+
+            renderMatches();
+        }
+
+        function renderMatches() {
+            const grid = document.getElementById('matchesGrid');
+            const empty = document.getElementById('matchesEmpty');
+
+            if (matches.length === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            empty.style.display = 'none';
+
+            grid.innerHTML = matches.map(match => {
+                const expiryInfo = match.expiresAt ? formatTimeRemaining(match.expiresAt) : null;
+                return `
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="match-avatar">${match.avatar}</div>
+                        <div class="match-badge">
+                            <i class="fas fa-check-circle"></i>
+                            Matched
+                        </div>
+                        ${expiryInfo ? `
+                        <div class="match-expiry ${expiryInfo.class}">
+                            <span class="match-expiry-label">Expires in</span>
+                            <span class="match-expiry-time">${expiryInfo.text}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="match-content">
+                        <h3 class="match-name">${match.name}</h3>
+                        <p class="match-property">${match.property}</p>
+                        <div class="match-info">
+                            <div class="match-info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                ${match.location}
+                            </div>
+                            <div class="match-info-item">
+                                <i class="fas fa-dollar-sign"></i>
+                                $${match.price}/mo
+                            </div>
+                        </div>
+                    </div>
+                    <div class="match-actions">
+                        <button class="btn-view" onclick="viewMatch('${match.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-message" onclick="messageMatch('${match.id}', '${match.name}')">
+                            <i class="fas fa-comment"></i> Message
+                        </button>
+                        <button class="btn-block" onclick="showBlockDialog('${match.id}', '${match.name}')">
+                            <i class="fas fa-ban"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function viewMatch(matchId) {
+            alert('View match details coming soon!');
+        }
+
+        function messageMatch(matchId, name) {
+            window.location.href = `chat.html?match=${matchId}`;
+        }
+
+        // Block user functionality
+        let currentBlockUserId = null;
+        let currentBlockUserName = null;
+
+        function showBlockDialog(userId, userName) {
+            currentBlockUserId = userId;
+            currentBlockUserName = userName;
+            document.getElementById('blockUserName').textContent = userName;
+            document.getElementById('blockDialog').classList.add('active');
+        }
+
+        function closeBlockDialog() {
+            document.getElementById('blockDialog').classList.remove('active');
+            document.getElementById('blockReason').value = '';
+            currentBlockUserId = null;
+            currentBlockUserName = null;
+        }
+
+        async function confirmBlock() {
+            if (!currentBlockUserId) return;
+
+            const reason = document.getElementById('blockReason').value;
+            const confirmBtn = document.querySelector('.btn-confirm-block');
+            const cancelBtn = document.querySelector('.btn-cancel');
+
+            // Disable buttons during API call
+            confirmBtn.disabled = true;
+            cancelBtn.disabled = true;
+            confirmBtn.textContent = 'Blocking...';
+
+            try {
+                const response = await fetch(`/api/v1/blocks/${currentBlockUserId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ reason: reason || null })
+                });
+
+                if (response.ok) {
+                    // Remove the match from the list
+                    matches = matches.filter(m => m.id !== currentBlockUserId);
+                    renderMatches();
+                    closeBlockDialog();
+
+                    // Show success message
+                    alert('User blocked successfully');
+                } else {
+                    const error = await response.json();
+                    alert(error.message || 'Failed to block user');
+                }
+            } catch (error) {
+                console.error('Error blocking user:', error);
+                alert('Failed to block user. Please try again.');
+            } finally {
+                // Re-enable buttons
+                confirmBtn.disabled = false;
+                cancelBtn.disabled = false;
+                confirmBtn.textContent = 'Block User';
+            }
+        }
+
+        // Close dialog when clicking outside
+        document.getElementById('blockDialog').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeBlockDialog();
+            }
+        });
+    </script>
+</body>
+
+</html>
