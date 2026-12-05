@@ -151,6 +151,54 @@ public class TenantProfile {
     @Column(name = "profile_image_url")
     private String profileImageUrl;
 
+    // ================================================================
+    // Swipe-to-match tenancy fields
+    // ================================================================
+
+    /** Voluntary self-declared monthly income (used for objective affordability checks). */
+    @Column(name = "monthly_income", precision = 14, scale = 2)
+    private java.math.BigDecimal monthlyIncome;
+
+    /** Number of people who would occupy the property. */
+    @Column(name = "num_occupants")
+    private Integer numOccupants;
+
+    /** Free-text employment status (e.g. "Employed", "Self-employed"). */
+    @Size(max = 100)
+    @XssSafe
+    @Column(name = "employment_status", length = 100)
+    private String employmentStatus;
+
+    /** Renter's preferred move-in date (may differ from moveInDate). */
+    @Column(name = "preferred_move_in_date")
+    private LocalDate preferredMoveInDate;
+
+    /** Whether the renter has a guarantor available. */
+    @Column(name = "has_guarantor")
+    @Builder.Default
+    private Boolean hasGuarantor = false;
+
+    /** Whether the renter keeps pets. */
+    @Column(name = "has_pets")
+    @Builder.Default
+    private Boolean hasPets = false;
+
+    /** Whether the renter smokes. */
+    @Column(name = "smokes")
+    @Builder.Default
+    private Boolean smokes = false;
+
+    /** Voluntary profile attributes (display only, never used for eligibility). */
+    @Size(max = 100)
+    @XssSafe
+    @Column(name = "ethnicity", length = 100)
+    private String ethnicity;
+
+    @Size(max = 100)
+    @XssSafe
+    @Column(name = "religion", length = 100)
+    private String religion;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

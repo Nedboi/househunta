@@ -1,5 +1,6 @@
 package com.househunt.service;
 
+import com.househunt.config.TestRedisConfig;
 import com.househunt.model.entity.*;
 import com.househunt.model.enums.AppointmentStatus;
 import com.househunt.model.enums.MatchStatus;
@@ -10,6 +11,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +25,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 /**
  * Integration test for Phase 6: System Integration
@@ -27,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(TestRedisConfig.class)
 @Transactional
 public class MatchAgentIntegrationTest {
 
@@ -51,6 +59,12 @@ public class MatchAgentIntegrationTest {
         @Autowired
         private AppointmentService appointmentService;
 
+        @MockBean(name = "redisTemplate")
+        private RedisTemplate<String, Object> redisTemplate;
+
+        @MockBean
+        private ValueOperations<String, Object> valueOperations;
+
         private User landlord;
         private User tenant;
         private User agentUser;
@@ -59,6 +73,9 @@ public class MatchAgentIntegrationTest {
 
         @BeforeEach
         void setUp() {
+                when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+                when(valueOperations.increment(anyString())).thenReturn(1L);
+
                 // Create landlord
                 landlord = User.builder()
                                 .email("landlord@test.com")

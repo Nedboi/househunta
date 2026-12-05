@@ -1,18 +1,19 @@
 package com.househunt.service.tiktok;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.househunt.config.TestRedisConfig;
 import com.househunt.model.entity.tiktok.TiktokMediaAcquisitionJob;
 import com.househunt.model.entity.tiktok.TiktokMediaFile;
 import com.househunt.model.enums.tiktok.*;
 import com.househunt.repository.tiktok.TiktokMediaAcquisitionJobRepository;
 import com.househunt.repository.tiktok.TiktokMediaFileRepository;
 import com.househunt.service.ai.security.AesEncryptionService;
-import com.househunt.service.tiktok.backend.ExternalDownloaderBackend;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(TestRedisConfig.class)
 public class TiktokMediaAcquisitionServiceTest {
 
     @Autowired
@@ -37,7 +39,7 @@ public class TiktokMediaAcquisitionServiceTest {
     @Autowired
     private TiktokMediaFileRepository mediaFileRepository;
 
-    @MockBean
+    @MockBean(name = "ytDlpBackend")
     private ExternalDownloaderBackend ytDlpBackend;
 
     @MockBean
@@ -48,8 +50,8 @@ public class TiktokMediaAcquisitionServiceTest {
 
     @BeforeEach
     void setUp() {
-        jobRepository.deleteAllInBatch();
         mediaFileRepository.deleteAllInBatch();
+        jobRepository.deleteAllInBatch();
         reset(ytDlpBackend, storage, encryptionService);
         when(ytDlpBackend.backend()).thenReturn(DownloadBackend.YT_DLP);
         when(ytDlpBackend.displayName()).thenReturn("yt-dlp");
@@ -197,6 +199,7 @@ public class TiktokMediaAcquisitionServiceTest {
                 .jobType(DownloadJobType.PROFILE)
                 .backend(DownloadBackend.YT_DLP)
                 .targetUsername("agent_user")
+                .targetUrl("https://www.tiktok.com/@agent_user")
                 .status(DownloadJobStatus.PENDING)
                 .priority(10)
                 .maxAttempts(3)

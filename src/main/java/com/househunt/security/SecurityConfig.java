@@ -93,6 +93,10 @@ public class SecurityConfig {
                                                 .hasAnyRole("TENANT", "AGENT", "ADMIN")
                                                 // Landlord endpoints
                                                 // Tenant endpoints
+                                                // Swipe-to-match: owner criteria & matched tenants, renter matches
+                                                .requestMatchers("/api/v1/owner/**")
+                                                .hasAnyRole("LANDLORD", "AGENT", "ADMIN")
+                                                .requestMatchers("/api/v1/renter/**").hasRole("TENANT")
                                                 // All other endpoints require authentication
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(ex -> ex
@@ -121,9 +125,13 @@ public class SecurityConfig {
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration configuration = new CorsConfiguration();
 
-                // Support browser requests from local hosts, LAN IPs, and pages opened
-                // directly from disk, which send Origin: null.
-                configuration.setAllowedOriginPatterns(Arrays.asList("*", "null"));
+                // Restrict to explicitly configured origins (comma-separated
+                // cors.allowed-origins). Never combine wildcard patterns with
+                // allowCredentials(true), which would expose the API to any site.
+                configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                                .map(String::trim)
+                                .filter(origin -> !origin.isEmpty())
+                                .toList());
 
                 configuration.setAllowedMethods(Arrays.asList(
                                 "GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

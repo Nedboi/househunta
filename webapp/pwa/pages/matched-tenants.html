@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Matched Tenants — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+    <style>
+        .mt-card{background:var(--gray-800);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+        .mt-head{display:flex;gap:12px;align-items:center}
+        .mt-avatar{width:52px;height:52px;border-radius:50%;background:var(--gray-700) center/cover;display:grid;place-items:center;color:var(--indigo-light);font-weight:800}
+        .mt-name{font-weight:700}.mt-sub{font-size:12px;color:var(--gray-500)}
+        .mt-status{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;color:#fff}
+        .mt-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;font-size:13px}
+        .mt-facts div{background:var(--gray-900);padding:8px 10px;border-radius:10px}
+        .mt-facts b{display:block;font-size:11px;color:var(--gray-500);text-transform:uppercase}
+        .mt-quals{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+        .mt-quals span{font-size:11px;background:rgba(16,185,129,.2);color:#34d399;padding:3px 8px;border-radius:8px}
+        .mt-btns{display:flex;gap:8px;flex-wrap:wrap}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="loading-screen" class="loading-screen"><div class="loading-logo"><i class="fas fa-home"></i></div><div class="loading-spinner"></div></div>
+    <main class="page">
+        <div class="container" style="padding-top:16px">
+            <h1 class="section-title" style="text-align:left;font-size:20px">Matched Tenants</h1>
+            <p class="section-subtitle" style="text-align:left;max-width:none;margin:0 0 14px">Renters who passed your property requirements</p>
+            <div id="mtList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+    </main>
+    <div id="app-footer-nav"></div>
+    <div id="toast-container"></div>
+</div>
+<script src="/pwa/js/app.js"></script>
+<script>
+const mtPage = {
+    init: async function(){ HouseHunta.hideLoading(); HouseHunta.renderAuthState(); await this.load(); },
+    async load(){ try{ const r=await HouseHunta.request('/owner/matched-tenants'); this.render((r&&r.data)||[]); }catch(e){ HouseHunta.showToast(e.message||'Failed to load','error'); } },
+    render(items){
+        const el=document.getElementById('mtList');
+        if(!items.length){ el.innerHTML='<div class="dp-empty"><i class="fas fa-user-check" style="font-size:44px"></i><p>No matched tenants yet.</p></div>'; return; }
+        el.innerHTML=items.map(t=>{
+            const quals=(t.qualifications||[]).map(q=>`<span>${q}</span>`).join('');
+            const bg=t.status==='MATCHED'?'#10b981':(t.status==='PENDING_REVIEW'?'#f59e0b':'#6b7280');
+            return `<div class="mt-card"><div class="mt-head">
+                <div class="mt-avatar" ${t.profileImageUrl?`style="background-image:url('${t.profileImageUrl}')"`:''}>${(t.firstName||'?')[0]}</div>
+                <div><div class="mt-name">${t.firstName} ${t.lastName||''}</div>
+                <div class="mt-sub">${t.occupation||t.employmentStatus||'Renter'}${t.employmentVerified?' · Verified':''}</div></div>
+                <div class="mt-status" style="background:${bg}">${t.status}</div></div>
+                <div class="mt-facts"><div><b>Income</b>${t.monthlyIncome?HouseHunta.formatPrice(t.monthlyIncome):'—'}</div>
+                <div><b>Occupants</b>${t.numOccupants??'—'}</div><div><b>Move-in</b>${t.preferredMoveInDate||'—'}</div>
+                <div><b>Matched</b>${(t.matchedAt||'').slice(0,10)}</div></div>
+                ${quals?`<div class="mt-quals">${quals}</div>`:''}
+                <div class="mt-sub" style="margin-bottom:10px"><i class="fas fa-house"></i> ${t.propertyTitle}</div>
+                <div class="mt-btns"><button class="btn btn-primary" onclick="mtPage.accept(${t.matchId})">Confirm</button>
+                <button class="btn btn-ghost" onclick="location.href='/pwa/pages/chat.html?matchId=${t.matchId}'">Message</button>
+                <button class="btn btn-ghost" onclick="mtPage.decline(${t.matchId})">Decline</button></div></div>`;
+        }).join('');
+    },
+    async accept(id){ try{ await HouseHunta.request('/matches/'+id+'/accept',{method:'POST'}); HouseHunta.showToast('Confirmed','success'); this.load(); }catch(e){ HouseHunta.showToast(e.message,'error'); } },
+    async decline(id){ try{ await HouseHunta.request('/matches/'+id+'/decline',{method:'POST'}); HouseHunta.showToast('Declined'); this.load(); }catch(e){ HouseHunta.showToast(e.message,'error'); } }
+};
+window.addEventListener('DOMContentLoaded', ()=>mtPage.init());
+</script>
+</body>
+</html>

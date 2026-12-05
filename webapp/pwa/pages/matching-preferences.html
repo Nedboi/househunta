@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Matching Preferences — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+    <style>
+        .mp-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--gray-700);flex-wrap:wrap}
+        .mp-name{flex:1;min-width:130px;font-weight:600;font-size:14px}
+        .mp-ctrls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+        .mp-chk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gray-400)}
+        .mp-val{width:120px;padding:8px;border-radius:10px;border:1px solid var(--gray-700);background:var(--gray-900);color:#fff;font-size:13px}
+        .mp-val.small{width:80px}
+        .mp-section{font-weight:800;margin:16px 0 6px;font-size:15px}
+        .mp-hint{font-size:12px;color:var(--gray-500);margin-bottom:8px}
+        .mp-preview{background:var(--gray-800);border-radius:12px;padding:12px;font-size:13px;display:none;margin-top:12px}
+        .mp-preview.show{display:block}
+        .mp-actions{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;padding:10px 0;background:linear-gradient(to top,var(--gray-900) 70%,transparent)}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="loading-screen" class="loading-screen"><div class="loading-logo"><i class="fas fa-home"></i></div><div class="loading-spinner"></div></div>
+    <main class="page">
+        <div class="container" style="padding-top:16px">
+            <h1 class="section-title" style="text-align:left;font-size:20px">Matching Preferences</h1>
+            <select id="mpProperty" class="mp-val" style="width:100%;margin-bottom:12px"></select>
+            <div id="mpPropInfo" class="mp-hint"></div>
+            <div id="mpCriteria"></div>
+            <div class="mp-section">Profile attributes <span style="font-size:11px;color:var(--gray-500)">(display only)</span></div>
+            <div class="mp-hint">Never used for automated eligibility.</div>
+            <div id="mpAttrs"></div>
+            <div class="mp-preview" id="mpPreview"></div>
+            <div class="mp-actions">
+                <button class="btn btn-ghost" id="mpPreviewBtn" style="flex:1">Preview</button>
+                <button class="btn btn-primary" id="mpSaveBtn" style="flex:1">Save</button>
+            </div>
+        </div>
+    </main>
+    <div id="app-footer-nav"></div>
+    <div id="toast-container"></div>
+</div>
+<script src="/pwa/js/app.js"></script>
+<script>
+const SCHEMA=[
+    {key:'age',label:'Age eligibility',kind:'range'},
+    {key:'occupation',label:'Occupation',kind:'list',val:'occupationValue'},
+    {key:'income',label:'Min monthly income (₦)',kind:'number',val:'minMonthlyIncome'},
+    {key:'employmentVerification',label:'Employment/income verification',kind:'flag'},
+    {key:'occupants',label:'Max occupants',kind:'number',val:'maxOccupants'},
+    {key:'moveInDate',label:'Available from',kind:'date',val:'availableFrom'},
+    {key:'leaseDuration',label:'Min lease (months)',kind:'number',val:'minLeaseMonths'},
+    {key:'rentalReferences',label:'Min rental references',kind:'number',val:'minRentalReferences'},
+    {key:'guarantor',label:'Guarantor',kind:'flag'},
+    {key:'pets',label:'Pets allowed?',kind:'bool',val:'petsAllowed'},
+    {key:'smoking',label:'Smoking allowed?',kind:'bool',val:'smokingAllowed'},
+    {key:'other',label:'Other',kind:'text',val:'otherValue'}
+];
+const ATTRS=[{key:'gender',label:'Gender',val:'genderValue'},{key:'ethnicity',label:'Tribe/Ethnicity',val:'ethnicityValue'},{key:'religion',label:'Religion',val:'religionValue'},{key:'maritalStatus',label:'Marital status',val:'maritalStatusValue'}];
+const mpPage = {
+    props: [], current: null,
+    init: async function(){ HouseHunta.hideLoading(); HouseHunta.renderAuthState(); await this.loadProps(); },
+    async loadProps(){
+        try{ const r=await HouseHunta.request('/properties/landlord?page=0&size=100'); const page=r.data||{}; this.props=page.content||page||[];
+            const sel=document.getElementById('mpProperty'); sel.innerHTML=this.props.map(p=>`<option value="${p.id}">${p.title}</option>`).join('');
+            if(this.props.length) this.select(this.props[0].id);
+        }catch(e){ HouseHunta.showToast(e.message||'Failed to load properties','error'); }
+    },
+    async select(id){
+        this.current=this.props.find(p=>p.id==id); const p=this.current;
+        document.getElementById('mpPropInfo').textContent = `${p.title} · ${HouseHunta.formatPrice(p.rentAmount)}/yr · ${p.city||''}, ${p.state||''}`;
+        try{ const r=await HouseHunta.request('/owner/properties/'+id+'/matching-criteria'); this.render(r.data||{}); }
+        catch(e){ this.render({}); }
+    },
+    render(d){
+        const c=document.getElementById('mpCriteria'); c.innerHTML='';
+        SCHEMA.forEach(s=>{
+            let v='';
+            if(s.kind==='range') v=`<input class="mp-val small" type="number" id="v_ageMin" placeholder="Min" value="${d.ageMin??''}"><input class="mp-val small" type="number" id="v_ageMax" placeholder="Max" value="${d.ageMax??''}">`;
+            else if(s.kind==='list') v=`<input class="mp-val" type="text" id="v_${s.val}" value="${d[s.val]||''}" placeholder="EMPLOYED,...">`;
+            else if(s.kind==='number') v=`<input class="mp-val" type="number" id="v_${s.val}" value="${d[s.val]??''}">`;
+            else if(s.kind==='date') v=`<input class="mp-val" type="date" id="v_${s.val}" value="${d[s.val]||''}">`;
+            else if(s.kind==='text') v=`<input class="mp-val" type="text" id="v_${s.val}" value="${d[s.val]||''}">`;
+            else if(s.kind==='bool') v=`<select class="mp-val" id="v_${s.val}"><option value="true"${d[s.val]===true?' selected':''}>Allowed</option><option value="false"${d[s.val]===false?' selected':''}>Not allowed</option></select>`;
+            const row=document.createElement('div'); row.className='mp-row';
+            row.innerHTML=`<div class="mp-name">${s.label}</div><div class="mp-ctrls">
+                <label class="mp-chk"><input type="checkbox" id="e_${s.key}" ${d[s.key+'Enabled']?'checked':''}> Enable</label>
+                <label class="mp-chk"><input type="checkbox" id="m_${s.key}" ${d[s.key+'Mandatory']?'checked':''}> Mandatory</label>${v}</div>`;
+            c.appendChild(row);
+        });
+        const a=document.getElementById('mpAttrs'); a.innerHTML='';
+        ATTRS.forEach(s=>{ const row=document.createElement('div'); row.className='mp-row';
+            row.innerHTML=`<div class="mp-name">${s.label}</div><div class="mp-ctrls"><label class="mp-chk"><input type="checkbox" id="e_${s.key}" ${d[s.key+'Enabled']?'checked':''}> Enable</label>
+            <input class="mp-val" type="text" id="v_${s.val}" value="${d[s.val]||''}" placeholder="Preferred"></div>`; a.appendChild(row); });
+        document.getElementById('mpPreview').classList.remove('show');
+    },
+    dto(){ const d={propertyId:this.current.id};
+        SCHEMA.forEach(s=>{ d[s.key+'Enabled']=chk('e_'+s.key); d[s.key+'Mandatory']=chk('m_'+s.key);
+            if(s.kind==='range'){ d.ageMin=num('v_ageMin'); d.ageMax=num('v_ageMax'); }
+            else if(s.kind==='number') d[s.val]=num('v_'+s.val);
+            else if(s.kind==='bool') d[s.val]=(val('v_'+s.val)==='true');
+            else d[s.val]=val('v_'+s.val); });
+        ATTRS.forEach(s=>{ d[s.key+'Enabled']=chk('e_'+s.key); d[s.val]=val('v_'+s.val); });
+        return d; },
+    preview(){ const d=this.dto(); const list=[];
+        SCHEMA.forEach(s=>{ if(d[s.key+'Enabled']){ const v=s.kind==='range'?(d.ageMin+'-'+d.ageMax):(d[s.val]??''); list.push(`<li>${s.label} <b>(${d[s.key+'Mandatory']?'mandatory':'optional'})</b>${v!==''&&v!=null?' → '+v:''}</li>`); } });
+        const p=document.getElementById('mpPreview'); p.innerHTML='<b>Preview</b>'+(list.length?'<ul>'+list.join('')+'</ul>':'<div>No requirements enabled.</div>'); p.classList.add('show'); },
+    async save(){ try{ await HouseHunta.request('/owner/properties/'+this.current.id+'/matching-criteria',{method:'PUT',body:JSON.stringify(this.dto())}); HouseHunta.showToast('Preferences saved','success'); }catch(e){ HouseHunta.showToast(e.message,'error'); } }
+};
+function chk(id){ return document.getElementById(id).checked; }
+function val(id){ const e=document.getElementById(id); return e?e.value:null; }
+function num(id){ const v=val(id); return (v===''||v==null)?null:Number(v); }
+window.addEventListener('DOMContentLoaded', ()=>{
+    mpPage.init();
+    document.getElementById('mpProperty').onchange=function(){ mpPage.select(Number(this.value)); };
+    document.getElementById('mpPreviewBtn').onclick=()=>mpPage.preview();
+    document.getElementById('mpSaveBtn').onclick=()=>mpPage.save();
+});
+</script>
+</body>
+</html>

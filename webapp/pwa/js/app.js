@@ -124,26 +124,28 @@ class HouseHuntaPWA {
     }
 
     renderFooterNav(role) {
+        const path = window.location.pathname;
         const isTenant = role === 'TENANT';
         const isLandlord = role === 'LANDLORD';
         const items = isTenant
-            ? [{icon:'fa-search', label:'Browse', href:'/pwa/tenant/browse.html', active:true},
-               {icon:'fa-heart', label:'Swipes', href:'/pwa/tenant/swipe.html'},
-               {icon:'fa-comments', label:'Chats', href:'/pwa/tenant/chat.html'},
-               {icon:'fa-flag', label:'Report', href:'/pwa/tenant/report.html'},
-               {icon:'fa-user', label:'Profile', href:'/pwa/tenant/profile.html'}]
+            ? [{icon:'fa-compass', label:'Discover', href:'/pwa/pages/discover.html'},
+               {icon:'fa-heart', label:'Matches', href:'/pwa/pages/my-matches.html'},
+               {icon:'fa-comments', label:'Chats', href:'/pwa/pages/chat.html'},
+               {icon:'fa-user', label:'Profile', href:'/pwa/pages/profile.html'}]
             : isLandlord
-                ? [{icon:'fa-tachometer', label:'Dashboard', href:'/pwa/landlord/dashboard.html', active:true},
-                   {icon:'fa-building', label:'Properties', href:'/pwa/landlord/properties.html'},
-                   {icon:'fa-heart', label:'Matches', href:'/pwa/landlord/matches.html'},
-                   {icon:'fa-user', label:'Profile', href:'/pwa/landlord/profile.html'}]
+                ? [{icon:'fa-tachometer', label:'Dashboard', href:'/pwa/pages/dashboard.html'},
+                   {icon:'fa-building', label:'Properties', href:'/pwa/pages/properties.html'},
+                   {icon:'fa-sliders-h', label:'Preferences', href:'/pwa/pages/matching-preferences.html'},
+                   {icon:'fa-user-check', label:'Tenants', href:'/pwa/pages/matched-tenants.html'}]
                 : [{icon:'fa-home', label:'Home', href:'/pwa/'}];
-        return `<nav class="footer-nav">${items.map(i => `
-            <a href="${i.href}" class="nav-item ${i.active ? 'active' : ''}">
+        return `<nav class="footer-nav">${items.map(i => {
+            const active = path === i.href || (i.href !== '/pwa/' && path.endsWith(i.href.replace('/pwa', '')));
+            return `
+            <a href="${i.href}" class="nav-item ${active ? 'active' : ''}">
                 <i class="fas fa-${i.icon}"></i>
                 <span>${i.label}</span>
-            </a>
-        `).join('')}</nav>`;
+            </a>`;
+        }).join('')}</nav>`;
     }
 
     openAuth(tab = 'login') {

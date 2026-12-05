@@ -222,7 +222,8 @@ public class DefaultTiktokDiscoveryService implements TiktokDiscoveryService {
             if (videos != null) {
                 for (Object v : videos) {
                     if (v instanceof Map) {
-                        String videoId = String.valueOf(((Map<?, ?>) v).getOrDefault("id", ""));
+                        Object idValue = ((Map<?, ?>) v).get("id");
+                        String videoId = idValue == null ? "" : String.valueOf(idValue);
                         if (!videoId.isBlank()) {
                             registerManualUrl("https://www.tiktok.com/video/" + videoId,
                                     "Discovered via Research API: " + value);

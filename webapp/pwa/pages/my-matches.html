@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>My Matches — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+    <style>
+        .mm-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px}
+        .mm-tab{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--gray-700);background:var(--gray-800);color:var(--gray-400);font-size:13px;font-weight:600;cursor:pointer}
+        .mm-tab.active{background:linear-gradient(135deg,var(--indigo),var(--indigo-dark));color:#fff;border-color:transparent}
+        .mm-card{background:var(--gray-800);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+        .mm-img{height:150px;background:var(--gray-700) center/cover;position:relative}
+        .mm-badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;color:#fff}
+        .mm-body{padding:12px 14px}
+        .mm-price{font-weight:800;color:var(--indigo-light)}
+        .mm-name{font-weight:700;margin:2px 0}
+        .mm-loc{font-size:12px;color:var(--gray-500)}
+        .mm-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="loading-screen" class="loading-screen"><div class="loading-logo"><i class="fas fa-home"></i></div><div class="loading-spinner"></div></div>
+    <main class="page">
+        <div class="container" style="padding-top:16px">
+            <h1 class="section-title" style="text-align:left;font-size:20px">My Matches</h1>
+            <div class="mm-tabs" id="mmTabs">
+                <button class="mm-tab active" data-tab="matches">Matches</button>
+                <button class="mm-tab" data-tab="liked">Liked</button>
+                <button class="mm-tab" data-tab="pending">Pending</button>
+                <button class="mm-tab" data-tab="shortlisted">Shortlisted</button>
+            </div>
+            <div id="mmList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+    </main>
+    <div id="app-footer-nav"></div>
+    <div id="toast-container"></div>
+</div>
+<script src="/pwa/js/app.js"></script>
+<script>
+const myMatchesPage = {
+    matches: [], likes: [], tab: 'matches',
+    init: async function(){ HouseHunta.hideLoading(); HouseHunta.renderAuthState(); await this.load(); },
+    async load(){
+        try{
+            const m = await HouseHunta.request('/renter/matches'); this.matches = (m&&m.data)||[];
+            const l = await HouseHunta.request('/renter/likes'); this.likes = (l&&l.data)||[];
+        }catch(e){ HouseHunta.showToast(e.message||'Failed to load','error'); }
+        this.render();
+    },
+    render(){
+        const el = document.getElementById('mmList');
+        let items = [];
+        if(this.tab==='matches') items = this.matches.filter(x=>x.status==='MATCHED').map(x=>this.matchCard(x));
+        else if(this.tab==='pending') items = this.matches.filter(x=>x.status==='PENDING_REVIEW').map(x=>this.matchCard(x))
+            .concat(this.likes.filter(x=>x.likeStatus==='PENDING').map(x=>this.likeCard(x)));
+        else if(this.tab==='shortlisted') items = this.likes.filter(x=>x.likeStatus==='MATCHED').map(x=>this.likeCard(x));
+        else items = this.likes.map(x=>this.likeCard(x));
+        el.innerHTML = items.length ? items.join('') : '<div class="dp-empty"><i class="fas fa-heart-crack" style="font-size:44px"></i><p>Nothing here yet.</p></div>';
+    },
+    matchCard(m){ return `<div class="mm-card"><div class="mm-img" style="background-image:url('${m.primaryImageUrl||''}')"><span class="mm-badge" style="background:#10b981">${m.status}</span></div>
+        <div class="mm-body"><div class="mm-price">${HouseHunta.formatPrice(m.rentAmount)} / yr</div><div class="mm-name">${m.title}</div>
+        <div class="mm-loc">${m.city||''}, ${m.state||''} · Owner: ${m.landlordName||''}</div>
+        <div class="mm-btns"><button class="btn btn-primary" onclick="location.href='/pwa/pages/chat.html?matchId=${m.matchId}'">Message</button>
+        <button class="btn btn-ghost" onclick="location.href='/pwa/pages/property-detail.html?id=${m.propertyId}'">View</button></div></div></div>`; },
+    likeCard(p){ const st=p.likeStatus||'LIKED'; return `<div class="mm-card"><div class="mm-img" style="background-image:url('${p.primaryImageUrl||''}')"><span class="mm-badge" style="background:var(--indigo)">${st}</span></div>
+        <div class="mm-body"><div class="mm-price">${HouseHunta.formatPrice(p.rentAmount)} / yr</div><div class="mm-name">${p.title}</div>
+        <div class="mm-loc">${p.city||''}, ${p.state||''} · Owner: ${p.landlordName||''}</div></div></div>`; }
+};
+window.addEventListener('DOMContentLoaded', ()=>{
+    myMatchesPage.init();
+    document.getElementById('mmTabs').addEventListener('click', e=>{
+        const b=e.target.closest('.mm-tab'); if(!b) return;
+        document.querySelectorAll('.mm-tab').forEach(t=>t.classList.remove('active'));
+        b.classList.add('active'); myMatchesPage.tab=b.dataset.tab; myMatchesPage.render();
+    });
+});
+</script>
+</body>
+</html>

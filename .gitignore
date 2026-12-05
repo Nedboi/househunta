@@ -36,3 +36,10 @@ build/
 .env
 .env.*
 !.env.example
+!.env.prod.example
+
+### Large archives / local backups (keep out of git) ###
+*.zip
+househunt-backup-master/
+reconstruct_database.sql
+mvn_build*.log

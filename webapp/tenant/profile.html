@@ -462,6 +462,48 @@
                                 placeholder="Share your interests, hobbies, and what makes you a great tenant..."></textarea>
                         </div>
                     </div>
+                    <!-- Tenancy Details (swipe-to-match) -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-house-user"></i> Tenancy Details
+                        </h3>
+                        <div class="form-group">
+                            <label class="form-label">Monthly income (₦)</label>
+                            <input class="form-input" type="number" name="monthlyIncome" id="tpMonthlyIncome" placeholder="e.g. 250000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Number of occupants</label>
+                            <input class="form-input" type="number" name="numOccupants" id="tpNumOccupants" placeholder="e.g. 2">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Employment status</label>
+                            <input class="form-input" type="text" name="employmentStatus" id="tpEmploymentStatus" placeholder="Employed / Self-employed">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preferred move-in date</label>
+                            <input class="form-input" type="date" name="preferredMoveInDate" id="tpMoveIn">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Guarantor available</label>
+                            <select class="form-input" name="hasGuarantor" id="tpGuarantor"><option value="false">No</option><option value="true">Yes</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">I have pets</label>
+                            <select class="form-input" name="hasPets" id="tpPets"><option value="false">No</option><option value="true">Yes</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">I smoke</label>
+                            <select class="form-input" name="smokes" id="tpSmokes"><option value="false">No</option><option value="true">Yes</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tribe / Ethnicity (optional)</label>
+                            <input class="form-input" type="text" name="ethnicity" id="tpEthnicity">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Religion (optional)</label>
+                            <input class="form-input" type="text" name="religion" id="tpReligion">
+                        </div>
+                    </div>
                 </form>
 
                 <!-- Actions -->
@@ -478,6 +520,53 @@
     </div>
 
     <script src="../js/api.js"></script>
+    <script src="../js/matching.js"></script>
+    <script>
+        // Swipe-to-match tenancy fields: prefill + save alongside the main profile.
+        (function () {
+            function val(id) { var e = document.getElementById(id); return e ? e.value : null; }
+            function num(id) { var v = val(id); return (v === '' || v === null) ? null : Number(v); }
+            function bool(id) { return val(id) === 'true'; }
+            function set(id, v) { var e = document.getElementById(id); if (e && v !== null && v !== undefined) e.value = v; }
+
+            async function prefill() {
+                try {
+                    var r = await MatchingAPI.profile();
+                    var d = r.data || {};
+                    set('tpMonthlyIncome', d.monthlyIncome);
+                    set('tpNumOccupants', d.numOccupants);
+                    set('tpEmploymentStatus', d.employmentStatus);
+                    set('tpMoveIn', d.preferredMoveInDate);
+                    set('tpGuarantor', d.hasGuarantor === true ? 'true' : 'false');
+                    set('tpPets', d.hasPets === true ? 'true' : 'false');
+                    set('tpSmokes', d.smokes === true ? 'true' : 'false');
+                    set('tpEthnicity', d.ethnicity);
+                    set('tpReligion', d.religion);
+                } catch (e) { /* profile may not exist yet */ }
+            }
+
+            var form = document.getElementById('profileForm');
+            if (form) {
+                form.addEventListener('submit', async function () {
+                    var dto = {
+                        monthlyIncome: num('tpMonthlyIncome'),
+                        numOccupants: num('tpNumOccupants'),
+                        employmentStatus: val('tpEmploymentStatus'),
+                        preferredMoveInDate: val('tpMoveIn') || null,
+                        hasGuarantor: bool('tpGuarantor'),
+                        hasPets: bool('tpPets'),
+                        smokes: bool('tpSmokes'),
+                        ethnicity: val('tpEthnicity'),
+                        religion: val('tpReligion')
+                    };
+                    try { await MatchingAPI.updateProfile(dto); }
+                    catch (e) { MatchingUI.toast(e.message, 'error'); }
+                });
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prefill);
+            else prefill();
+        })();
+    </script>
     <script>
         let avatarFile = null;
 

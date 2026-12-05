@@ -8,8 +8,11 @@ import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.Iterator;
 
 /**
  * Filesystem storage for acquired TikTok media.
@@ -130,7 +133,7 @@ public class TiktokMediaStorage {
      * Apply a cleanup policy: remove staged files older than maxAgeHours.
      */
     public int cleanupStagingOlderThan(int maxAgeHours) {
-        int removed = 0;
+        java.util.concurrent.atomic.AtomicInteger removed = new java.util.concurrent.atomic.AtomicInteger(0);
         try (var stream = Files.list(stagingPath)) {
             Iterator<Path> it = stream.iterator();
             while (it.hasNext()) {
@@ -143,12 +146,12 @@ public class TiktokMediaStorage {
                         Files.walk(dir)
                                 .sorted(Comparator.reverseOrder())
                                 .forEach(p -> {
-                                    try { Files.deleteIfExists(p); removed++; } catch (IOException ignored) {}
+                                    try { Files.deleteIfExists(p); removed.incrementAndGet(); } catch (IOException ignored) {}
                                 });
                     }
                 } catch (IOException ignored) {}
             }
         } catch (IOException ignored) {}
-        return removed;
+        return removed.get();
     }
 }

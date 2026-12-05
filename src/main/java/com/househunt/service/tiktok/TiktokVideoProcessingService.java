@@ -55,7 +55,9 @@ public class TiktokVideoProcessingService {
 
         if (jobRepository.findByMediaFileIdAndStatus(mediaFileId, VideoProcessingJobStatus.COMPLETED).size() > 0) {
             log.info("Media file {} already processed, skipping", mediaFileId);
-            return jobRepository.findByMediaFileId(mediaFileId).get(0).getId();
+            return jobRepository.findByMediaFileId(mediaFileId)
+                    .orElseThrow(() -> new IllegalStateException("No processing job for media file " + mediaFileId))
+                    .getId();
         }
 
         TiktokVideoProcessingJob job = TiktokVideoProcessingJob.builder()

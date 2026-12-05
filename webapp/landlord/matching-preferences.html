@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7c3aed">
+    <title>Tenant Matching Preferences · HouseHunta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--brand:#7c3aed;--brand-2:#a78bfa;--brand-dark:#5b21b6;--accept:#10b981;--bg:#f5f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e0ff;--r:16px}
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+        .app{max-width:720px;margin:0 auto;padding:16px;padding-bottom:90px}
+        .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+        .brand{font-weight:800;font-size:1.2rem;background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .prop-head{display:flex;gap:12px;align-items:center}
+        .prop-head img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#ede9fe}
+        .prop-head .price{color:var(--brand-dark);font-weight:800}
+        label.lbl{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+        select,input[type=text],input[type=number],input[type=date]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:.9rem;background:#fff;color:var(--ink)}
+        .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+        .criteria-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+        .criteria-row .name{flex:1;min-width:140px;font-weight:600;font-size:.9rem}
+        .criteria-row .ctrls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+        .chk{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--muted)}
+        .val{width:130px}
+        .val.small{width:90px}
+        .section-title{font-weight:800;margin:4px 0 8px;font-size:1rem}
+        .hint{font-size:.72rem;color:var(--muted);margin:4px 0 10px}
+        .btn{padding:12px;border-radius:12px;border:none;font-weight:700;font-size:.9rem;cursor:pointer}
+        .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;width:100%}
+        .btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+        .actions{display:flex;gap:10px;position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:12px 0}
+        .actions .btn{flex:1}
+        .preview{background:#f5f3ff;border-radius:12px;padding:12px;font-size:.8rem;display:none;margin-top:10px}
+        .preview.show{display:block}
+        .preview ul{margin:6px 0 0;padding-left:18px}
+        .badge{font-size:.65rem;background:#ede9fe;color:var(--brand-dark);padding:2px 7px;border-radius:8px;margin-left:6px}
+        #toast-container{position:fixed;bottom:20px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:80;pointer-events:none}
+        .toast{background:#1e1b4b;color:#fff;padding:10px 16px;border-radius:12px;font-size:.85rem;opacity:0;transform:translateY(10px);transition:.3s;max-width:90%}
+        .toast.show{opacity:1;transform:none}.toast.error{background:#be123c}.toast.success{background:#047857}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div class="brand">Matching Preferences</div>
+        <a href="dashboard.html" class="btn btn-ghost" style="width:auto;padding:8px 12px"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="card">
+        <label class="lbl">Select property</label>
+        <div class="row"><select id="propertySelect"></select></div>
+        <div class="prop-head" id="propHead" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="criteriaCard" style="display:none">
+        <div class="section-title">Objective tenancy requirements</div>
+        <div class="hint">Enable a requirement, choose whether it is mandatory, and set the acceptable value. Only enabled <b>mandatory</b> requirements block a match.</div>
+        <div id="criteria"></div>
+
+        <div class="section-title" style="margin-top:18px">Profile attributes <span class="badge">display only</span></div>
+        <div class="hint">Collected and shown for transparency. These never drive automated eligibility decisions.</div>
+        <div id="attributes"></div>
+
+        <div class="preview" id="preview"></div>
+        <div class="actions">
+            <button class="btn btn-ghost" id="previewBtn">Preview</button>
+            <button class="btn btn-primary" id="saveBtn">Save Preferences</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/matching.js"></script>
+<script>
+(function(){
+    if(!MatchingUI.requireAuth()) return;
+
+    var criteriaSchema=[
+        {key:'age',label:'Age eligibility',kind:'range'},
+        {key:'occupation',label:'Occupation / employment',kind:'list',val:'occupationValue'},
+        {key:'income',label:'Minimum monthly income (₦)',kind:'number',val:'minMonthlyIncome'},
+        {key:'employmentVerification',label:'Employment / income verification',kind:'flag'},
+        {key:'occupants',label:'Maximum number of occupants',kind:'number',val:'maxOccupants'},
+        {key:'moveInDate',label:'Available from (move-in date)',kind:'date',val:'availableFrom'},
+        {key:'leaseDuration',label:'Minimum lease duration (months)',kind:'number',val:'minLeaseMonths'},
+        {key:'rentalReferences',label:'Minimum rental references',kind:'number',val:'minRentalReferences'},
+        {key:'guarantor',label:'Guarantor availability',kind:'flag'},
+        {key:'pets',label:'Pets allowed?',kind:'bool',val:'petsAllowed'},
+        {key:'smoking',label:'Smoking allowed?',kind:'bool',val:'smokingAllowed'},
+        {key:'other',label:'Other requirements',kind:'text',val:'otherValue'}
+    ];
+    var attrSchema=[
+        {key:'gender',label:'Gender',val:'genderValue'},
+        {key:'ethnicity',label:'Tribe / Ethnicity',val:'ethnicityValue'},
+        {key:'religion',label:'Religion',val:'religionValue'},
+        {key:'maritalStatus',label:'Marital status',val:'maritalStatusValue'}
+    ];
+
+    var current=null, properties=[];
+
+    function chk(id){ return document.getElementById(id).checked; }
+    function val(id){ var e=document.getElementById(id); return e?e.value:null; }
+    function num(id){ var v=val(id); return v===''||v===null?null:Number(v); }
+
+    async function loadProperties(){
+        try{
+            var r=await MatchingAPI.myProperties();
+            var page=r.data||{}; properties=(page.content||page||[]);
+            var sel=document.getElementById('propertySelect');
+            sel.innerHTML=properties.map(function(p){return '<option value="'+p.id+'">'+p.title+'</option>';}).join('');
+            if(properties.length){ selectProperty(properties[0].id); }
+        }catch(e){ MatchingUI.toast(e.message,'error'); }
+    }
+
+    async function selectProperty(id){
+        current=properties.find(function(p){return p.id==id;});
+        var head=document.getElementById('propHead');
+        var img=(current.images&&current.images.length)?current.images[0]:'';
+        head.innerHTML='<img src="'+img+'" alt=""><div><div style="font-weight:700">'+current.title+'</div>'+
+            '<div class="price">'+MatchingUI.money(current.rentAmount)+' / yr</div>'+
+            '<div style="font-size:.78rem;color:var(--muted)">'+(current.city||'')+', '+(current.state||'')+' · '+current.bedrooms+' beds</div></div>';
+        document.getElementById('criteriaCard').style.display='block';
+        var dto=await (await MatchingAPI.criteria(id)).data;
+        renderCriteria(dto||{});
+    }
+
+    function renderCriteria(d){
+        var c=document.getElementById('criteria'); c.innerHTML='';
+        criteriaSchema.forEach(function(s){
+            var row=document.createElement('div'); row.className='criteria-row';
+            var valHtml='';
+            if(s.kind==='range') valHtml='<input class="val small" type="number" id="v_ageMin" placeholder="Min" value="'+(d.ageMin??'')+'"><input class="val small" type="number" id="v_ageMax" placeholder="Max" value="'+(d.ageMax??'')+'">';
+            else if(s.kind==='list') valHtml='<input class="val" type="text" id="v_'+s.val+'" placeholder="EMPLOYED,SELF_EMPLOYED" value="'+(d[s.val]||'')+'">';
+            else if(s.kind==='number') valHtml='<input class="val" type="number" id="v_'+s.val+'" value="'+(d[s.val]??'')+'">';
+            else if(s.kind==='date') valHtml='<input class="val" type="date" id="v_'+s.val+'" value="'+(d[s.val]||'')+'">';
+            else if(s.kind==='text') valHtml='<input class="val" type="text" id="v_'+s.val+'" value="'+(d[s.val]||'')+'">';
+            else if(s.kind==='bool') valHtml='<select class="val" id="v_'+s.val+'"><option value="true"'+(d[s.val]===true?' selected':'')+'>Allowed</option><option value="false"'+(d[s.val]===false?' selected':'')+'>Not allowed</option></select>';
+            row.innerHTML='<div class="name">'+s.label+'</div><div class="ctrls">'+
+                '<label class="chk"><input type="checkbox" id="e_'+s.key+'" '+(d[s.key+'Enabled']?'checked':'')+'> Enable</label>'+
+                '<label class="chk"><input type="checkbox" id="m_'+s.key+'" '+(d[s.key+'Mandatory']?'checked':'')+'> Mandatory</label>'+
+                valHtml+'</div>';
+            c.appendChild(row);
+        });
+        var a=document.getElementById('attributes'); a.innerHTML='';
+        attrSchema.forEach(function(s){
+            var row=document.createElement('div'); row.className='criteria-row';
+            row.innerHTML='<div class="name">'+s.label+'</div><div class="ctrls">'+
+                '<label class="chk"><input type="checkbox" id="e_'+s.key+'" '+(d[s.key+'Enabled']?'checked':'')+'> Enable</label>'+
+                '<input class="val" type="text" id="v_'+s.val+'" placeholder="Preferred value" value="'+(d[s.val]||'')+'"></div>';
+            a.appendChild(row);
+        });
+        document.getElementById('preview').classList.remove('show');
+    }
+
+    function buildDto(){
+        var d={propertyId:current.id};
+        criteriaSchema.forEach(function(s){
+            d[s.key+'Enabled']=chk('e_'+s.key);
+            d[s.key+'Mandatory']=chk('m_'+s.key);
+            if(s.kind==='range'){ d.ageMin=num('v_ageMin'); d.ageMax=num('v_ageMax'); }
+            else if(s.kind==='number'){ d[s.val]=num('v_'+s.val); }
+            else if(s.kind==='bool'){ d[s.val]=(val('v_'+s.val)==='true'); }
+            else { d[s.val]=val('v_'+s.val); }
+        });
+        attrSchema.forEach(function(s){ d[s.key+'Enabled']=chk('e_'+s.key); d[s.val]=val('v_'+s.val); });
+        return d;
+    }
+
+    document.getElementById('propertySelect').onchange=function(){ selectProperty(Number(this.value)); };
+
+    document.getElementById('previewBtn').onclick=function(){
+        var d=buildDto(); var list=[];
+        criteriaSchema.forEach(function(s){
+            if(d[s.key+'Enabled']){
+                var v = s.kind==='range' ? (d.ageMin+'-'+d.ageMax) : (d[s.val]??'');
+                list.push('<li>'+s.label+' <b>'+(d[s.key+'Mandatory']?'(mandatory)':'(optional)')+'</b>'+(v!==''&&v!=null?' → '+v:'')+'</li>');
+            }
+        });
+        var p=document.getElementById('preview');
+        p.innerHTML='<b>Preview</b>'+(list.length?'<ul>'+list.join('')+'</ul>':'<div>No requirements enabled.</div>');
+        p.classList.add('show');
+    };
+
+    document.getElementById('saveBtn').onclick=async function(){
+        try{
+            await MatchingAPI.saveCriteria(current.id, buildDto());
+            MatchingUI.toast('Preferences saved','success');
+        }catch(e){ MatchingUI.toast(e.message,'error'); }
+    };
+
+    loadProperties();
+})();
+</script>
+</body>
+</html>

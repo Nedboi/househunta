@@ -37,4 +37,9 @@ public interface LandlordProfileRepository extends JpaRepository<LandlordProfile
      */
     @Query("SELECT lp FROM LandlordProfile lp WHERE lp.isVerified = true")
     java.util.List<LandlordProfile> findAllVerified();
+
+    /**
+     * Batch lookup of landlord profiles by their user ids (for name resolution).
+     */
+    java.util.List<LandlordProfile> findByUserIdIn(java.util.Collection<Long> userIds);
 }

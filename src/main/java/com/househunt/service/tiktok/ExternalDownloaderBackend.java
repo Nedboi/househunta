@@ -45,34 +45,3 @@ public interface ExternalDownloaderBackend {
      */
     String displayName();
 }
-
-/**
- * Result of a single downloaded file from a backend.
- */
-public record DownloadedFile(
-        File file,
-        String postId,
-        String mediaType,       // VIDEO, IMAGE, THUMBNAIL, AUDIO
-        String originalUrl,
-        String cdnUrl,
-        Long fileSizeBytes,
-        String mimeType,
-        Integer durationSeconds,
-        Integer width,
-        Integer height,
-        String description,
-        String uploader,
-        String uploaderId,
-        java.time.LocalDate uploadDate,
-        Long viewCount,
-        Long likeCount,
-        Long commentCount
-) {}
-
-/**
- * Callback for incremental download progress.
- */
-@FunctionalInterface
-public interface ProgressListener {
-    void onProgress(DownloadProgress progress);
-}

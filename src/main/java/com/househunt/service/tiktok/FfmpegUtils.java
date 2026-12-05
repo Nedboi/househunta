@@ -75,6 +75,8 @@ public class FfmpegUtils {
         }
         availableChecked = true;
         log.info("FFmpeg availability: {}", available);
+    }
+
     public List<String> extractFrames(Path videoFile, String jobId) throws IOException, InterruptedException {
         if (!isAvailable()) {
             throw new IllegalStateException("FFmpeg is not available on this host");
@@ -218,5 +220,3 @@ public class FfmpegUtils {
     }
 
 }
-
-    }

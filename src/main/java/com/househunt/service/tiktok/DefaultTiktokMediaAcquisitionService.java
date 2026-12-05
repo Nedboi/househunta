@@ -6,7 +6,6 @@ import com.househunt.model.entity.tiktok.TiktokMediaFile;
 import com.househunt.model.enums.tiktok.*;
 import com.househunt.repository.tiktok.*;
 import com.househunt.service.ai.security.AesEncryptionService;
-import com.househunt.service.tiktok.backend.ExternalDownloaderBackend;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -55,7 +54,7 @@ public class DefaultTiktokMediaAcquisitionService implements TiktokMediaAcquisit
         String postId = extractPostId(url);
         TiktokMediaAcquisitionJob job = TiktokMediaAcquisitionJob.builder()
                 .jobType(DownloadJobType.VIDEO)
-                .backend(resolveBackend(null))
+                .backend(resolveBackend(null).backend())
                 .targetUrl(url)
                 .targetPostId(postId)
                 .status(DownloadJobStatus.PENDING)
@@ -72,7 +71,7 @@ public class DefaultTiktokMediaAcquisitionService implements TiktokMediaAcquisit
     public Long downloadProfile(String username) {
         TiktokMediaAcquisitionJob job = TiktokMediaAcquisitionJob.builder()
                 .jobType(DownloadJobType.PROFILE)
-                .backend(resolveBackend(null))
+                .backend(resolveBackend(null).backend())
                 .targetUsername(username)
                 .targetUrl("https://www.tiktok.com/@" + username)
                 .status(DownloadJobStatus.PENDING)
@@ -90,7 +89,7 @@ public class DefaultTiktokMediaAcquisitionService implements TiktokMediaAcquisit
         String postId = extractPostId(url);
         TiktokMediaAcquisitionJob job = TiktokMediaAcquisitionJob.builder()
                 .jobType(DownloadJobType.CAROUSEL)
-                .backend(resolveBackend(null))
+                .backend(resolveBackend(null).backend())
                 .targetUrl(url)
                 .targetPostId(postId)
                 .status(DownloadJobStatus.PENDING)

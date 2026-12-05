@@ -83,4 +83,8 @@ public interface SwipeActionRepository extends JpaRepository<SwipeAction, Long> 
         @Modifying
         @Transactional
         long deleteByTenantIdOrLandlordId(@Param("tenantId") Long tenantId, @Param("landlordId") Long landlordId);
+
+        @Modifying
+        @Transactional
+        void deleteByPropertyIdAndTenantId(Long propertyId, Long tenantId);
 }

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Discover — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+    <style>
+        .dp-card{position:relative;border-radius:20px;overflow:hidden;background:var(--gray-800);min-height:60vh;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+        .dp-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .dp-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.1) 55%,transparent)}
+        .dp-body{position:absolute;left:0;right:0;bottom:0;padding:18px;color:#fff}
+        .dp-price{font-size:22px;font-weight:800}
+        .dp-title{font-weight:700;margin-top:2px}
+        .dp-loc{font-size:13px;opacity:.9;margin-top:4px}
+        .dp-specs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:12px}
+        .dp-specs span{background:rgba(255,255,255,.18);padding:5px 9px;border-radius:9px}
+        .dp-actions{display:flex;gap:16px;justify-content:center;margin:16px 0}
+        .dp-act{width:60px;height:60px;border-radius:50%;border:none;display:grid;place-items:center;font-size:22px;background:var(--gray-800);color:#fff;cursor:pointer}
+        .dp-act.like{color:#6366f1;width:70px;height:70px;font-size:26px}
+        .dp-act.skip{color:#f43f5e}
+        .dp-filters{display:none;background:var(--gray-800);border-radius:14px;padding:12px;margin-bottom:12px}
+        .dp-filters.open{display:block}
+        .dp-filters .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+        .dp-filters input,.dp-filters select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--gray-700);background:var(--gray-900);color:#fff;font-size:13px}
+        .dp-empty{text-align:center;color:var(--gray-500);padding:50px 10px}
+        .dp-match{position:fixed;inset:0;background:rgba(99,102,241,.97);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:60;text-align:center;padding:24px}
+        .dp-match.show{display:flex}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="loading-screen" class="loading-screen"><div class="loading-logo"><i class="fas fa-home"></i></div><div class="loading-spinner"></div></div>
+    <main class="page">
+        <div class="container" style="padding-top:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h1 class="section-title" style="text-align:left;font-size:20px;margin:0">Discover</h1>
+                <button class="btn btn-ghost" id="dpFilterToggle" style="width:auto;padding:8px 12px"><i class="fas fa-sliders"></i></button>
+            </div>
+            <div class="dp-filters" id="dpFilters">
+                <div class="row">
+                    <input id="fState" placeholder="State">
+                    <input id="fCity" placeholder="City">
+                    <input id="fNeighbourhood" placeholder="Neighbourhood">
+                    <select id="fType"><option value="">Any type</option><option>APARTMENT</option><option>HOUSE</option><option>DUPLEX</option><option>STUDIO</option><option>TOWNHOUSE</option><option>CONDO</option><option>OTHER</option></select>
+                    <input id="fMinRent" type="number" placeholder="Min rent">
+                    <input id="fMaxRent" type="number" placeholder="Max rent">
+                    <input id="fBedrooms" type="number" placeholder="Beds">
+                    <select id="fFurnished"><option value="">Furnished?</option><option value="true">Yes</option><option value="false">No</option></select>
+                </div>
+                <div style="display:flex;gap:8px">
+                    <button class="btn btn-ghost" id="dpReset" style="flex:1">Reset</button>
+                    <button class="btn btn-primary" id="dpApply" style="flex:1">Apply Filters</button>
+                </div>
+            </div>
+            <div id="dpCardArea"></div>
+            <div class="dp-actions" id="dpActions" style="display:none">
+                <button class="dp-act" id="dpUndo" title="Undo"><i class="fas fa-rotate-left"></i></button>
+                <button class="dp-act skip" id="dpSkip" title="Skip"><i class="fas fa-xmark"></i></button>
+                <button class="dp-act like" id="dpLike" title="Like"><i class="fas fa-heart"></i></button>
+            </div>
+        </div>
+    </main>
+    <div class="dp-match" id="dpMatch"><i class="fas fa-heart" style="font-size:52px"></i><h1 style="margin:12px 0">It's a Match!</h1><p id="dpMatchText"></p><button class="btn btn-primary" onclick="location.href='/pwa/pages/my-matches.html'" style="margin-top:18px;width:auto;padding:12px 26px">View Matches</button></div>
+    <div id="app-footer-nav"></div>
+    <div id="toast-container"></div>
+</div>
+<script src="/pwa/js/app.js"></script>
+<script>
+const discoverPage = {
+    queue: [], history: [], filters: {},
+    init: async function(){ HouseHunta.hideLoading(); HouseHunta.renderAuthState(); await this.load(); },
+    async load(){
+        try{
+            const q = new URLSearchParams(this.filters).toString();
+            const res = await HouseHunta.request('/properties/discover' + (q?('?'+q):''));
+            this.queue = (res && res.data) || [];
+            this.history = [];
+            this.render();
+        }catch(e){ HouseHunta.showToast(e.message || 'Failed to load', 'error'); }
+    },
+    render(){
+        const area = document.getElementById('dpCardArea');
+        const actions = document.getElementById('dpActions');
+        if(!this.queue.length){ area.innerHTML = '<div class="dp-empty"><i class="fas fa-house-circle-check" style="font-size:44px"></i><p>No properties match your filters.</p></div>'; actions.style.display='none'; return; }
+        actions.style.display='flex';
+        const p = this.queue[0];
+        const imgs = (p.images && p.images.length) ? p.images : [p.primaryImageUrl || ''];
+        area.innerHTML = `<div class="dp-card"><img src="${imgs[0]}" alt=""><div class="dp-shade"></div>
+            ${p.landlordVerified?'<span style="position:absolute;top:12px;right:12px;background:#10b981;color:#fff;font-size:11px;padding:4px 9px;border-radius:20px"><i class="fas fa-shield-halved"></i> Verified</span>':''}
+            <div class="dp-body"><div class="dp-price">${HouseHunta.formatPrice(p.rentAmount)} <span style="font-size:12px;opacity:.8">/ yr</span></div>
+            <div class="dp-title">${p.title}</div><div class="dp-loc"><i class="fas fa-location-dot"></i> ${(p.neighbourhood?p.neighbourhood+', ':'')}${p.city||''}, ${p.state||''}</div>
+            <div class="dp-specs"><span>${p.bedrooms} beds</span><span>${p.bathrooms} baths</span><span>${p.propertyType}</span><span>${(p.images||[]).length} photos</span></div></div></div>`;
+    },
+    async like(){
+        const p = this.queue[0]; if(!p) return; this.history.push(p);
+        try{ const r = await HouseHunta.request('/properties/'+p.propertyId+'/like', {method:'POST'}); const d=r.data||{};
+            if(d.matched){ document.getElementById('dpMatchText').textContent = 'You matched with '+p.title+'.'; document.getElementById('dpMatch').classList.add('show'); }
+            else HouseHunta.showToast(d.message||'Like saved','success');
+        }catch(e){ HouseHunta.showToast(e.message,'error'); }
+        this.queue.shift(); this.render();
+    },
+    async skip(){ const p=this.queue[0]; if(!p) return; this.history.push(p);
+        try{ await HouseHunta.request('/properties/'+p.propertyId+'/skip',{method:'POST'}); }catch(e){}
+        this.queue.shift(); this.render(); },
+    async undo(){ const p=this.history.pop(); if(!p){ HouseHunta.showToast('Nothing to undo'); return; }
+        try{ await HouseHunta.request('/properties/'+p.propertyId+'/undo',{method:'POST'}); }catch(e){}
+        this.queue.unshift(p); this.render(); },
+    apply(){ this.filters = { state:val('fState'), city:val('fCity'), neighbourhood:val('fNeighbourhood'), propertyType:val('fType'), minRent:val('fMinRent'), maxRent:val('fMaxRent'), bedrooms:val('fBedrooms'), furnished:val('fFurnished') };
+        document.getElementById('dpFilters').classList.remove('open'); this.load(); },
+    reset(){ ['fState','fCity','fNeighbourhood','fType','fMinRent','fMaxRent','fBedrooms','fFurnished'].forEach(id=>document.getElementById(id).value=''); this.filters={}; this.load(); }
+};
+function val(id){ return document.getElementById(id).value; }
+window.addEventListener('DOMContentLoaded', ()=>{
+    discoverPage.init();
+    document.getElementById('dpFilterToggle').onclick=()=>document.getElementById('dpFilters').classList.toggle('open');
+    document.getElementById('dpApply').onclick=()=>discoverPage.apply();
+    document.getElementById('dpReset').onclick=()=>discoverPage.reset();
+    document.getElementById('dpLike').onclick=()=>discoverPage.like();
+    document.getElementById('dpSkip').onclick=()=>discoverPage.skip();
+    document.getElementById('dpUndo').onclick=()=>discoverPage.undo();
+});
+</script>
+</body>
+</html>

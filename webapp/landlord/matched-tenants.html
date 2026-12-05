@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7c3aed">
+    <title>Matched Tenants · HouseHunta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--brand:#7c3aed;--brand-2:#a78bfa;--brand-dark:#5b21b6;--accept:#10b981;--bg:#f5f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e0ff;--r:18px}
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+        .app{max-width:720px;margin:0 auto;padding:16px;padding-bottom:40px}
+        .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+        .brand{font-weight:800;font-size:1.2rem;background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .grid{display:flex;flex-direction:column;gap:14px}
+        .card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 8px 24px rgba(124,58,237,.1)}
+        .head{display:flex;gap:12px;align-items:center}
+        .avatar{width:56px;height:56px;border-radius:50%;background:#ede9fe center/cover;display:grid;place-items:center;color:var(--brand);font-weight:800}
+        .name{font-weight:700}.sub{font-size:.78rem;color:var(--muted)}
+        .status{margin-left:auto;font-size:.68rem;font-weight:700;padding:4px 9px;border-radius:20px;color:#fff}
+        .status.MATCHED{background:var(--accept)}.status.PENDING_REVIEW{background:#f59e0b}.status.REJECTED{background:#6b7280}
+        .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;font-size:.8rem}
+        .facts div{background:#f5f3ff;padding:8px 10px;border-radius:10px}
+        .facts b{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+        .quals{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+        .quals span{font-size:.68rem;background:#dcfce7;color:#166534;padding:3px 8px;border-radius:8px}
+        .btns{display:flex;gap:8px;flex-wrap:wrap}
+        .btn{flex:1;min-width:100px;padding:9px;border-radius:11px;border:none;font-weight:700;font-size:.78rem;cursor:pointer}
+        .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff}
+        .btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+        .btn-danger{background:#fff;color:#ef4444;border:1px solid #fecaca}
+        .empty{text-align:center;color:var(--muted);padding:60px 20px;display:none}.empty.show{display:block}.empty i{font-size:3rem;color:var(--brand-2);margin-bottom:10px}
+        #toast-container{position:fixed;bottom:20px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:80;pointer-events:none}
+        .toast{background:#1e1b4b;color:#fff;padding:10px 16px;border-radius:12px;font-size:.85rem;opacity:0;transform:translateY(10px);transition:.3s;max-width:90%}
+        .toast.show{opacity:1;transform:none}.toast.error{background:#be123c}.toast.success{background:#047857}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div class="brand">Matched Tenants</div>
+        <a href="matching-preferences.html" class="btn btn-ghost" style="flex:none;width:auto;padding:8px 12px"><i class="fas fa-sliders"></i> Preferences</a>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty"><i class="fas fa-user-check"></i><p>No matched tenants yet.<br>Tenants who pass your requirements will appear here.</p></div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/matching.js"></script>
+<script>
+(function(){
+    if(!MatchingUI.requireAuth()) return;
+
+    async function load(){
+        try{
+            var r=await MatchingAPI.matchedTenants();
+            render(r.data||[]);
+        }catch(e){ MatchingUI.toast(e.message,'error'); }
+    }
+
+    function render(items){
+        var grid=document.getElementById('grid'), empty=document.getElementById('empty');
+        grid.innerHTML='';
+        if(!items.length){ empty.classList.add('show'); return; }
+        empty.classList.remove('show');
+        items.forEach(function(t){
+            var quals=(t.qualifications||[]).map(function(q){return '<span>'+q+'</span>';}).join('');
+            var d=document.createElement('div'); d.className='card';
+            d.innerHTML=''+
+                '<div class="head">'+
+                    '<div class="avatar" style="'+(t.profileImageUrl?'background-image:url(\''+t.profileImageUrl+'\')':'')+'">'+((t.firstName||'?')[0])+'</div>'+
+                    '<div><div class="name">'+t.firstName+' '+(t.lastName||'')+'</div>'+
+                    '<div class="sub">'+(t.occupation||t.employmentStatus||'Renter')+(t.employmentVerified?' · <i class="fas fa-shield-halved" style="color:var(--accept)"></i> Verified':'')+'</div></div>'+
+                    '<div class="status '+t.status+'">'+t.status+'</div>'+
+                '</div>'+
+                '<div class="facts">'+
+                    '<div><b>Monthly income</b>'+(t.monthlyIncome?MatchingUI.money(t.monthlyIncome):'Not provided')+'</div>'+
+                    '<div><b>Occupants</b>'+(t.numOccupants??'—')+'</div>'+
+                    '<div><b>Move-in</b>'+(t.preferredMoveInDate?MatchingUI.date(t.preferredMoveInDate):'—')+'</div>'+
+                    '<div><b>Matched</b>'+MatchingUI.date(t.matchedAt)+'</div>'+
+                '</div>'+
+                (quals?'<div class="quals">'+quals+'</div>':'')+
+                '<div class="sub" style="margin-bottom:10px"><i class="fas fa-house"></i> '+t.propertyTitle+'</div>'+
+                '<div class="btns">'+
+                    '<button class="btn btn-primary" onclick="view('+t.tenantUserId+')">View Profile</button>'+
+                    '<button class="btn btn-ghost" onclick="msg('+t.matchId+')">Message</button>'+
+                    '<button class="btn btn-ghost" onclick="inspect('+t.matchId+')">Inspection</button>'+
+                    '<button class="btn btn-ghost" onclick="accept('+t.matchId+')">Confirm</button>'+
+                    '<button class="btn btn-danger" onclick="decline('+t.matchId+')">Decline</button>'+
+                '</div>';
+            grid.appendChild(d);
+        });
+    }
+
+    window.view=function(id){ MatchingUI.toast('Opening profile '+id,'info'); };
+    window.msg=function(id){ location.href='chat.html?matchId='+id; };
+    window.inspect=function(id){ MatchingUI.toast('Inspection invitation sent','success'); };
+    window.accept=async function(id){ try{ await MatchingAPI.accept(id); MatchingUI.toast('Interest confirmed','success'); load(); }catch(e){ MatchingUI.toast(e.message,'error'); } };
+    window.decline=async function(id){ try{ await MatchingAPI.decline(id); MatchingUI.toast('Interest declined','info'); load(); }catch(e){ MatchingUI.toast(e.message,'error'); } };
+
+    load();
+})();
+</script>
+</body>
+</html>

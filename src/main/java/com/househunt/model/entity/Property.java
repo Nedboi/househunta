@@ -55,6 +55,10 @@ public class Property {
     @Size(max = 255, message = "Address line 2 must not exceed 255 characters")
     private String addressLine2;
 
+    @Column(name = "neighbourhood", length = 150)
+    @Size(max = 150, message = "Neighbourhood must not exceed 150 characters")
+    private String neighbourhood;
+
     @Column(nullable = false)
     @NotBlank(message = "City is required")
     @Size(max = 100, message = "City must not exceed 100 characters")

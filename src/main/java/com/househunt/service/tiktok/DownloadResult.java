@@ -28,6 +28,7 @@ public class DownloadResult {
     private String progressMessage;
     private Long totalBytes;
     private String errorMessage;
+    private String resultJson;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
 
