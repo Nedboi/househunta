@@ -52,6 +52,7 @@ public class PropertyMatchingService {
     private final ObjectMapper objectMapper;
     private final WebSocketNotificationService webSocketNotificationService;
     private final WhatsAppService whatsAppService;
+    private final WhatsAppNotificationService whatsAppNotificationService;
 
     private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int MAX_PAGE_SIZE = 100;
@@ -224,15 +225,12 @@ public class PropertyMatchingService {
                 if (property.getLandlord() != null) {
                     safeWebSocket(property.getLandlord().getId(), matchId);
                 }
-                safeWhatsApp(tenantId, "You matched with " + safeTitle(property) + "!");
-                if (property.getLandlord() != null) {
-                    safeWhatsApp(property.getLandlord().getId(),
-                            displayName(tenant) + " liked your property and matched all requirements.");
-                }
+                whatsAppNotificationService.matchCreated(propertyId, tenantId, matchId);
             }
         } else if (property.getLandlord() != null) {
             notify(property.getLandlord().getId(), null, propertyId, "PROPERTY_LIKED",
                     displayName(tenant) + " liked your property (requirements not yet met).");
+            whatsAppNotificationService.propertyLiked(propertyId, tenantId);
         }
 
         return SwipeResult.builder()

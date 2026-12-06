@@ -23,6 +23,7 @@ public class RenterProfileService {
 
     private final TenantProfileRepository tenantProfileRepository;
     private final UserRepository userRepository;
+    private final WhatsAppNotificationService whatsAppNotificationService;
 
     @Transactional(readOnly = true)
     public RenterProfileDto get(Long userId) {
@@ -68,7 +69,13 @@ public class RenterProfileService {
         if (dto.getMinBudget() != null) p.setMinBudget(dto.getMinBudget());
         if (dto.getMaxBudget() != null) p.setMaxBudget(dto.getMaxBudget());
 
-        return toDto(tenantProfileRepository.save(p));
+        TenantProfile saved = tenantProfileRepository.save(p);
+        try {
+            whatsAppNotificationService.profileCompleted(userId);
+        } catch (Exception e) {
+            // best-effort
+        }
+        return toDto(saved);
     }
 
     private RenterProfileDto toDto(TenantProfile p) {

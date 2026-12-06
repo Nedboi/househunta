@@ -53,4 +53,6 @@ public interface NotificationLogRepository extends JpaRepository<NotificationLog
 
         // WhatsApp webhook methods
         java.util.Optional<NotificationLog> findByWhatsappMessageId(String whatsappMessageId);
+
+        java.util.Optional<NotificationLog> findTopByUserIdOrderByCreatedAtDesc(Long userId);
 }

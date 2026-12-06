@@ -163,9 +163,11 @@ button {
 /* ── LAYOUT ── */
 .page {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding-bottom: 60px;
+    /* leave room for the fixed bottom nav (incl. iOS safe area) */
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
 }
 
 .container {
@@ -219,40 +221,92 @@ button {
     gap: 8px;
 }
 
-/* ── FOOTER NAV (mobile) ── */
+/* ── BOTTOM NAV (mobile-first, always visible) ── */
 .footer-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     z-index: 100;
-    height: 60px;
-    background: var(--gray-800);
-    border-top: 1px solid var(--gray-700);
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-around;
-    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 6px 8px env(safe-area-inset-bottom);
+    background: rgba(30, 41, 59, .92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
 }
 
 .footer-nav .nav-item {
+    position: relative;
     flex: 1;
-    text-align: center;
-    padding: 8px 4px;
-    color: var(--gray-500);
-    font-size: 12px;
+    min-width: 0;
+    min-height: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    color: var(--gray-400);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.1;
+    border-radius: 12px;
+    transition: color .2s ease, background .2s ease, transform .12s ease;
 }
 
-.footer-nav .nav-item.active {
-    color: var(--indigo);
+.footer-nav .nav-item:active {
+    transform: scale(.94);
 }
 
 .footer-nav .nav-item i {
     font-size: 20px;
+    transition: transform .2s ease;
+}
+
+.footer-nav button.nav-item {
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.footer-nav .nav-item.active {
+    color: var(--indigo-light);
+}
+
+.footer-nav .nav-item.active i {
+    transform: translateY(-1px) scale(1.08);
+}
+
+.footer-nav .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    width: 22px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-light));
+}
+
+.footer-nav .nav-item .nav-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 24px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
 }
 
 /* ── BUTTONS ── */
@@ -620,8 +674,14 @@ footer a:hover {
         justify-content: center;
     }
 
+    /* keep the bottom nav, but centre it as a floating app bar */
     .footer-nav {
-        display: none;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .footer-nav .nav-item {
+        flex: 0 1 110px;
     }
 }
 
@@ -637,6 +697,32 @@ footer a:hover {
 
     .stats-row {
         justify-content: center;
+    }
+}
+
+/* ── MOBILE-FIRST POLISH ── */
+@media (max-width: 767px) {
+    .container {
+        padding: 0 14px;
+    }
+
+    .navbar {
+        height: 52px;
+        padding: 0 14px;
+    }
+
+    .btn {
+        min-height: 44px;
+    }
+
+    .footer-nav .nav-item {
+        font-size: 10.5px;
+    }
+
+    .card,
+    .feature-card,
+    .conversation-item {
+        border-radius: var(--radius-lg);
     }
 }
 

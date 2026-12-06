@@ -27,6 +27,7 @@ public class PropertyService {
     private final TenantPreferredLocationRepository tenantPreferredLocationRepository;
     private final XssSanitizer xssSanitizer;
     private final PropertyAlertService propertyAlertService;
+    private final WhatsAppNotificationService whatsAppNotificationService;
 
     /**
      * Get all active and available properties
@@ -72,7 +73,12 @@ public class PropertyService {
      * Create a new property
      */
     public Property createProperty(Property property) {
-        return propertyRepository.save(property);
+        Property saved = propertyRepository.save(property);
+        try {
+            whatsAppNotificationService.propertyPublished(saved.getId());
+        } catch (Exception ignored) {
+        }
+        return saved;
     }
 
     /**
@@ -141,7 +147,12 @@ public class PropertyService {
         property.setAvailableFrom(propertyDetails.getAvailableFrom());
         property.setListingStatus(propertyDetails.getListingStatus());
 
-        return propertyRepository.save(property);
+        Property saved = propertyRepository.save(property);
+        try {
+            whatsAppNotificationService.propertyPublished(saved.getId());
+        } catch (Exception ignored) {
+        }
+        return saved;
     }
 
     /**

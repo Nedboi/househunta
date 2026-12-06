@@ -34,6 +34,7 @@ public class AuthService {
         private final AuthenticationManager authenticationManager;
         private final XssSanitizer xssSanitizer;
         private final LoginAttemptService loginAttemptService;
+        private final WhatsAppNotificationService whatsAppNotificationService;
 
         @Transactional
         public AuthResponse register(RegisterRequest request) {
@@ -49,6 +50,13 @@ public class AuthService {
                                 .build();
 
                 user = userRepository.save(user);
+
+                // Best-effort WhatsApp welcome (suppressed until a number/consent exists)
+                try {
+                        whatsAppNotificationService.welcome(user.getId());
+                } catch (Exception e) {
+                        log.debug("Welcome notification skipped: {}", e.getMessage());
+                }
 
                 // Create profile based on role - XSS FIX: Sanitize user input
                 String sanitizedFirstName = xssSanitizer.sanitize(

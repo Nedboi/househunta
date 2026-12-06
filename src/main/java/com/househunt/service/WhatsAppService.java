@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 public class WhatsAppService {
 
     private final WhatsAppConfig whatsAppConfig;
+    private final WhatsAppCredentialService credentialService;
     private final UserRepository userRepository;
     private final NotificationLogRepository notificationLogRepository;
     private final RestTemplate restTemplate;
@@ -149,6 +150,10 @@ public class WhatsAppService {
      * Includes rate limiting to prevent account ban
      */
     public boolean sendMessage(Long userId, String message, NotificationType notificationType) {
+        if (!credentialService.enabled()) {
+            log.debug("WhatsApp disabled in admin credential settings");
+            return false;
+        }
         Optional<User> userOpt = userRepository.findById(userId);
 
         if (userOpt.isEmpty()) {
@@ -225,8 +230,8 @@ public class WhatsAppService {
 
             String url = String.format("%s/%s/%s/messages",
                     WHATSAPP_API_URL,
-                    whatsAppConfig.getApiVersion(),
-                    whatsAppConfig.getPhoneNumberId());
+                    credentialService.apiVersion(),
+                    credentialService.phoneNumberId());
 
             Map<String, Object> body = new HashMap<>();
             body.put("messaging_product", "whatsapp");
@@ -257,7 +262,7 @@ public class WhatsAppService {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.setBearerAuth(whatsAppConfig.getAccessToken());
+            headers.setBearerAuth(credentialService.accessToken());
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
@@ -319,8 +324,8 @@ public class WhatsAppService {
 
             String url = String.format("%s/%s/%s/messages",
                     WHATSAPP_API_URL,
-                    whatsAppConfig.getApiVersion(),
-                    whatsAppConfig.getPhoneNumberId());
+                    credentialService.apiVersion(),
+                    credentialService.phoneNumberId());
 
             Map<String, Object> body = new HashMap<>();
             body.put("messaging_product", "whatsapp");
@@ -336,7 +341,7 @@ public class WhatsAppService {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.setBearerAuth(whatsAppConfig.getAccessToken());
+            headers.setBearerAuth(credentialService.accessToken());
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
@@ -396,8 +401,8 @@ public class WhatsAppService {
 
             String url = String.format("%s/%s/%s/messages",
                     WHATSAPP_API_URL,
-                    whatsAppConfig.getApiVersion(),
-                    whatsAppConfig.getPhoneNumberId());
+                    credentialService.apiVersion(),
+                    credentialService.phoneNumberId());
 
             Map<String, Object> body = new HashMap<>();
             body.put("messaging_product", "whatsapp");
@@ -429,7 +434,7 @@ public class WhatsAppService {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.setBearerAuth(whatsAppConfig.getAccessToken());
+            headers.setBearerAuth(credentialService.accessToken());
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
@@ -557,8 +562,8 @@ public class WhatsAppService {
 
             String url = String.format("%s/%s/%s/messages",
                     WHATSAPP_API_URL,
-                    whatsAppConfig.getApiVersion(),
-                    whatsAppConfig.getPhoneNumberId());
+                    credentialService.apiVersion(),
+                    credentialService.phoneNumberId());
 
             Map<String, Object> body = new HashMap<>();
             body.put("messaging_product", "whatsapp");
@@ -571,7 +576,7 @@ public class WhatsAppService {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.setBearerAuth(whatsAppConfig.getAccessToken());
+            headers.setBearerAuth(credentialService.accessToken());
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
@@ -667,7 +672,7 @@ public class WhatsAppService {
      * Get WhatsApp webhook verify token from config
      */
     public String getVerifyToken() {
-        return whatsAppConfig.getVerifyToken();
+        return credentialService.verifyToken();
     }
 
     /**

@@ -1,0 +1,23 @@
+package com.househunt.model.enums;
+
+/**
+ * Platform-wide WhatsApp notification event types.
+ */
+public enum WhatsAppNotificationType {
+    WELCOME,
+    PROFILE_COMPLETED,
+    PROPERTY_LIKE,
+    PROPERTY_MATCH,
+    NEW_MESSAGE,
+    INSPECTION_REQUESTED,
+    INSPECTION_CONFIRMED,
+    INSPECTION_RESCHEDULED,
+    INSPECTION_CANCELLED,
+    PROPERTY_RECOMMENDATION,
+    PROPERTY_PUBLISHED,
+    PROPERTY_APPROVED,
+    PROPERTY_REJECTED,
+    LISTING_EXPIRY,
+    ENQUIRY,
+    AGENT_ASSIGNED
+}

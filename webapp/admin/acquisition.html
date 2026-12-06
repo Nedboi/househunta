@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Housing Acquisition · HouseHunta Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--brand:#7c3aed;--brand-dark:#5b21b6;--accept:#10b981;--reject:#f43f5e;--warn:#f59e0b;--bg:#f5f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e0ff}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+        .app{max-width:1100px;margin:0 auto;padding:20px}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+        .brand{font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--brand),var(--brand-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+        .tab{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:600;font-size:.8rem;cursor:pointer}
+        .tab.active{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;border-color:transparent}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+        .stat{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .stat .n{font-size:1.6rem;font-weight:800}.stat .l{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+        .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+        input,select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:.85rem;background:#fff}
+        .btn{padding:9px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff}
+        .btn-sm{padding:6px 10px;font-size:.75rem}
+        .btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+        table{width:100%;border-collapse:collapse;font-size:.82rem}
+        th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+        th{color:var(--muted);font-size:.7rem;text-transform:uppercase}
+        .badge{font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:12px;color:#fff}
+        .PENDING,.POTENTIAL_NEW_LISTING{background:var(--warn)}.NEW_LISTING,.VERIFIED,.QUALIFIED{background:var(--accept)}
+        .DUPLICATE,.REJECTED,.EXCLUDED,.SUSPICIOUS{background:var(--reject)}.INSUFFICIENT_INFORMATION{background:#6b7280}
+        .REPOSTED,.FLAGGED{background:#8b5cf6}
+        .empty{text-align:center;color:var(--muted);padding:24px}
+        .view{display:none}.view.active{display:block}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div class="brand">Housing Acquisition Agent</div>
+        <div class="row" style="margin:0">
+            <button class="btn btn-sm" id="runNow"><i class="fas fa-play"></i> Run Now</button>
+            <a href="whatsapp.html" class="btn btn-sm btn-ghost">WhatsApp</a>
+            <a href="dashboard.html" class="btn btn-sm btn-ghost">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+        <button class="tab active" data-view="overview">Overview</button>
+        <button class="tab" data-view="leads">Properties</button>
+        <button class="tab" data-view="neighbourhoods">Neighbourhoods</button>
+        <button class="tab" data-view="keywords">Keywords</button>
+        <button class="tab" data-view="jobs">Jobs</button>
+        <button class="tab" data-view="exports">Exports</button>
+    </div>
+
+    <div class="view active" id="view-overview">
+        <div class="stats" id="stats"></div>
+        <div class="card"><h3 style="margin:0 0 10px">Recent Activity</h3><div id="activity" class="empty">—</div></div>
+    </div>
+
+    <div class="view" id="view-leads">
+        <div class="card">
+            <div class="row">
+                <input id="lq" placeholder="Search title/description">
+                <select id="lcat"><option value="">Any category</option><option>NEW_LISTING</option><option>POTENTIAL_NEW_LISTING</option><option>REPOSTED_LISTING</option><option>DUPLICATE</option><option>EXPIRED_LISTING</option><option>INSUFFICIENT_INFORMATION</option><option>SUSPICIOUS</option></select>
+                <select id="lver"><option value="">Any verification</option><option>PENDING</option><option>VERIFIED</option><option>REJECTED</option><option>FLAGGED</option></select>
+                <button class="btn" id="lapply">Filter</button>
+            </div>
+            <table><thead><tr><th>Title</th><th>Neighbourhood</th><th>Rent</th><th>Bedrooms</th><th>Category</th><th>Verification</th><th>URL</th></tr></thead><tbody id="lrows"></tbody></table>
+            <div class="empty" id="lempty" style="display:none">No properties.</div>
+        </div>
+    </div>
+
+    <div class="view" id="view-neighbourhoods">
+        <div class="card">
+            <div class="row">
+                <input id="nName" placeholder="Neighbourhood">
+                <select id="nCity"><option>LAGOS</option><option>ABUJA</option><option>PORT_HARCOURT</option></select>
+                <input id="nLga" placeholder="LGA / district">
+                <button class="btn" id="nAdd">Add</button>
+            </div>
+            <table><thead><tr><th>Name</th><th>City</th><th>LGA</th><th>Active</th><th></th></tr></thead><tbody id="nrows"></tbody></table>
+        </div>
+    </div>
+
+    <div class="view" id="view-keywords">
+        <div class="card">
+            <div class="row">
+                <input id="kPhrase" placeholder="Keyword / phrase">
+                <select id="kCat"><option>RENTAL_INTENT</option><option>LOCATION</option></select>
+                <button class="btn" id="kAdd">Add</button>
+            </div>
+            <table><thead><tr><th>Phrase</th><th>Category</th><th>Active</th><th></th></tr></thead><tbody id="krows"></tbody></table>
+        </div>
+    </div>
+
+    <div class="view" id="view-jobs">
+        <div class="card"><div class="row"><button class="btn" id="jCreate">Create &amp; Run Job</button></div>
+            <table><thead><tr><th>Name</th><th>Status</th><th>Queries</th><th>Message</th><th></th></tr></thead><tbody id="jrows"></tbody></table>
+        </div>
+    </div>
+
+    <div class="view" id="view-exports">
+        <div class="card">
+            <div class="row">
+                <button class="btn btn-sm" data-export="A">A · Daily</button>
+                <button class="btn btn-sm" data-export="B">B · Last 30 days</button>
+                <button class="btn btn-sm" data-export="C">C · By neighbourhood</button>
+                <button class="btn btn-sm" data-export="E">E · Awaiting verification</button>
+                <button class="btn btn-sm" data-export="ALL">All</button>
+            </div>
+            <table><thead><tr><th>Type</th><th>Rows</th><th>Created</th><th></th></tr></thead><tbody id="erows"></tbody></table>
+        </div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+(function(){
+    var BASE=(typeof API_BASE_URL!=='undefined')?API_BASE_URL:'/api/v1';
+    var P='/admin/acquisition/housing';
+    function headers(){var h={};var t=localStorage.getItem('token');if(t)h['Authorization']='Bearer '+t;h['Content-Type']='application/json';return h;}
+    async function api(m,p,b){var o={method:m,headers:headers()};if(b)o.body=JSON.stringify(b);var r=await fetch(BASE+p,o);var d=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(d.message||('HTTP '+r.status));return d;}
+    function toast(m){var c=document.getElementById('t')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'t'}));c.textContent=m;c.style.cssText='position:fixed;bottom:20px;left:0;right:0;text-align:center;background:#1e1b4b;color:#fff;padding:10px;border-radius:10px;z-index:99';setTimeout(function(){c.remove();},2500);}
+    function val(id){return document.getElementById(id).value;}
+    function money(n){return n==null?'':('₦'+Number(n).toLocaleString('en-NG'));}
+
+    async function loadOverview(){
+        try{ var s=(await api('GET',P+'/overview')).data||{};
+            var items=[['Total Properties',s.totalProperties],['New Today',s.newToday],['Last 30 Days',s.last30Days],['Advertisers',s.advertisers],['Duplicates',s.duplicates],['Awaiting Verification',s.awaitingVerification]];
+            document.getElementById('stats').innerHTML=items.map(function(x){return '<div class="stat"><div class="n">'+(x[1]??0)+'</div><div class="l">'+x[0]+'</div></div>';}).join('');
+            var a=(await api('GET',P+'/activity')).data||[];
+            document.getElementById('activity').innerHTML=a.slice(0,10).map(function(x){return '<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:.82rem"><b>'+x.level+'</b> '+x.message+' <span style="color:var(--muted)">'+(x.createdAt||'').slice(0,19)+'</span></div>';}).join('')||'—';
+        }catch(e){toast(e.message);}
+    }
+    async function loadLeads(){
+        var q=new URLSearchParams(); if(val('lq'))q.set('q',val('lq')); if(val('lcat'))q.set('category',val('lcat')); if(val('lver'))q.set('verification',val('lver'));
+        try{ var d=(await api('GET',P+'/leads?'+q.toString())).data||{}; var list=d.content||[];
+            document.getElementById('lempty').style.display=list.length?'none':'block';
+            document.getElementById('lrows').innerHTML=list.map(function(l){
+                return '<tr><td>'+(l.propertyTitle||'')+'</td><td>'+(l.neighbourhood||'')+'</td><td>'+money(l.askingRent)+'</td><td>'+(l.bedrooms??'')+'</td>'+
+                '<td><span class="badge '+l.aiCategory+'">'+(l.aiCategory||'')+'</span></td><td>'+(l.verificationStatus||'')+'</td>'+
+                '<td><a href="'+(l.advertisementUrl||'')+'" target="_blank">Open</a></td></tr>';
+            }).join('');
+        }catch(e){toast(e.message);}
+    }
+    async function loadNeighbourhoods(){
+        try{ var list=(await api('GET',P+'/neighbourhoods')).data||[];
+            document.getElementById('nrows').innerHTML=list.map(function(n){
+                return '<tr><td>'+n.name+'</td><td>'+n.city+'</td><td>'+(n.lga||'')+'</td><td>'+(n.isActive?'Yes':'No')+'</td>'+
+                '<td><button class="btn btn-sm btn-ghost" data-del-n="'+n.id+'">Delete</button></td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-del-n]').forEach(function(b){b.onclick=function(){api('DELETE',P+'/neighbourhoods/'+this.dataset.delN).then(function(){loadNeighbourhoods();});};});
+        }catch(e){toast(e.message);}
+    }
+    async function loadKeywords(){
+        try{ var list=(await api('GET',P+'/keywords')).data||[];
+            document.getElementById('krows').innerHTML=list.map(function(k){
+                return '<tr><td>'+k.phrase+'</td><td>'+k.category+'</td><td>'+(k.isActive?'Yes':'No')+'</td>'+
+                '<td><button class="btn btn-sm btn-ghost" data-del-k="'+k.id+'">Delete</button></td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-del-k]').forEach(function(b){b.onclick=function(){api('DELETE',P+'/keywords/'+this.dataset.delK).then(function(){loadKeywords();});};});
+        }catch(e){toast(e.message);}
+    }
+    async function loadJobs(){
+        try{ var list=(await api('GET',P+'/jobs')).data||[];
+            document.getElementById('jrows').innerHTML=list.map(function(j){
+                return '<tr><td>'+(j.name||'')+'</td><td>'+j.status+'</td><td>'+(j.processed??0)+'</td><td style="font-size:.75rem;color:var(--muted)">'+(j.message||'')+'</td>'+
+                '<td>'+(j.status==='FAILED'||j.status==='COMPLETED'?'<button class="btn btn-sm" data-run-j="'+j.id+'">Run</button>':'')+'</td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-run-j]').forEach(function(b){b.onclick=function(){api('POST',P+'/jobs/'+this.dataset.runJ+'/run').then(function(){toast('Job run');loadJobs();loadOverview();});};});
+        }catch(e){toast(e.message);}
+    }
+    async function loadExports(){
+        try{ var list=(await api('GET',P+'/exports')).data||[];
+            document.getElementById('erows').innerHTML=list.map(function(r){
+                return '<tr><td>'+r.reportType+'</td><td>'+(r.rowCount??0)+'</td><td>'+(r.createdAt||'').slice(0,19)+'</td>'+
+                '<td><a class="btn btn-sm btn-ghost" href="'+BASE+P+'/exports/'+r.id+'/download">Download</a></td></tr>';
+            }).join('');
+        }catch(e){toast(e.message);}
+    }
+
+    document.getElementById('tabs').addEventListener('click',function(e){
+        var b=e.target.closest('.tab'); if(!b)return;
+        document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+        document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+        b.classList.add('active'); document.getElementById('view-'+b.dataset.view).classList.add('active');
+        if(b.dataset.view==='leads')loadLeads();
+        if(b.dataset.view==='neighbourhoods')loadNeighbourhoods();
+        if(b.dataset.view==='keywords')loadKeywords();
+        if(b.dataset.view==='jobs')loadJobs();
+        if(b.dataset.view==='exports')loadExports();
+    });
+    document.getElementById('lapply').onclick=loadLeads;
+    document.getElementById('nAdd').onclick=function(){ api('POST',P+'/neighbourhoods',{name:val('nName'),city:val('nCity'),lga:val('nLga'),isActive:true}).then(function(){toast('Added');loadNeighbourhoods();}); };
+    document.getElementById('kAdd').onclick=function(){ api('POST',P+'/keywords',{phrase:val('kPhrase'),category:val('kCat'),isActive:true}).then(function(){toast('Added');loadKeywords();}); };
+    document.getElementById('jCreate').onclick=function(){ api('POST',P+'/jobs',{name:'Manual discovery'}).then(function(j){ var job=j.data; return api('POST',P+'/jobs/'+job.id+'/run'); }).then(function(){toast('Job created & run');loadJobs();loadOverview();}); };
+    document.getElementById('runNow').onclick=function(){ api('POST',P+'/jobs',{name:'Manual run'}).then(function(j){ return api('POST',P+'/jobs/'+j.data.id+'/run'); }).then(function(){toast('Run complete');loadOverview();loadJobs();}); };
+    document.querySelectorAll('[data-export]').forEach(function(b){ b.onclick=function(){ api('POST',P+'/exports/'+this.dataset.export).then(function(){toast('Export ready');loadExports();}); }; });
+
+    loadOverview();
+})();
+</script>
+</body>
+</html>

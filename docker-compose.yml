@@ -1,0 +1,17 @@
+services:
+  worker:
+    build: ./playwright-worker
+    environment:
+      WORKER_API_TOKEN: ${WORKER_API_TOKEN}
+      WORKER_CONCURRENCY: "1"
+      HEADLESS: "true"
+      QUEUE_DIR: /data/queue
+      SESSION_DIR: /data/sessions
+    volumes:
+      - worker-data:/data
+    ports:
+      - "4300:4300"
+    restart: unless-stopped
+
+volumes:
+  worker-data:

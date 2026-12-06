@@ -26,7 +26,7 @@ class PropertyMatchingServiceTest {
     @BeforeEach
     void setUp() {
         // All collaborators are unused by evaluate(); nulls are acceptable.
-        service = new PropertyMatchingService(null, null, null, null, null, null, null, null, null, null, null, null);
+        service = new PropertyMatchingService(null, null, null, null, null, null, null, null, null, null, null, null, null);
 
         qualified = TenantProfile.builder()
                 .firstName("Ada")

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    <title>Notifications — HouseHunta</title>
+    <link rel="manifest" href="/pwa/manifest.json">
+    <link rel="stylesheet" href="/pwa/css/app.css">
+    <link rel="apple-touch-icon" href="/pwa/icons/icon-192.png">
+    <style>
+        .pref-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--gray-700)}
+        .pref-row:last-child{border-bottom:none}
+        .pref-t{font-weight:600;font-size:14px}.pref-s{font-size:12px;color:var(--gray-500)}
+        .switch{position:relative;width:46px;height:26px;flex:none}
+        .switch input{opacity:0;width:0;height:0}
+        .slider{position:absolute;inset:0;background:var(--gray-600);border-radius:20px;transition:.2s}
+        .slider:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+        input:checked+.slider{background:var(--indigo)}
+        input:checked+.slider:before{transform:translateX(20px)}
+        .mp-val{width:100%;padding:11px;border-radius:10px;border:1px solid var(--gray-700);background:var(--gray-900);color:#fff;margin-top:6px}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="loading-screen" class="loading-screen"><div class="loading-logo"><i class="fas fa-home"></i></div><div class="loading-spinner"></div></div>
+    <main class="page">
+        <div class="container" style="padding-top:16px">
+            <h1 class="section-title" style="text-align:left;font-size:20px">Notifications</h1>
+            <div class="card" style="background:var(--gray-800);border-radius:16px;padding:16px;margin-bottom:14px">
+                <div class="pref-row"><div><div class="pref-t">WhatsApp notifications</div><div class="pref-s">Receive updates on WhatsApp</div></div>
+                    <label class="switch"><input type="checkbox" id="whatsappEnabled"><span class="slider"></span></label></div>
+                <input class="mp-val" id="waNumber" placeholder="WhatsApp number (e.g. +2348012345678)">
+                <div style="display:flex;gap:8px;margin-top:10px">
+                    <button class="btn btn-primary" style="flex:1" onclick="saveWa()">Save Number</button>
+                    <button class="btn btn-ghost" style="flex:1" onclick="sendCode()">Send Code</button>
+                </div>
+                <input class="mp-val" id="waCode" placeholder="Verification code">
+                <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="verifyCode()">Verify</button>
+            </div>
+            <div class="card" style="background:var(--gray-800);border-radius:16px;padding:16px">
+                <div class="pref-row"><div class="pref-t">New matches</div><label class="switch"><input type="checkbox" id="newMatch"><span class="slider"></span></label></div>
+                <div class="pref-row"><div class="pref-t">New enquiries &amp; likes</div><label class="switch"><input type="checkbox" id="newEnquiry"><span class="slider"></span></label></div>
+                <div class="pref-row"><div class="pref-t">New messages</div><label class="switch"><input type="checkbox" id="newMessage"><span class="slider"></span></label></div>
+                <div class="pref-row"><div class="pref-t">Inspections</div><label class="switch"><input type="checkbox" id="inspection"><span class="slider"></span></label></div>
+                <div class="pref-row"><div class="pref-t">Property recommendations</div><label class="switch"><input type="checkbox" id="propertyRecommendation"><span class="slider"></span></label></div>
+                <div class="pref-row"><div class="pref-t">Account &amp; security</div><label class="switch"><input type="checkbox" id="accountSecurity"><span class="slider"></span></label></div>
+                <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="savePrefs()">Save Preferences</button>
+            </div>
+        </div>
+    </main>
+    <div id="app-footer-nav"></div>
+    <div id="toast-container"></div>
+</div>
+<script src="/pwa/js/app.js"></script>
+<script>
+function set(id,v){var e=document.getElementById(id);if(e)e.checked=!!v;}
+function get(id){return document.getElementById(id).checked;}
+async function load(){
+    try{
+        const p=(await HouseHunta.request('/notifications/preferences')).data||{};
+        set('whatsappEnabled',p.whatsappEnabled);set('newMatch',p.newMatch);set('newEnquiry',p.newEnquiry);set('newMessage',p.newMessage);set('inspection',p.inspection);set('propertyRecommendation',p.propertyRecommendation);set('accountSecurity',p.accountSecurity);
+        const s=(await HouseHunta.request('/whatsapp/status')).data||{};
+        if(s.whatsappNumber) document.getElementById('waNumber').value=s.whatsappNumber;
+    }catch(e){HouseHunta.showToast(e.message||'Failed to load','error');}
+}
+async function savePrefs(){ try{
+    await HouseHunta.request('/notifications/preferences',{method:'PUT',body:JSON.stringify({whatsappEnabled:get('whatsappEnabled'),newMatch:get('newMatch'),newEnquiry:get('newEnquiry'),newMessage:get('newMessage'),inspection:get('inspection'),propertyRecommendation:get('propertyRecommendation'),accountSecurity:get('accountSecurity')})});
+    HouseHunta.showToast('Saved','success');
+}catch(e){HouseHunta.showToast(e.message,'error');} }
+async function saveWa(){ try{
+    await HouseHunta.request('/whatsapp/register',{method:'POST',body:JSON.stringify({whatsappNumber:document.getElementById('waNumber').value,consent:true})});
+    HouseHunta.showToast('Number saved','success');
+}catch(e){HouseHunta.showToast(e.message,'error');} }
+async function sendCode(){ try{
+    const r=(await HouseHunta.request('/whatsapp/verify/send',{method:'POST'})).data||{};
+    HouseHunta.showToast(r.sent?'Code sent':'Failed to send',r.sent?'success':'error');
+}catch(e){HouseHunta.showToast(e.message,'error');} }
+async function verifyCode(){ try{
+    const r=(await HouseHunta.request('/whatsapp/verify',{method:'POST',body:JSON.stringify({code:document.getElementById('waCode').value})})).data||{};
+    HouseHunta.showToast(r.verified?'Verified':'Invalid code',r.verified?'success':'error');
+}catch(e){HouseHunta.showToast(e.message,'error');} }
+window.addEventListener('DOMContentLoaded',()=>{HouseHunta.hideLoading();HouseHunta.renderAuthState();load();});
+</script>
+</body>
+</html>

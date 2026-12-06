@@ -1,27 +1,27 @@
 package com.househunt.dto.ai;
 
 import lombok.*;
-import java.util.Map;
 
+/**
+ * Provider-agnostic LLM response used by the existing AI gateway.
+ * (Restored after a filename collision; do not rename.)
+ */
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class LlmResponse {
-
-    private String content;
+    private String requestId;
     private String provider;
     private String model;
+    private String content;
     private Integer inputTokens;
     private Integer outputTokens;
     private Double estimatedCost;
+    private Boolean fallbackUsed;
     private Long durationMs;
-    private String requestId;
     @Builder.Default
     private Boolean success = true;
     private String error;
-    @Builder.Default
-    private Boolean fallbackUsed = false;
     private String finishReason;
-    private Map<String, Object> rawResponse;
 }

@@ -1,0 +1,24 @@
+# Render Blueprint — social acquisition worker (Background Worker)
+services:
+  - type: worker
+    name: househunta-social-worker
+    runtime: docker
+    dockerfilePath: ./playwright-worker/Dockerfile
+    dockerContext: ./playwright-worker
+    plan: standard
+    healthCheckPath: /health
+    envVars:
+      - key: WORKER_API_TOKEN
+        sync: false
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: HEADLESS
+        value: "true"
+      - key: QUEUE_DIR
+        value: /data/queue
+      - key: SESSION_DIR
+        value: /data/sessions
+    disk:
+      name: worker-data
+      mountPath: /data
+      sizeGB: 5

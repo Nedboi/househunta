@@ -1,0 +1,15 @@
+{
+  "name": "househunta-playwright-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authenticated Playwright browser worker for HouseHunta acquisition agents (permitted research only).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "playwright": "1.49.1"
+  }
+}

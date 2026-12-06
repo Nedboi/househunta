@@ -72,6 +72,11 @@ public class SecurityConfig {
                                 .requestMatchers("/api/v1/hh-intelligence/whatsapp/**").permitAll()
                                 .requestMatchers("/api/v1/hh-intelligence/sitemap.xml").permitAll()
                                 .requestMatchers("/api/v1/hh-intelligence/robots.txt").permitAll()
+                                // WhatsApp Cloud webhook (verified by hub token / signature)
+                                .requestMatchers("/api/webhooks/**").permitAll()
+                                .requestMatchers("/api/v1/webhooks/**").permitAll()
+                                // Worker → app callback (token-authenticated in controller)
+                                .requestMatchers("/api/v1/worker/**").permitAll()
                                 // Swagger/API docs
                                                 .requestMatchers("/swagger-ui/**").permitAll()
                                                 .requestMatchers("/v3/api-docs/**").permitAll()
@@ -97,6 +102,12 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/v1/owner/**")
                                                 .hasAnyRole("LANDLORD", "AGENT", "ADMIN")
                                                 .requestMatchers("/api/v1/renter/**").hasRole("TENANT")
+                                                // WhatsApp notification engine
+                                                .requestMatchers("/api/v1/admin/whatsapp/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/admin/acquisition/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/admin/ai/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/whatsapp/**").authenticated()
+                                                .requestMatchers("/api/v1/notifications/**").authenticated()
                                                 // All other endpoints require authentication
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(ex -> ex

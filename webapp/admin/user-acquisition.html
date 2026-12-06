@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Acquisition · HouseHunta Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--brand:#7c3aed;--brand-dark:#5b21b6;--accept:#10b981;--reject:#f43f5e;--warn:#f59e0b;--bg:#f5f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e0ff}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+        .app{max-width:1100px;margin:0 auto;padding:20px}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+        .brand{font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--brand),var(--brand-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+        .tab{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:600;font-size:.8rem;cursor:pointer}
+        .tab.active{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;border-color:transparent}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+        .stat{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .stat .n{font-size:1.6rem;font-weight:800}.stat .l{font-size:.7rem;color:var(--muted);text-transform:uppercase}
+        .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+        input,select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:.85rem;background:#fff}
+        .btn{padding:9px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff}
+        .btn-sm{padding:6px 10px;font-size:.75rem}
+        .btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+        table{width:100%;border-collapse:collapse;font-size:.82rem}
+        th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+        th{color:var(--muted);font-size:.7rem;text-transform:uppercase}
+        .badge{font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:12px;color:#fff}
+        .HOT_LEAD{background:var(--accept)}.WARM_LEAD{background:var(--warn)}.COLD_LEAD{background:#3b82f6}
+        .NOT_A_LEAD{background:#6b7280}.PENDING{background:var(--warn)}.QUALIFIED{background:var(--accept)}
+        .REJECTED,.EXCLUDED{background:var(--reject)}
+        .empty{text-align:center;color:var(--muted);padding:24px}
+        .view{display:none}.view.active{display:block}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div class="brand">User Acquisition Agent</div>
+        <div class="row" style="margin:0">
+            <button class="btn btn-sm" id="importDemo"><i class="fas fa-plus"></i> Import Sample</button>
+            <a href="ai-management.html" class="btn btn-sm btn-ghost">AI Management</a>
+            <a href="ingestion.html" class="btn btn-sm btn-ghost">Ingestion</a>
+            <a href="acquisition.html" class="btn btn-sm btn-ghost">Housing</a>
+            <a href="dashboard.html" class="btn btn-sm btn-ghost">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+        <button class="tab active" data-view="overview">Overview</button>
+        <button class="tab" data-view="prospects">Prospects</button>
+        <button class="tab" data-view="campaigns">Campaigns</button>
+        <button class="tab" data-view="exports">Exports</button>
+    </div>
+
+    <div class="view active" id="view-overview"><div class="stats" id="stats"></div></div>
+
+    <div class="view" id="view-prospects">
+        <div class="card">
+            <div class="row">
+                <input id="pq" placeholder="Search comment">
+                <select id="pIntent"><option value="">Any intent</option><option>HOT_LEAD</option><option>WARM_LEAD</option><option>COLD_LEAD</option><option>NOT_A_LEAD</option></select>
+                <select id="pReview"><option value="">Any review</option><option>PENDING</option><option>QUALIFIED</option><option>REJECTED</option><option>EXCLUDED</option></select>
+                <select id="pCity"><option value="">Any city</option><option>LAGOS</option><option>ABUJA</option><option>PORT_HARCOURT</option></select>
+                <button class="btn" id="pApply">Filter</button>
+            </div>
+            <table><thead><tr><th>Comment</th><th>City</th><th>Neighbourhood</th><th>Budget</th><th>Intent</th><th>Score</th><th>Review</th><th></th></tr></thead><tbody id="prows"></tbody></table>
+            <div class="empty" id="pempty" style="display:none">No prospects.</div>
+        </div>
+    </div>
+
+    <div class="view" id="view-campaigns">
+        <div class="card">
+            <div class="row">
+                <input id="cName" placeholder="Campaign name">
+                <select id="cCity"><option value="">(none)</option><option>LAGOS</option><option>ABUJA</option><option>PORT_HARCOURT</option></select>
+                <input id="cLanding" placeholder="Landing page URL">
+                <button class="btn" id="cAdd">Add</button>
+            </div>
+            <table><thead><tr><th>Name</th><th>City</th><th>UTM campaign</th><th>Landing</th><th></th></tr></thead><tbody id="crows"></tbody></table>
+        </div>
+    </div>
+
+    <div class="view" id="view-exports">
+        <div class="card">
+            <div class="row">
+                <button class="btn btn-sm" data-exp="A">A · Daily</button>
+                <button class="btn btn-sm" data-exp="B">B · Hot</button>
+                <button class="btn btn-sm" data-exp="C">C · Warm</button>
+                <button class="btn btn-sm" data-exp="D">D · Lagos</button>
+                <button class="btn btn-sm" data-exp="E">E · Abuja</button>
+                <button class="btn btn-sm" data-exp="F">F · PH</button>
+                <button class="btn btn-sm" data-exp="H">H · Qualified</button>
+                <button class="btn btn-sm" data-exp="I">I · Campaign</button>
+            </div>
+            <table><thead><tr><th>Type</th><th>Rows</th><th>Created</th><th></th></tr></thead><tbody id="erows"></tbody></table>
+        </div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+(function(){
+    var BASE=(typeof API_BASE_URL!=='undefined')?API_BASE_URL:'/api/v1';
+    var P='/admin/acquisition/prospects', C='/admin/acquisition/campaigns';
+    function headers(){var h={};var t=localStorage.getItem('token');if(t)h['Authorization']='Bearer '+t;h['Content-Type']='application/json';return h;}
+    async function api(m,p,b){var o={method:m,headers:headers()};if(b)o.body=JSON.stringify(b);var r=await fetch(BASE+p,o);var d=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(d.message||('HTTP '+r.status));return d;}
+    function toast(m){var c=document.getElementById('t')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'t'}));c.textContent=m;c.style.cssText='position:fixed;bottom:20px;left:0;right:0;text-align:center;background:#1e1b4b;color:#fff;padding:10px;border-radius:10px;z-index:99';setTimeout(function(){c.remove();},2500);}
+    function val(id){return document.getElementById(id).value;}
+    function money(n){return n==null?'':('₦'+Number(n).toLocaleString('en-NG'));}
+
+    async function loadOverview(){
+        try{ var s=(await api('GET',P+'/overview')).data||{};
+            var items=[['Total',s.totalProspects],['Today',s.today],['This Week',s.thisWeek],['This Month',s.thisMonth],['Hot',s.hot],['Warm',s.warm],['Cold',s.cold],['Qualified',s.qualified],['Awaiting Review',s.awaitingReview],['Eligible',s.eligibleForEngagement]];
+            document.getElementById('stats').innerHTML=items.map(function(x){return '<div class="stat"><div class="n">'+(x[1]??0)+'</div><div class="l">'+x[0]+'</div></div>';}).join('');
+        }catch(e){toast(e.message);}
+    }
+    async function loadProspects(){
+        var q=new URLSearchParams(); if(val('pq'))q.set('q',val('pq')); if(val('pIntent'))q.set('intent',val('pIntent')); if(val('pReview'))q.set('review',val('pReview')); if(val('pCity'))q.set('city',val('pCity'));
+        try{ var d=(await api('GET',P+'/leads?'+q.toString())).data||{}; var list=d.content||[];
+            document.getElementById('pempty').style.display=list.length?'none':'block';
+            document.getElementById('prows').innerHTML=list.map(function(p){
+                return '<tr><td style="max-width:260px">'+(p.commentText||'').slice(0,80)+'</td><td>'+(p.city||'')+'</td><td>'+(p.neighbourhood||'')+'</td><td>'+money(p.budget)+'</td>'+
+                '<td><span class="badge '+p.intentCategory+'">'+(p.intentCategory||'')+'</span></td><td>'+(p.leadScore??'')+'</td><td>'+(p.reviewStatus||'')+'</td>'+
+                '<td><button class="btn btn-sm btn-ghost" data-qual="'+p.id+'">Qualify</button></td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-qual]').forEach(function(b){b.onclick=function(){ api('POST',P+'/leads/'+this.dataset.qual+'/review?status=QUALIFIED',{}).then(function(){toast('Qualified');loadProspects();loadOverview();}); };});
+        }catch(e){toast(e.message);}
+    }
+    async function loadCampaigns(){
+        try{ var list=(await api('GET',C)).data||[];
+            document.getElementById('crows').innerHTML=list.map(function(c){
+                return '<tr><td>'+c.name+'</td><td>'+(c.city||'')+'</td><td>'+(c.utmCampaign||'')+'</td><td>'+(c.landingPageUrl||'')+'</td>'+
+                '<td><button class="btn btn-sm btn-ghost" data-del-c="'+c.id+'">Delete</button></td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-del-c]').forEach(function(b){b.onclick=function(){api('DELETE',C+'/'+this.dataset.delC).then(function(){loadCampaigns();});};});
+        }catch(e){toast(e.message);}
+    }
+    async function loadExports(){
+        try{ var list=(await api('GET',P+'/exports')).data||[];
+            document.getElementById('erows').innerHTML=list.map(function(r){
+                return '<tr><td>'+r.reportType+'</td><td>'+(r.rowCount??0)+'</td><td>'+(r.createdAt||'').slice(0,19)+'</td>'+
+                '<td><a class="btn btn-sm btn-ghost" href="'+BASE+P+'/exports/'+r.id+'/download">Download</a></td></tr>';
+            }).join('');
+        }catch(e){toast(e.message);}
+    }
+
+    document.getElementById('tabs').addEventListener('click',function(e){
+        var b=e.target.closest('.tab'); if(!b)return;
+        document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+        document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+        b.classList.add('active'); document.getElementById('view-'+b.dataset.view).classList.add('active');
+        if(b.dataset.view==='prospects')loadProspects();
+        if(b.dataset.view==='campaigns')loadCampaigns();
+        if(b.dataset.view==='exports')loadExports();
+    });
+    document.getElementById('pApply').onclick=loadProspects;
+    document.getElementById('cAdd').onclick=function(){ var body={name:val('cName'),landingPageUrl:val('cLanding'),isActive:true}; if(val('cCity'))body.city=val('cCity'); api('POST',C,body).then(function(){toast('Added');loadCampaigns();}); };
+    document.getElementById('importDemo').onclick=function(){
+        api('POST',P+'/leads/import',{publicUsername:'demo_user',sourcePlatform:'tiktok',sourceCommentId:'demo-'+Date.now(),commentText:'Please I need a 2 bedroom apartment in Lekki, budget 1.5m urgently'}).then(function(){toast('Imported');loadProspects();loadOverview();});
+    };
+    document.querySelectorAll('[data-exp]').forEach(function(b){ b.onclick=function(){ api('POST',P+'/exports/'+this.dataset.exp).then(function(){toast('Export ready');loadExports();}); }; });
+
+    loadOverview();
+})();
+</script>
+</body>
+</html>

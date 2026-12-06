@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Management · HouseHunta Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--brand:#7c3aed;--brand-dark:#5b21b6;--accept:#10b981;--reject:#f43f5e;--warn:#f59e0b;--bg:#f5f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e0ff}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+        .app{max-width:1100px;margin:0 auto;padding:20px}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+        .brand{font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--brand),var(--brand-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+        .stat{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .stat .n{font-size:1.6rem;font-weight:800}.stat .l{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+        .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+        input,select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:.85rem;background:#fff}
+        .btn{padding:9px 16px;border-radius:10px;border:none;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff}
+        .btn-sm{padding:6px 10px;font-size:.75rem}
+        table{width:100%;border-collapse:collapse;font-size:.82rem}
+        th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+        th{color:var(--muted);font-size:.7rem;text-transform:uppercase}
+        .badge{font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:12px;color:#fff}
+        .SENT{background:#3b82f6}.DELIVERED{background:var(--accept)}.READ{background:#8b5cf6}.FAILED{background:var(--reject)}.QUEUED,.PENDING{background:var(--warn)}.SUPPRESSED{background:#6b7280}
+        .toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+        .toggle{display:flex;align-items:center;justify-content:space-between;background:#f5f3ff;padding:8px 12px;border-radius:10px;font-size:.82rem}
+        .empty{text-align:center;color:var(--muted);padding:30px}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div class="brand">WhatsApp Notification Management</div>
+        <a href="dashboard.html" class="btn btn-sm" style="background:#fff;color:var(--brand);border:1px solid var(--line)">Dashboard</a>
+    </div>
+
+    <div class="card" id="credsCard">
+        <h3 style="margin:0 0 12px">WhatsApp Cloud Credentials</h3>
+        <div class="filters">
+            <input id="cPhoneId" placeholder="Phone Number ID">
+            <input id="cBizId" placeholder="Business Account ID">
+            <input id="cApi" placeholder="API version (e.g. v18.0)">
+            <input id="cCountry" placeholder="Default country code (234)">
+            <input id="cToken" type="password" placeholder="Access token">
+            <input id="cVerify" type="password" placeholder="Webhook verify token">
+            <input id="cSecret" type="password" placeholder="App secret">
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <label style="font-size:.85rem"><input type="checkbox" id="cEnabled"> WhatsApp enabled</label>
+            <button class="btn" id="saveCreds" style="margin-left:auto">Save Credentials</button>
+        </div>
+        <div id="cHint" style="margin-top:8px;color:var(--muted);font-size:.75rem"></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+        <h3 style="margin:0 0 12px">Notification History</h3>
+        <div class="filters">
+            <select id="fStatus"><option value="">Any status</option><option>PENDING</option><option>QUEUED</option><option>SENT</option><option>DELIVERED</option><option>READ</option><option>FAILED</option><option>SUPPRESSED</option></select>
+            <select id="fType"><option value="">Any type</option></select>
+            <input id="fPhone" placeholder="Phone contains">
+            <input id="fFrom" type="date">
+            <input id="fTo" type="date">
+            <button class="btn" id="apply">Apply</button>
+        </div>
+        <table><thead><tr><th>Date</th><th>Type</th><th>Phone</th><th>Status</th><th>Template</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="empty" id="empty" style="display:none">No messages.</div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin:0 0 12px">Global Event Toggles</h3>
+        <div class="toggles" id="toggles"></div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+(function(){
+    var BASE = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api/v1';
+    function headers(){ var h={}; var t=localStorage.getItem('token'); if(t) h['Authorization']='Bearer '+t; h['Content-Type']='application/json'; return h; }
+    async function api(method, path, body){ var o={method:method,headers:headers()}; if(body) o.body=JSON.stringify(body); var r=await fetch(BASE+path,o); var d=await r.json().catch(function(){return {};}); if(!r.ok) throw new Error(d.message||('HTTP '+r.status)); return d; }
+    function toast(m){ var c=document.getElementById('toast')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'toast'})); c.textContent=m; c.style.cssText='position:fixed;bottom:20px;left:0;right:0;text-align:center;background:#1e1b4b;color:#fff;padding:10px;border-radius:10px;z-index:99'; setTimeout(function(){c.remove();},2500); }
+
+    var TYPES=['WELCOME','PROFILE_COMPLETED','PROPERTY_LIKE','PROPERTY_MATCH','NEW_MESSAGE','INSPECTION_REQUESTED','INSPECTION_CONFIRMED','INSPECTION_RESCHEDULED','INSPECTION_CANCELLED','PROPERTY_RECOMMENDATION','PROPERTY_PUBLISHED','PROPERTY_APPROVED','PROPERTY_REJECTED','LISTING_EXPIRY','ENQUIRY','AGENT_ASSIGNED'];
+    var disabled={};
+
+    async function loadAnalytics(){
+        try{ var a=(await api('GET','/admin/whatsapp/analytics')).data||{};
+            var items=[['Total Messages',a.totalMessages],['Delivered',a.delivered],['Read',a.read],['Failed',a.failed],['Pending',a.pending],['WhatsApp Users',a.totalWhatsappUsers],['Active Contacts',a.activeWhatsappContacts],['Queued Jobs',a.queuedJobs]];
+            document.getElementById('stats').innerHTML=items.map(function(x){return '<div class="stat"><div class="n">'+(x[1]??0)+'</div><div class="l">'+x[0]+'</div></div>';}).join('');
+            disabled=a.disabledEvents||{}; renderToggles();
+        }catch(e){ toast(e.message); }
+    }
+    function renderToggles(){
+        document.getElementById('toggles').innerHTML=TYPES.map(function(t){
+            var on = !(disabled[t]);
+            return '<div class="toggle"><span>'+t+'</span><input type="checkbox" data-type="'+t+'" '+(on?'checked':'')+'></div>';
+        }).join('');
+        document.querySelectorAll('#toggles input').forEach(function(cb){ cb.onchange=function(){ var body={}; body[this.dataset.type]=this.checked; api('PUT','/admin/whatsapp/settings',body).then(function(){ toast('Updated'); }).catch(function(e){ toast(e.message); }); }; });
+    }
+    async function loadMessages(){
+        var q=new URLSearchParams(); if(val('fStatus'))q.set('status',val('fStatus')); if(val('fType'))q.set('type',val('fType')); if(val('fPhone'))q.set('phone',val('fPhone')); if(val('fFrom'))q.set('from',val('fFrom')); if(val('fTo'))q.set('to',val('fTo'));
+        try{ var list=(await api('GET','/admin/whatsapp/messages'+q.toString())).data||[];
+            document.getElementById('empty').style.display=list.length?'none':'block';
+            document.getElementById('rows').innerHTML=list.map(function(n){
+                return '<tr><td>'+new Date(n.createdAt).toLocaleString()+'</td><td>'+n.notificationType+'</td><td>'+(n.recipientPhone||'')+'</td>'+
+                    '<td><span class="badge '+n.deliveryStatus+'">'+n.deliveryStatus+'</span></td><td>'+(n.templateName||'')+'</td>'+
+                    '<td>'+(n.deliveryStatus==='FAILED'?'<button class="btn btn-sm" data-retry="'+n.id+'">Retry</button>':'')+'</td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-retry]').forEach(function(b){ b.onclick=function(){ api('POST','/admin/whatsapp/messages/'+this.dataset.retry+'/retry').then(function(){ toast('Re-queued'); loadMessages(); }); }; });
+        }catch(e){ toast(e.message); }
+    }
+    function val(id){ return document.getElementById(id).value; }
+
+    async function loadCreds(){
+        try{ var c=(await api('GET','/admin/whatsapp/credentials')).data||{};
+            document.getElementById('cPhoneId').value=c.phoneNumberId||'';
+            document.getElementById('cBizId').value=c.businessAccountId||'';
+            document.getElementById('cApi').value=c.apiVersion||'';
+            document.getElementById('cCountry').value=c.defaultCountryCode||'';
+            document.getElementById('cEnabled').checked=!!c.whatsappEnabled;
+            document.getElementById('cToken').placeholder=c.accessTokenConfigured?'Configured (leave blank to keep)':'Access token';
+            document.getElementById('cVerify').placeholder=c.verifyTokenConfigured?'Configured (leave blank to keep)':'Webhook verify token';
+            document.getElementById('cSecret').placeholder=c.appSecretConfigured?'Configured (leave blank to keep)':'App secret';
+            document.getElementById('cHint').textContent='Secrets are stored server-side and never shown in full. Environment variables remain as fallback.';
+        }catch(e){ toast(e.message); }
+    }
+    document.getElementById('saveCreds').onclick=async function(){
+        try{
+            var body={whatsappEnabled:document.getElementById('cEnabled').checked,phoneNumberId:val('cPhoneId'),businessAccountId:val('cBizId'),apiVersion:val('cApi'),defaultCountryCode:val('cCountry')};
+            var t=val('cToken'); if(t) body.accessToken=t;
+            var v=val('cVerify'); if(v) body.verifyToken=v;
+            var s=val('cSecret'); if(s) body.appSecret=s;
+            await api('PUT','/admin/whatsapp/credentials',body);
+            document.getElementById('cToken').value=''; document.getElementById('cVerify').value=''; document.getElementById('cSecret').value='';
+            toast('Credentials saved'); loadCreds();
+        }catch(e){ toast(e.message); }
+    };
+
+    document.getElementById('fType').innerHTML='<option value="">Any type</option>'+TYPES.map(function(t){return '<option>'+t+'</option>';}).join('');
+    document.getElementById('apply').onclick=loadMessages;
+    loadCreds(); loadAnalytics(); loadMessages();
+})();
+</script>
+</body>
+</html>

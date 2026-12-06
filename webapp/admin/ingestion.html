@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Ingestion · HouseHunta Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--brand:#7c3aed;--brand-dark:#5b21b6;--accept:#10b981;--reject:#f43f5e;--warn:#f59e0b;--bg:#f5f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e0ff}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+        .app{max-width:1100px;margin:0 auto;padding:20px}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+        .brand{font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--brand),var(--brand-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+        .stat{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .stat .n{font-size:1.6rem;font-weight:800}.stat .l{font-size:.7rem;color:var(--muted);text-transform:uppercase}
+        .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(124,58,237,.08)}
+        .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        input{padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:.9rem;flex:1;min-width:220px}
+        .btn{padding:11px 16px;border-radius:11px;border:none;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff}
+        .btn-sm{padding:6px 10px;font-size:.75rem}
+        table{width:100%;border-collapse:collapse;font-size:.82rem}
+        th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+        th{color:var(--muted);font-size:.7rem;text-transform:uppercase}
+        .badge{font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:12px;color:#fff}
+        .COMPLETED{background:var(--accept)}.PARTIALLY_COMPLETED{background:#8b5cf6}.FAILED{background:var(--reject)}
+        .PENDING,.QUEUED,.PROCESSING{background:var(--warn)}.REQUIRES_AUTHORISATION{background:#3b82f6}
+        .UNSUPPORTED_SOURCE{background:#6b7280}
+        .empty{text-align:center;color:var(--muted);padding:24px}
+        .note{font-size:.75rem;color:var(--muted);margin-top:8px}
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="topbar">
+        <div class="brand">Social Ingestion</div>
+        <div class="row" style="flex:0">
+            <a href="user-acquisition.html" class="btn btn-sm" style="background:#fff;color:var(--brand);border:1px solid var(--line)">User Acquisition</a>
+            <a href="acquisition.html" class="btn btn-sm" style="background:#fff;color:var(--brand);border:1px solid var(--line)">Housing</a>
+        </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+        <div class="row">
+            <input id="url" placeholder="Paste a TikTok / Facebook / Instagram post URL">
+            <button class="btn" id="submit">Ingest URL</button>
+        </div>
+        <div class="note">Only authorised sources are collected. A job is marked Completed only after real records are retrieved and saved. Unsupported/private URLs are rejected.</div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin:0 0 10px">Ingestion Jobs</h3>
+        <table><thead><tr><th>URL</th><th>Platform</th><th>Status</th><th>Found</th><th>Saved</th><th>Dup</th><th>Message</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="empty" id="empty">No jobs yet.</div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+(function(){
+    var BASE=(typeof API_BASE_URL!=='undefined')?API_BASE_URL:'/api/v1';
+    var P='/admin/acquisition/ingestion';
+    function headers(){var h={};var t=localStorage.getItem('token');if(t)h['Authorization']='Bearer '+t;h['Content-Type']='application/json';return h;}
+    async function api(m,p,b){var o={method:m,headers:headers()};if(b)o.body=JSON.stringify(b);var r=await fetch(BASE+p,o);var d=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(d.message||('HTTP '+r.status));return d;}
+    function toast(m){var c=document.getElementById('t')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'t'}));c.textContent=m;c.style.cssText='position:fixed;bottom:20px;left:0;right:0;text-align:center;background:#1e1b4b;color:#fff;padding:10px;border-radius:10px;z-index:99';setTimeout(function(){c.remove();},3000);}
+
+    async function loadStats(){
+        try{ var s=(await api('GET',P+'/stats')).data||{};
+            var items=[['Total',s.total],['Pending',s.pending],['Queued',s.queued],['Processing',s.processing],['Completed',s.completed],['Partial',s.partially_completed],['Failed',s.failed],['Needs Auth',s.requires_authorisation],['Unsupported',s.unsupported_source]];
+            document.getElementById('stats').innerHTML=items.map(function(x){return '<div class="stat"><div class="n">'+(x[1]??0)+'</div><div class="l">'+x[0]+'</div></div>';}).join('');
+        }catch(e){toast(e.message);}
+    }
+    async function loadJobs(){
+        try{ var list=(await api('GET',P+'/jobs')).data||[];
+            document.getElementById('empty').style.display=list.length?'none':'block';
+            document.getElementById('rows').innerHTML=list.map(function(j){
+                return '<tr><td style="max-width:240px;overflow:hidden;text-overflow:ellipsis">'+(j.sourceUrl||'')+'</td><td>'+(j.platform||'')+'</td>'+
+                '<td><span class="badge '+j.status+'">'+(j.status||'')+'</span></td><td>'+(j.recordsFound??0)+'</td><td>'+(j.recordsSaved??0)+'</td><td>'+(j.duplicates??0)+'</td>'+
+                '<td style="max-width:220px;font-size:.75rem;color:var(--muted)">'+(j.message||'')+'</td>'+
+                '<td>'+(j.status==='FAILED'||j.status==='REQUIRES_AUTHORISATION'?'<button class="btn btn-sm" data-retry="'+j.id+'">Retry</button>':'')+'</td></tr>';
+            }).join('');
+            document.querySelectorAll('[data-retry]').forEach(function(b){b.onclick=function(){api('POST',P+'/jobs/'+this.dataset.retry+'/retry').then(function(){toast('Re-queued');loadJobs();});};});
+        }catch(e){toast(e.message);}
+    }
+
+    document.getElementById('submit').onclick=async function(){
+        var url=document.getElementById('url').value.trim(); if(!url){toast('Enter a URL');return;}
+        try{ var r=(await api('POST',P+'/jobs',{url:url})).data||{}; toast('Job '+r.id+' · '+r.status); document.getElementById('url').value=''; loadJobs(); loadStats(); }
+        catch(e){ toast(e.message); }
+    };
+
+    loadStats(); loadJobs();
+    setInterval(function(){ loadJobs(); loadStats(); }, 5000);
+})();
+</script>
+</body>
+</html>

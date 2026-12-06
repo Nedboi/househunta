@@ -116,6 +116,74 @@ public class PaymentGatewayController {
         return ResponseEntity.notFound().build();
     }
 
+    // ==================== GENERIC PROVIDER CONFIG (flutterwave, paystack) ====================
+
+    @GetMapping("/config/{provider}")
+    public ResponseEntity<Map<String, Object>> getProviderConfig(@PathVariable String provider) {
+        PaymentGatewayConfig config = gatewayConfigRepository.findFirstByProviderOrderByIdDesc(provider.toLowerCase());
+        Map<String, Object> r = new HashMap<>();
+        if (config != null) {
+            r.put("id", config.getId());
+            r.put("provider", config.getProvider());
+            r.put("isActive", config.getIsActive());
+            r.put("isTestMode", config.getIsTestMode());
+            r.put("webhookUrl", config.getWebhookUrl());
+            r.put("hasSecretKey", has(config.getSecretKeyEncrypted()));
+            r.put("hasPublicKey", has(config.getPublicKeyEncrypted()));
+            r.put("updatedAt", config.getUpdatedAt());
+        } else {
+            r.put("isActive", false);
+            r.put("hasSecretKey", false);
+            r.put("hasPublicKey", false);
+        }
+        return ResponseEntity.ok(r);
+    }
+
+    @PostMapping("/config/{provider}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> saveProviderConfig(
+            @PathVariable String provider, @RequestBody Map<String, Object> body) {
+        String secret = str(body.get("secretKey"));
+        if (!has(secret))
+            return ResponseEntity.badRequest().body(Map.of("error", "Secret key is required"));
+
+        PaymentGatewayConfig config = gatewayConfigRepository.findFirstByProviderOrderByIdDesc(provider.toLowerCase());
+        if (config == null) {
+            config = new PaymentGatewayConfig();
+            config.setProvider(provider.toLowerCase());
+        }
+        config.setSecretKeyEncrypted(encryptionService.encrypt(secret));
+        if (has(str(body.get("publicKey"))))
+            config.setPublicKeyEncrypted(encryptionService.encrypt(str(body.get("publicKey"))));
+        if (has(str(body.get("encryptionKey"))))
+            config.setEncryptionKeyEncrypted(encryptionService.encrypt(str(body.get("encryptionKey"))));
+        config.setIsActive(body.containsKey("isActive") ? (Boolean) body.get("isActive") : true);
+        config.setIsTestMode(body.containsKey("isTestMode") ? (Boolean) body.get("isTestMode") : true);
+        config.setWebhookUrl(str(body.get("webhookUrl")));
+        gatewayConfigRepository.save(config);
+
+        log.info("{} gateway config saved: active={}, testMode={}", provider, config.getIsActive(), config.getIsTestMode());
+        return ResponseEntity.ok(Map.of(
+                "message", provider + " configuration saved successfully",
+                "isActive", config.getIsActive(),
+                "isTestMode", config.getIsTestMode(),
+                "hasSecretKey", true));
+    }
+
+    @DeleteMapping("/config/{provider}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> deleteProviderConfig(@PathVariable String provider) {
+        PaymentGatewayConfig config = gatewayConfigRepository.findFirstByProviderOrderByIdDesc(provider.toLowerCase());
+        if (config != null) {
+            gatewayConfigRepository.delete(config);
+            return ResponseEntity.ok(Map.of("message", provider + " configuration deleted"));
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    private boolean has(String s) { return s != null && !s.isBlank(); }
+    private String str(Object o) { return o == null ? null : String.valueOf(o); }
+
     // ==================== SUBSCRIPTION PACKAGES ====================
 
     @GetMapping("/packages")

@@ -91,7 +91,7 @@
         <div class="page-header">
             <div>
                 <h1 class="page-title">HH Payment Gateway</h1>
-                <p class="page-subtitle">Flutterwave integration, subscription packages &amp; swipe limit management</p>
+                <p class="page-subtitle">Paystack &amp; Flutterwave configuration, subscription packages &amp; swipe limit management</p>
             </div>
             <div class="header-actions">
                 <button class="btn primary" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
@@ -102,6 +102,7 @@
 
         <div class="tabs">
             <div class="tab active" onclick="openTab(event, 'flutterwave')">Flutterwave Config</div>
+            <div class="tab" onclick="openTab(event, 'paystack')">Paystack Config</div>
             <div class="tab" onclick="openTab(event, 'packages')">Subscription Packages</div>
             <div class="tab" onclick="openTab(event, 'swipe-limit')">Swipe Limit</div>
             <div class="tab" onclick="openTab(event, 'transactions')">Transactions</div>
@@ -131,6 +132,27 @@
                             <button class="btn primary" onclick="saveFwConfig()"><i class="fas fa-save"></i> Save Config</button>
                             <button class="btn" onclick="hideFwForm()">Cancel</button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paystack Config Tab -->
+        <div id="paystack" class="tab-panel">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <div class="section-title">Paystack API Configuration</div>
+                    <button class="btn primary" onclick="showPsForm()"><i class="fas fa-plus"></i> Configure</button>
+                </div>
+                <div id="psStatus" style="margin-bottom:1rem;"></div>
+                <div id="psForm" class="hidden">
+                    <div class="form-row">
+                        <div><label>Secret Key</label><input id="psSecretKey" type="password" placeholder="sk_live_..."><span class="mask-toggle" id="psMaskToggle" onclick="toggleMask('psSecretKey','psMaskToggle')">Show</span></div>
+                        <div><label>Public Key</label><input id="psPublicKey" type="text" placeholder="pk_live_..."></div>
+                        <div><label>Webhook URL</label><input id="psWebhookUrl" type="text" placeholder="https://api.househunta.com/api/v1/payment/paystack/webhook"></div>
+                        <div style="align-self:end; display:flex; align-items:center; gap:0.5rem;"><label style="margin:0"><input type="checkbox" id="psIsActive"> Active</label></div>
+                        <div style="align-self:end; display:flex; align-items:center; gap:0.5rem;"><label style="margin:0"><input type="checkbox" id="psIsTestMode" checked> Test Mode</label></div>
+                        <div style="align-self:end"><button class="btn primary" onclick="savePsConfig()"><i class="fas fa-save"></i> Save Config</button><button class="btn" onclick="hidePsForm()">Cancel</button></div>
                     </div>
                 </div>
             </div>
@@ -218,6 +240,7 @@ function openTab(e, name) {
     document.getElementById(name).classList.add('active');
     if (e && e.target) e.target.classList.add('active');
     if (name === 'flutterwave') loadFwConfig();
+    if (name === 'paystack') loadPsConfig();
     if (name === 'packages') loadPackages();
     if (name === 'swipe-limit') loadSwipeLimit();
     if (name === 'transactions') loadTransactions();
@@ -270,6 +293,26 @@ async function saveFwConfig() {
         const r = await api("/config", { method: "POST", body: JSON.stringify(body) });
         hideFwForm(); loadFwConfig(); showAlert('success', r.message);
     } catch(e) { showAlert('error', e.message || 'Failed to save config'); }
+}
+
+// ==================== PAYSTACK CONFIG ====================
+async function loadPsConfig() {
+    try {
+        const r = await api("/config/paystack");
+        const s = document.getElementById('psStatus');
+        if (r.isActive) {
+            s.innerHTML = `<span class="badge green">● Active</span> | Test Mode: ${r.isTestMode ? 'Yes' : 'No'} | Secret Key: ${r.hasSecretKey ? 'Configured' : 'Not Configured'} | Public Key: ${r.hasPublicKey ? 'Configured' : 'Not Configured'}`;
+        } else {
+            s.innerHTML = `<span class="badge red">● Not Configured</span>`;
+        }
+    } catch(e) { console.error(e); }
+}
+function showPsForm() { document.getElementById('psForm').classList.remove('hidden'); document.getElementById('psSecretKey').value=''; document.getElementById('psPublicKey').value=''; document.getElementById('psWebhookUrl').value=''; document.getElementById('psIsActive').checked=true; document.getElementById('psIsTestMode').checked=true; }
+function hidePsForm() { document.getElementById('psForm').classList.add('hidden'); }
+async function savePsConfig() {
+    const body = { secretKey: document.getElementById('psSecretKey').value, publicKey: document.getElementById('psPublicKey').value, webhookUrl: document.getElementById('psWebhookUrl').value, isActive: document.getElementById('psIsActive').checked, isTestMode: document.getElementById('psIsTestMode').checked };
+    try { const r = await api("/config/paystack", { method: "POST", body: JSON.stringify(body) }); hidePsForm(); loadPsConfig(); showAlert('success', r.message); }
+    catch(e) { showAlert('error', e.message || 'Failed to save Paystack config'); }
 }
 
 // ==================== SUBSCRIPTION PACKAGES ====================
@@ -384,7 +427,7 @@ async function loadTransactions() {
     } catch(e) { console.error(e); }
 }
 
-document.addEventListener("DOMContentLoaded", () => { loadFwConfig(); loadPackages(); loadSwipeLimit(); loadTransactions(); });
+document.addEventListener("DOMContentLoaded", () => { loadFwConfig(); loadPsConfig(); loadPackages(); loadSwipeLimit(); loadTransactions(); });
 </script>
 </body>
 </html>

@@ -9,5 +9,7 @@ public interface PaymentGatewayConfigRepository extends JpaRepository<PaymentGat
 
     PaymentGatewayConfig findByProviderAndIsActiveTrue(String provider);
 
+    PaymentGatewayConfig findFirstByProviderOrderByIdDesc(String provider);
+
     boolean existsByProviderAndIsActiveTrue(String provider);
 }

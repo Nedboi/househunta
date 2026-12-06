@@ -120,7 +120,7 @@ class HouseHuntaPWA {
         const footer = document.getElementById('app-footer-nav');
         if (!footer) return;
 
-        footer.innerHTML = isAuth ? this.renderFooterNav(role) : '';
+        footer.innerHTML = this.renderFooterNav(role);
     }
 
     renderFooterNav(role) {
@@ -137,14 +137,17 @@ class HouseHuntaPWA {
                    {icon:'fa-building', label:'Properties', href:'/pwa/pages/properties.html'},
                    {icon:'fa-sliders-h', label:'Preferences', href:'/pwa/pages/matching-preferences.html'},
                    {icon:'fa-user-check', label:'Tenants', href:'/pwa/pages/matched-tenants.html'}]
-                : [{icon:'fa-home', label:'Home', href:'/pwa/'}];
-        return `<nav class="footer-nav">${items.map(i => {
-            const active = path === i.href || (i.href !== '/pwa/' && path.endsWith(i.href.replace('/pwa', '')));
-            return `
-            <a href="${i.href}" class="nav-item ${active ? 'active' : ''}">
-                <i class="fas fa-${i.icon}"></i>
-                <span>${i.label}</span>
-            </a>`;
+                : [{icon:'fa-home', label:'Home', href:'/pwa/'},
+                   {icon:'fa-compass', label:'Browse', href:'/pwa/pages/browse.html'},
+                   {icon:'fa-sign-in-alt', label:'Login', action:'login'}];
+        return `<nav class="footer-nav" aria-label="Primary">${items.map(i => {
+            const active = i.href && (path === i.href || (i.href !== '/pwa/' && path.endsWith(i.href.replace('/pwa', ''))));
+            const cls = 'nav-item' + (active ? ' active' : '');
+            const inner = `<i class="fas fa-${i.icon}"></i><span>${i.label}</span>`;
+            if (i.action === 'login') {
+                return `<button type="button" class="${cls}" onclick="HouseHunta.openAuth('login')">${inner}</button>`;
+            }
+            return `<a href="${i.href}" class="${cls}"${active ? ' aria-current="page"' : ''}>${inner}</a>`;
         }).join('')}</nav>`;
     }
 
