@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -35,6 +36,7 @@ public class DownloadQueueWorker {
      * Run every 5 seconds to pick up pending download jobs.
      */
     @Scheduled(fixedDelay = 5000)
+    @Transactional(readOnly = true)
     public void processPendingDownloads() {
         Pageable pageable = PageRequest.of(0, BATCH_SIZE);
         List<TiktokMediaAcquisitionJob> jobs = jobRepository.findPendingJobsForProcessing(

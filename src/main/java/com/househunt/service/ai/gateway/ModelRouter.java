@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -20,16 +19,13 @@ public class ModelRouter {
     private final AiTaskRouteRepository taskRouteRepository;
     private final AiFallbackRouteRepository fallbackRouteRepository;
     private final ModelRegistry modelRegistry;
-    private final ProviderRegistry providerRegistry;
 
     public ModelRouter(AiTaskRouteRepository taskRouteRepository,
                        AiFallbackRouteRepository fallbackRouteRepository,
-                       ModelRegistry modelRegistry,
-                       ProviderRegistry providerRegistry) {
+                       ModelRegistry modelRegistry) {
         this.taskRouteRepository = taskRouteRepository;
         this.fallbackRouteRepository = fallbackRouteRepository;
         this.modelRegistry = modelRegistry;
-        this.providerRegistry = providerRegistry;
     }
 
     @Transactional(readOnly = true)

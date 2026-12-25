@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.househunt.dto.ai.*;
 import com.househunt.service.ai.gateway.AiGatewayException;
 import com.househunt.service.ai.gateway.LlmProvider;
-import com.househunt.service.ai.security.AesEncryptionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.*;
@@ -27,19 +26,17 @@ public class GoogleGeminiProvider implements LlmProvider {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate;
-    private final AesEncryptionService encryptionService;
     private final String providerName = "Google Gemini";
     private final String apiEndpoint;
     private final String apiKey;
     private final String modelIdentifier;
     private final Integer requestTimeoutSeconds;
 
-    public GoogleGeminiProvider(RestTemplateBuilder restTemplateBuilder, AesEncryptionService encryptionService,
+    public GoogleGeminiProvider(RestTemplateBuilder restTemplateBuilder,
                                 @org.springframework.beans.factory.annotation.Value("${ai.provider.gemini.api-endpoint:}") String apiEndpoint,
                                 @org.springframework.beans.factory.annotation.Value("${ai.provider.gemini.api-key:}") String apiKey,
                                 @org.springframework.beans.factory.annotation.Value("${ai.provider.gemini.model:gemini-1.5-flash}") String model,
                                 @org.springframework.beans.factory.annotation.Value("${ai.provider.gemini.timeout-seconds:60}") Integer timeout) {
-        this.encryptionService = encryptionService;
         this.apiEndpoint = apiEndpoint;
         this.apiKey = apiKey;
         this.modelIdentifier = model;

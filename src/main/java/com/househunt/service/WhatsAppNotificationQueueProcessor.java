@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.househunt.model.entity.NotificationLog;
 import com.househunt.model.entity.WhatsAppNotification;
 import com.househunt.model.entity.WhatsAppNotificationQueue;
-import com.househunt.model.enums.NotificationStatus;
 import com.househunt.model.enums.NotificationType;
 import com.househunt.model.enums.WhatsAppDeliveryStatus;
 import com.househunt.repository.NotificationLogRepository;

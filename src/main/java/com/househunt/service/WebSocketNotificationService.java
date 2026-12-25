@@ -141,4 +141,24 @@ public class WebSocketNotificationService {
                                                 "propertyId", propertyId,
                                                 "timestamp", java.time.Instant.now().toString()));
         }
+
+        /**
+         * Send a custom notification payload to a specific user via the
+         * per-user /queue/notifications destination.
+         */
+        public void sendToUser(Long userId, String type, java.util.Map<String, Object> data) {
+                log.info("Sending custom notification to user: {}, type: {}", userId, type);
+                java.util.Map<String, Object> payload = new java.util.HashMap<>();
+                payload.put("type", type);
+                payload.putAll(data != null ? data : java.util.Map.of());
+                payload.put("timestamp", java.time.Instant.now().toString());
+                try {
+                        messagingTemplate.convertAndSendToUser(
+                                        userId.toString(),
+                                        "/queue/notifications",
+                                        payload);
+                } catch (Exception e) {
+                        log.warn("Failed to send WebSocket notification to user {}: {}", userId, e.getMessage());
+                }
+        }
 }

@@ -1,6 +1,5 @@
 package com.househunt.service.tiktok;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.househunt.config.TestRedisConfig;
 import com.househunt.model.entity.tiktok.TiktokMediaAcquisitionJob;
 import com.househunt.model.entity.tiktok.TiktokMediaFile;
@@ -12,10 +11,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.nio.file.Paths;
 import java.util.List;
@@ -39,13 +38,13 @@ public class TiktokMediaAcquisitionServiceTest {
     @Autowired
     private TiktokMediaFileRepository mediaFileRepository;
 
-    @MockBean(name = "ytDlpBackend")
+    @MockitoBean(name = "ytDlpBackend")
     private ExternalDownloaderBackend ytDlpBackend;
 
-    @MockBean
+    @MockitoBean
     private TiktokMediaStorage storage;
 
-    @MockBean
+    @MockitoBean
     private AesEncryptionService encryptionService;
 
     @BeforeEach

@@ -139,6 +139,9 @@ public class Property {
     @Size(max = 500, message = "Virtual tour URL must not exceed 500 characters")
     private String virtualTourUrl;
 
+    @Column(name = "videos")
+    private String videos;
+
     @Column(name = "is_available")
     @Builder.Default
     private Boolean isAvailable = true;

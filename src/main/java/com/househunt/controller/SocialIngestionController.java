@@ -60,9 +60,15 @@ public class SocialIngestionController {
         if (file != null && !file.isEmpty()) {
             rows = parseCsv(file);
         } else if (body != null && body.get("rows") instanceof List<?> list) {
-            for (Object o : list)
-                if (o instanceof Map<?, ?> m)
-                    rows.add((Map<String, Object>) m);
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    for (Map.Entry<?, ?> entry : m.entrySet()) {
+                        row.put(String.valueOf(entry.getKey()), entry.getValue());
+                    }
+                    rows.add(row);
+                }
+            }
         }
         return ApiResponse.success(ingestionService.importRows(rows));
     }

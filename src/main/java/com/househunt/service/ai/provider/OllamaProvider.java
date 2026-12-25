@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.househunt.dto.ai.*;
 import com.househunt.service.ai.gateway.AiGatewayException;
 import com.househunt.service.ai.gateway.LlmProvider;
-import com.househunt.service.ai.security.AesEncryptionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.*;
@@ -27,17 +26,15 @@ public class OllamaProvider implements LlmProvider {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate;
-    private final AesEncryptionService encryptionService;
     private final String providerName = "Ollama";
     private final String baseUrl;
     private final String modelIdentifier;
     private final Integer requestTimeoutSeconds;
 
-    public OllamaProvider(RestTemplateBuilder restTemplateBuilder, AesEncryptionService encryptionService,
+    public OllamaProvider(RestTemplateBuilder restTemplateBuilder,
                           @org.springframework.beans.factory.annotation.Value("${ai.provider.ollama.base-url:http://localhost:11434}") String baseUrl,
                           @org.springframework.beans.factory.annotation.Value("${ai.provider.ollama.model:llama3.1:8b}") String model,
                           @org.springframework.beans.factory.annotation.Value("${ai.provider.ollama.timeout-seconds:120}") Integer timeout) {
-        this.encryptionService = encryptionService;
         String resolvedBaseUrl = baseUrl != null ? baseUrl : "http://localhost:11434";
         if (resolvedBaseUrl.endsWith("/")) resolvedBaseUrl = resolvedBaseUrl.substring(0, resolvedBaseUrl.length() - 1);
         this.baseUrl = resolvedBaseUrl;

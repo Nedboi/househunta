@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HouseHunta — Property Match</title>
+<style>
+  :root {
+    --ink:#17211d; --muted:#748078; --line:#e8ece9; --green:#16784d;
+    --green-dark:#105d3b; --mint:#eaf5ee; --bg:#f5f7f5; --white:#fff;
+    --amber:#b76a18; --shadow:0 12px 32px rgba(25,45,34,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  button{font:inherit;cursor:pointer}
+  .app{max-width:430px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:94px;box-shadow:0 0 50px rgba(20,40,28,.06)}
+  .topbar{height:60px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.96);z-index:5;backdrop-filter:blur(12px)}
+  .back{width:38px;height:38px;border:1px solid var(--line);border-radius:13px;background:white;display:grid;place-items:center;color:#29362f;font-size:20px}
+  .brand{font-weight:800;letter-spacing:-.6px;font-size:17px}.brand span{color:var(--green)}
+  .top-action{font-size:12px;color:var(--muted);font-weight:650}
+  .hero{position:relative;height:252px;background:#dce5df;overflow:hidden}
+  .hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.48))}
+  .photo-count{position:absolute;z-index:1;right:16px;top:15px;border-radius:20px;background:rgba(20,25,22,.55);color:white;padding:7px 11px;font-size:11px;font-weight:700}
+  .match-tag{position:absolute;z-index:1;left:16px;bottom:17px;background:#fff;color:var(--green);border-radius:30px;padding:8px 12px;font-size:11px;font-weight:800;box-shadow:0 4px 15px #0002}
+  .content{padding:20px 18px 22px}
+  .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.15px;color:var(--green);font-weight:850;margin-bottom:8px}
+  h1{font-size:23px;line-height:1.2;letter-spacing:-.7px;margin:0 0 9px}
+  .location{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .price-row{display:flex;align-items:center;justify-content:space-between;margin-top:17px}
+  .price{font-size:21px;font-weight:850;letter-spacing:-.5px}.price small{font-size:11px;color:var(--muted);font-weight:550}
+  .facts{display:flex;gap:15px;color:#536057;font-size:11px;font-weight:650}
+  .fact{display:flex;align-items:center;gap:5px}
+  .divider{height:1px;background:var(--line);margin:20px 0}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  h2{font-size:18px;letter-spacing:-.45px;margin:0 0 5px}
+  .sub{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+  .pill{background:var(--mint);color:var(--green);font-size:10px;font-weight:800;padding:7px 9px;border-radius:20px;white-space:nowrap}
+  .slots{display:grid;gap:10px;margin-top:17px}
+  .slot{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:15px;padding:13px 13px 12px;text-align:left;transition:.18s;display:block}
+  .slot.selected{border-color:var(--green);background:#f5fbf7;box-shadow:0 0 0 3px rgba(22,120,77,.07)}
+  .slot-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .slot-main{display:flex;align-items:center;gap:11px;min-width:0}
+  .datebox{width:48px;height:51px;border-radius:11px;background:#f1f4f1;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+  .selected .datebox{background:#e4f2e9}
+  .datebox b{font-size:9px;letter-spacing:.7px;color:var(--green)}
+  .datebox strong{font-size:16px;line-height:1.25}
+  .slot-time{font-size:13px;font-weight:800;margin-bottom:5px}
+  .slot-attending{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .radio{width:19px;height:19px;border:1.5px solid #cbd4cd;border-radius:50%;display:grid;place-items:center;flex:none}
+  .selected .radio{border-color:var(--green);background:var(--green)}
+  .selected .radio:after{content:"";width:6px;height:6px;border-radius:50%;background:white}
+  .slot-bottom{display:flex;align-items:center;justify-content:space-between;margin:11px 0 0 59px;font-size:10px;color:var(--muted)}
+  .capacity{height:4px;background:#edf0ed;border-radius:5px;overflow:hidden;width:86px}
+  .capacity span{display:block;height:100%;background:#69a984;border-radius:5px}
+  .agent{display:flex;align-items:center;gap:10px;margin-top:17px;padding:12px;background:#f8faf8;border-radius:14px}
+  .avatar{height:37px;width:37px;border-radius:50%;background:#dcebe1;color:var(--green);display:grid;place-items:center;font-size:13px;font-weight:850}
+  .agent-name{font-size:12px;font-weight:800}.agent-role{font-size:10px;color:var(--muted);margin-top:3px}
+  .verified{margin-left:auto;color:var(--green);font-size:10px;font-weight:750}
+  .note{display:flex;gap:9px;background:#f5f8f5;border:1px solid #edf1ed;border-radius:13px;padding:12px;margin-top:14px}
+  .note-icon{color:var(--green);font-size:16px}.note strong{font-size:11px;display:block;margin-bottom:3px}.note p{font-size:10px;line-height:1.45;color:var(--muted);margin:0}
+  .sticky-cta{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:rgba(255,255,255,.97);backdrop-filter:blur(12px);padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:6}
+  .cta{width:100%;border:0;border-radius:13px;background:var(--green);color:#fff;height:49px;font-size:13px;font-weight:850;box-shadow:0 7px 16px rgba(22,120,77,.2)}
+  .cta:active{transform:scale(.99);background:var(--green-dark)}
+  .cta-sub{text-align:center;color:var(--muted);font-size:9px;margin-top:7px}
+  .toast{position:fixed;left:50%;bottom:93px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#17211d;color:white;padding:11px 15px;border-radius:12px;font-size:11px;box-shadow:var(--shadow);transition:.22s;z-index:10;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(min-width:600px){body{padding:24px 0}.app{border-radius:24px;overflow:hidden;min-height:850px}.topbar{position:relative}.sticky-cta{bottom:24px;border-radius:0 0 24px 24px}.hero{height:270px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <button class="back" aria-label="Go back" onclick="history.back()">‹</button>
+    <div class="brand">House<span>Hunta</span></div>
+    <div class="top-action">MATCH DETAILS</div>
+  </header>
+
+  <section class="hero">
+    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85" alt="Bright modern apartment living room">
+    <div class="photo-count">1 / 8 photos</div>
+    <div class="match-tag">♥ &nbsp; It's a match</div>
+  </section>
+
+  <section class="content">
+    <div class="eyebrow">Your property match</div>
+    <h1>Modern 2-bedroom apartment</h1>
+    <div class="location">⌖ &nbsp; Lekki Phase 1, Lagos</div>
+    <div class="price-row">
+      <div class="price">₦3,500,000 <small>/ year</small></div>
+      <div class="facts"><span class="fact">▣ 2 beds</span><span class="fact">◫ 2 baths</span></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-head">
+      <div>
+        <h2>Upcoming group viewings</h2>
+        <p class="sub">Pick a scheduled time that works for you.</p>
+      </div>
+      <span class="pill">3 SESSIONS</span>
+    </div>
+
+    <div class="slots" id="slots">
+      <button class="slot selected" data-session="Saturday, 27 December at 10:00 AM" onclick="selectSlot(this)">
+        <div class="slot-top">
+          <div class="slot-main">
+            <div class="datebox"><b>SAT</b><strong>27</strong></div>
+            <div><div class="slot-time">10:00 AM – 11:00 AM</div><div class="slot-attending">♧ &nbsp; 8 people joined</div></div>
+          </div>
+          <span class="radio"></span>
+        </div>
+        <div class="slot-bottom"><span>12 spaces remaining</span><span class="capacity"><span style="width:40%"></span></span></div>
+      </button>
+
+      <button class="slot" data-session="Saturday, 27 December at 2:00 PM" onclick="selectSlot(this)">
+        <div class="slot-top">
+          <div class="slot-main">
+            <div class="datebox"><b>SAT</b><strong>27</strong></div>
+            <div><div class="slot-time">2:00 PM – 3:00 PM</div><div class="slot-attending">♧ &nbsp; 14 people joined</div></div>
+          </div>
+          <span class="radio"></span>
+        </div>
+        <div class="slot-bottom"><span>6 spaces remaining</span><span class="capacity"><span style="width:70%"></span></span></div>
+      </button>
+
+      <button class="slot" data-session="Sunday, 28 December at 11:00 AM" onclick="selectSlot(this)">
+        <div class="slot-top">
+          <div class="slot-main">
+            <div class="datebox"><b>SUN</b><strong>28</strong></div>
+            <div><div class="slot-time">11:00 AM – 12:00 PM</div><div class="slot-attending">♧ &nbsp; 5 people joined</div></div>
+          </div>
+          <span class="radio"></span>
+        </div>
+        <div class="slot-bottom"><span>5 spaces remaining</span><span class="capacity"><span style="width:50%"></span></span></div>
+      </button>
+    </div>
+
+    <div class="agent">
+      <div class="avatar">TA</div>
+      <div><div class="agent-name">Tunde Adebayo</div><div class="agent-role">Verified property agent · Lekki</div></div>
+      <div class="verified">✓ Verified</div>
+    </div>
+
+    <div class="note">
+      <div class="note-icon">ⓘ</div>
+      <div><strong>You're joining a group viewing</strong><p>You'll view the property alongside other interested renters. Your HouseHunta subscription covers the viewing — no extra viewing fee.</p></div>
+    </div>
+  </section>
+
+  <footer class="sticky-cta">
+    <button class="cta" onclick="confirmJoin()">Join selected viewing&nbsp; →</button>
+    <div class="cta-sub">Active subscription required · You can cancel before the session</div>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  let selectedSession = "Saturday, 27 December at 10:00 AM";
+  function selectSlot(button) {
+    document.querySelectorAll('.slot').forEach(slot => slot.classList.remove('selected'));
+    button.classList.add('selected');
+    selectedSession = button.dataset.session;
+  }
+  function confirmJoin() {
+    const toast = document.getElementById('toast');
+    toast.textContent = 'Demo: selected ' + selectedSession;
+    toast.classList.add('show');
+    window.clearTimeout(window.__toastTimer);
+    window.__toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+</script>
+</body>
+</html>

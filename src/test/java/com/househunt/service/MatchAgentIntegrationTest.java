@@ -11,11 +11,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -59,10 +59,10 @@ public class MatchAgentIntegrationTest {
         @Autowired
         private AppointmentService appointmentService;
 
-        @MockBean(name = "redisTemplate")
+        @MockitoBean(name = "redisTemplate")
         private RedisTemplate<String, Object> redisTemplate;
 
-        @MockBean
+        @MockitoBean
         private ValueOperations<String, Object> valueOperations;
 
         private User landlord;

@@ -1,9 +1,7 @@
 package com.househunt.service.tiktok.discovery;
 
 import com.househunt.model.entity.tiktok.TiktokDiscoveryTarget;
-import com.househunt.model.enums.tiktok.DiscoveryProvider;
 import com.househunt.model.enums.tiktok.DiscoveryStatus;
-import com.househunt.model.enums.tiktok.DiscoveryTargetType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

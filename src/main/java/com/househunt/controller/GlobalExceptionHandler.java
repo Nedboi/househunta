@@ -170,9 +170,13 @@ public class GlobalExceptionHandler {
                 Map<String, String> errors = new HashMap<>();
                 ex.getParameterValidationResults().forEach(pvr -> {
                         pvr.getResolvableErrors().forEach(error -> {
-                                String fieldName = pvr.getMethodParameter() != null && pvr.getMethodParameter().getMethod() != null
-                                        ? pvr.getMethodParameter().getMethod().getParameters()[0].getName()
-                                        : "unknown";
+                                String fieldName = "unknown";
+                                if (pvr.getMethodParameter() != null) {
+                                    java.lang.reflect.Method method = pvr.getMethodParameter().getMethod();
+                                    if (method != null && method.getParameterCount() > 0) {
+                                        fieldName = method.getParameters()[0].getName();
+                                    }
+                                }
                                 String errorMessage = error.getDefaultMessage();
                                 errors.put(fieldName, errorMessage != null ? errorMessage : "Invalid value");
                         });

@@ -12,7 +12,6 @@ import com.househunt.repository.PaymentTransactionRepository;
 import com.househunt.repository.SubscriptionPackageRepository;
 import com.househunt.repository.UserRepository;
 import com.househunt.service.ai.security.AesEncryptionService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,7 +27,6 @@ import org.springframework.data.domain.Sort;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -264,7 +262,6 @@ public class FlutterwavePaymentService {
                 JsonNode data = responseBody.get("data");
                 String status = data.has("status") ? data.get("status").asText() : null;
                 String amount = data.has("amount") ? data.get("amount").asText() : null;
-                String currency = data.has("currency") ? data.get("currency").asText() : null;
                 String flwRef = data.has("flw_ref") ? data.get("flw_ref").asText() : null;
 
                 transaction.setFlutterwaveRef(flwRef);
@@ -282,13 +279,12 @@ public class FlutterwavePaymentService {
                         SubscriptionPackage pkg = packageRepository.findById(packageId).orElse(null);
                         if (pkg != null) {
                             // Cancel existing subscriptions and create new one
-                            com.househunt.model.entity.Subscription subscription =
-                                    subscriptionService.subscribe(
-                                            userId,
-                                            pkg.getPlanType(),
-                                            txRef,
-                                            new BigDecimal(amount != null ? amount : "0")
-                                    );
+                            subscriptionService.subscribe(
+                                    userId,
+                                    pkg.getPlanType(),
+                                    txRef,
+                                    new BigDecimal(amount != null ? amount : "0")
+                            );
                             log.info("Subscription activated for user {} on package {}", userId, pkg.getName());
                         }
                     }

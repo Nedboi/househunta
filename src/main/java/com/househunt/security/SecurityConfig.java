@@ -55,29 +55,29 @@ public class SecurityConfig {
                                                                 "/api/public/**",
                                                                 "/login/oauth2/**",
                                                                 "/oauth2/**"))
-                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                                 .authorizeHttpRequests(auth -> auth
-                                // Public endpoints
-                                .requestMatchers("/api/auth/**").permitAll()
-                                .requestMatchers("/api/v1/auth/**").permitAll()
-                                .requestMatchers("/api/public/**").permitAll()
-                                .requestMatchers("/api/v1/locations").permitAll()
-                                .requestMatchers("/api/v1/locations/root").permitAll()
-                                .requestMatchers("/api/v1/locations/search").permitAll()
-                                .requestMatchers("/ws/**").permitAll()
-                                .requestMatchers("/error").permitAll()
-                                .requestMatchers("/login/oauth2/**").permitAll()
-                                .requestMatchers("/oauth2/**").permitAll()
-                                // HH Intelligence - webhook intake is public, sitemap/robots public
-                                .requestMatchers("/api/v1/hh-intelligence/whatsapp/**").permitAll()
-                                .requestMatchers("/api/v1/hh-intelligence/sitemap.xml").permitAll()
-                                .requestMatchers("/api/v1/hh-intelligence/robots.txt").permitAll()
-                                // WhatsApp Cloud webhook (verified by hub token / signature)
-                                .requestMatchers("/api/webhooks/**").permitAll()
-                                .requestMatchers("/api/v1/webhooks/**").permitAll()
-                                // Worker → app callback (token-authenticated in controller)
-                                .requestMatchers("/api/v1/worker/**").permitAll()
-                                // Swagger/API docs
+                                                // Public endpoints
+                                                .requestMatchers("/api/auth/**").permitAll()
+                                                .requestMatchers("/api/v1/auth/**").permitAll()
+                                                .requestMatchers("/api/public/**").permitAll()
+                                                .requestMatchers("/api/v1/locations").permitAll()
+                                                .requestMatchers("/api/v1/locations/root").permitAll()
+                                                .requestMatchers("/api/v1/locations/search").permitAll()
+                                                .requestMatchers("/ws/**").permitAll()
+                                                .requestMatchers("/error").permitAll()
+                                                .requestMatchers("/login/oauth2/**").permitAll()
+                                                .requestMatchers("/oauth2/**").permitAll()
+                                                // HH Intelligence - webhook intake is public, sitemap/robots public
+                                                .requestMatchers("/api/v1/hh-intelligence/whatsapp/**").permitAll()
+                                                .requestMatchers("/api/v1/hh-intelligence/sitemap.xml").permitAll()
+                                                .requestMatchers("/api/v1/hh-intelligence/robots.txt").permitAll()
+                                                // WhatsApp Cloud webhook (verified by hub token / signature)
+                                                .requestMatchers("/api/webhooks/**").permitAll()
+                                                .requestMatchers("/api/v1/webhooks/**").permitAll()
+                                                // Worker → app callback (token-authenticated in controller)
+                                                .requestMatchers("/api/v1/worker/**").permitAll()
+                                                // Swagger/API docs
                                                 .requestMatchers("/swagger-ui/**").permitAll()
                                                 .requestMatchers("/v3/api-docs/**").permitAll()
                                                 // Admin endpoints
@@ -96,6 +96,13 @@ public class SecurityConfig {
                                                 // Appointment endpoints - accessible by TENANT, AGENT, and ADMIN
                                                 .requestMatchers("/api/appointments/**")
                                                 .hasAnyRole("TENANT", "AGENT", "ADMIN")
+                                                // Group viewing / pool viewing endpoints
+                                                .requestMatchers("/api/v1/viewing-sessions/**")
+                                                .hasAnyRole("TENANT", "AGENT", "ADMIN")
+                                                .requestMatchers("/api/v1/agent/viewing-sessions/**")
+                                                .hasAnyRole("AGENT", "ADMIN")
+                                                .requestMatchers("/api/v1/admin/viewing-sessions/**")
+                                                .hasRole("ADMIN")
                                                 // Landlord endpoints
                                                 // Tenant endpoints
                                                 // Swipe-to-match: owner criteria & matched tenants, renter matches
@@ -120,7 +127,7 @@ public class SecurityConfig {
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authenticationProvider(authenticationProvider())
-                                .oauth2Login(oauth2 -> oauth2
+                                .oauth2Login(oAuth2 -> oAuth2
                                                 .userInfoEndpoint(userInfo -> userInfo
                                                                 .userService(customOAuth2UserService))
                                                 .successHandler(oAuth2AuthenticationSuccessHandler)

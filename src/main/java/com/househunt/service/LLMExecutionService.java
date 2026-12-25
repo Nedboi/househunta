@@ -79,7 +79,6 @@ public class LLMExecutionService {
     private LlmInvocationResponse call(LLMProviderConfiguration p, LlmInvocationRequest req, Long agentId, boolean fallback) {
         LLMProviderConfiguration decrypted = configService.decryptedCopy(p);
         LLMProviderAdapter adapter = providerFactory.get(p.getProviderType());
-        long start = System.currentTimeMillis();
         try {
             LlmInvocationResponse r = adapter.chat(decrypted, req);
             r.setFallback(fallback);

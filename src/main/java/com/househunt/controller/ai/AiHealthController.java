@@ -20,7 +20,6 @@ import java.util.concurrent.TimeUnit;
 @RequestMapping("/api/v1/ai/health")
 @RequiredArgsConstructor
 @Slf4j
-@PreAuthorize("hasRole('ADMIN')")
 public class AiHealthController {
 
     private final AiModelHealthRepository healthRepository;
@@ -28,6 +27,7 @@ public class AiHealthController {
     private final ProviderRegistry providerRegistry;
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Map<String, Object>>> health() {
         List<Map<String, Object>> result = new ArrayList<>();
         for (var h : healthRepository.findAll()) {
@@ -52,6 +52,7 @@ public class AiHealthController {
     }
 
     @GetMapping("/summary")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> summary() {
         List<AiModelHealth> all = healthRepository.findAll();
         long healthy = all.stream().filter(h -> "HEALTHY".equals(h.getStatus())).count();
@@ -66,6 +67,7 @@ public class AiHealthController {
     }
 
     @PostMapping("/check")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> checkAll() {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         for (var m : modelRegistry.listAvailableModels()) {

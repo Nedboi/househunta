@@ -662,17 +662,6 @@ public class PropertyMatchingService {
         }
     }
 
-    private void safeWhatsApp(Long userId, String message) {
-        if (userId == null || whatsAppService == null)
-            return;
-        try {
-            whatsAppService.sendMessageAsync(userId, message,
-                    com.househunt.model.enums.NotificationType.MATCH);
-        } catch (Exception e) {
-            log.debug("WhatsApp notification skipped: {}", e.getMessage());
-        }
-    }
-
     private DiscoverPropertyDto toDiscoverDto(Property p, String likeStatus, String matchStatus, Map<Long, String> names) {
         List<String> images = parseStringList(p.getImages());
         return DiscoverPropertyDto.builder()

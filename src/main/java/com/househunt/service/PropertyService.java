@@ -142,6 +142,7 @@ public class PropertyService {
         property.setHasFurnished(propertyDetails.getHasFurnished());
         property.setPetFriendly(propertyDetails.getPetFriendly());
         property.setImages(propertyDetails.getImages());
+        property.setVideos(propertyDetails.getVideos());
         property.setVirtualTourUrl(propertyDetails.getVirtualTourUrl());
         property.setIsAvailable(propertyDetails.getIsAvailable());
         property.setAvailableFrom(propertyDetails.getAvailableFrom());

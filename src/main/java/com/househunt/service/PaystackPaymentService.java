@@ -1,6 +1,5 @@
 package com.househunt.service;
 
-import com.househunt.exception.ResourceNotFoundException;
 import com.househunt.model.entity.PaymentGatewayConfig;
 import com.househunt.repository.PaymentGatewayConfigRepository;
 import lombok.RequiredArgsConstructor;
@@ -58,14 +57,14 @@ public class PaystackPaymentService {
         body.put("currency", currency);
         body.put("reference", reference);
         if (callbackUrl != null) body.put("callback_url", callbackUrl);
-        ResponseEntity<Map> resp = restTemplate.postForEntity(BASE + "/transaction/initialize",
+        ResponseEntity<Map<String, Object>> resp = (ResponseEntity<Map<String, Object>>) (ResponseEntity<?>) restTemplate.postForEntity(BASE + "/transaction/initialize",
                 new HttpEntity<>(body, auth()), Map.class);
         return resp.getBody();
     }
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> verify(String reference) {
-        ResponseEntity<Map> resp = restTemplate.exchange(BASE + "/transaction/verify/" + reference,
+        ResponseEntity<Map<String, Object>> resp = (ResponseEntity<Map<String, Object>>) (ResponseEntity<?>) restTemplate.exchange(BASE + "/transaction/verify/" + reference,
                 HttpMethod.GET, new HttpEntity<>(auth()), Map.class);
         return resp.getBody();
     }

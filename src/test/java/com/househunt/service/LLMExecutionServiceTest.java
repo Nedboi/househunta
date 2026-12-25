@@ -1,6 +1,5 @@
 package com.househunt.service;
 
-import com.househunt.dto.ai.LlmInvocationRequest;
 import com.househunt.dto.ai.LlmInvocationResponse;
 import com.househunt.model.entity.AIAgentConfiguration;
 import com.househunt.model.entity.LLMProviderConfiguration;

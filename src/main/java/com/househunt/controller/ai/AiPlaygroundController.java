@@ -23,7 +23,6 @@ public class AiPlaygroundController {
 
     @PostMapping("/test")
     public ResponseEntity<?> testModel(@RequestBody Map<String, Object> body) {
-        String model = (String) body.get("model");
         String systemPrompt = (String) body.getOrDefault("systemPrompt", "You are a helpful assistant.");
         String userPrompt = (String) body.get("userPrompt");
         Double temperature = body.containsKey("temperature") ? Double.valueOf(body.get("temperature").toString()) : 0.3;
@@ -64,9 +63,10 @@ public class AiPlaygroundController {
         String userPrompt = (String) body.get("userPrompt");
         List<String> modelIds = (List<String>) body.get("modelIds");
         List<Map<String, Object>> results = new ArrayList<>();
-        for (String id : modelIds) {
+        for (String modelId : modelIds) {
+            log.debug("Comparing model {}", modelId);
             try {
-                com.househunt.dto.ai.LlmResponse resp = llmGateway.generate(
+                llmGateway.generate(
                         LlmRequest.builder().systemPrompt(systemPrompt).userPrompt(userPrompt)
                                 .temperature(0.3).maxTokens(1000).responseFormat("text").build(),
                         "playground_compare", "admin");

@@ -11,7 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -198,7 +200,8 @@ public class AiOrchestrator {
         jobRepository.save(job);
     }
 
-    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 5000)
+    @Scheduled(fixedDelay = 5000)
+    @Transactional(readOnly = true)
     public void processPendingJobs() {
         Pageable pageable = PageRequest.of(0, 5);
         List<AiProcessingJob> jobs = jobRepository.findPendingJobsForProcessing(

@@ -3,8 +3,6 @@ package com.househunt.service.ai.gateway;
 import com.househunt.dto.ai.*;
 import com.househunt.model.entity.ai.AiRequest;
 import com.househunt.model.entity.ai.AiPromptVersion;
-import com.househunt.repository.ai.AiRequestRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,30 +24,27 @@ public class LlmGateway {
     private final ProviderRegistry providerRegistry;
     private final PromptManager promptManager;
     private final AiRequestRecorder requestRecorder;
-    private final AiRequestRepository requestRepository;
     private AiResponseValidator responseValidator;
 
     @Autowired
     public LlmGateway(ModelRouter modelRouter, FallbackManager fallbackManager,
                       ModelRegistry modelRegistry, ProviderRegistry providerRegistry,
                       PromptManager promptManager, AiRequestRecorder requestRecorder,
-                      AiRequestRepository requestRepository, AiResponseValidator responseValidator) {
+                      AiResponseValidator responseValidator) {
         this.modelRouter = modelRouter;
         this.fallbackManager = fallbackManager;
         this.modelRegistry = modelRegistry;
         this.providerRegistry = providerRegistry;
         this.promptManager = promptManager;
         this.requestRecorder = requestRecorder;
-        this.requestRepository = requestRepository;
         this.responseValidator = responseValidator;
     }
 
     public LlmGateway(ModelRouter modelRouter, FallbackManager fallbackManager,
                       ModelRegistry modelRegistry, ProviderRegistry providerRegistry,
-                      PromptManager promptManager, AiRequestRecorder requestRecorder,
-                      AiRequestRepository requestRepository) {
+                      PromptManager promptManager, AiRequestRecorder requestRecorder) {
         this(modelRouter, fallbackManager, modelRegistry, providerRegistry,
-             promptManager, requestRecorder, requestRepository, null);
+             promptManager, requestRecorder, null);
     }
 
     @Transactional

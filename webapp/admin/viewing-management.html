@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Viewing Management - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .admin-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-page">
+        <div class="admin-header">
+            <h1><i class="fas fa-shield-alt"></i> Property Viewing Management</h1>
+            <p>Global visibility and control over all viewing sessions</p>
+        </div>
+
+        <div class="admin-container">
+            <div class="stat-grid" id="adminStats"></div>
+
+            <h2 class="section-title">All viewing sessions</h2>
+            <div class="filter-bar" id="filterBar">
+                <input type="text" id="filterLga" placeholder="LGA">
+                <input type="text" id="filterAgent" placeholder="Agent ID">
+                <input type="text" id="filterProperty" placeholder="Property ID">
+                <input type="date" id="filterDateFrom">
+                <input type="date" id="filterDateTo">
+                <select id="filterStatus">
+                    <option value="">All statuses</option>
+                    <option value="OPEN">Open</option>
+                    <option value="FULL">Full</option>
+                    <option value="IN_PROGRESS">In progress</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+                <select id="filterCapacity">
+                    <option value="">All capacity</option>
+                    <option value="FULL">Full</option>
+                    <option value="OPEN">Open</option>
+                    <option value="UNLIMITED">Unlimited</option>
+                </select>
+            </div>
+            <table id="adminSessionsTable">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>LGA</th>
+                        <th>Agent</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Registered</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="adminSessionsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        function getApiBase() {
+            return (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api/v1';
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            return token ? { 'Authorization': 'Bearer ' + token } : {};
+        }
+
+        async function apiFetch(path, options) {
+            const res = await fetch(getApiBase() + path, options || {});
+            if (!res.ok) {
+                let message = 'Request failed (' + res.status + ')';
+                try {
+                    const payload = await res.json();
+                    if (payload && payload.message) message = payload.message;
+                } catch (e) { /* ignore */ }
+                throw new Error(message);
+            }
+            return res.json();
+        }
+
+        function unwrap(payload) {
+            if (payload && Object.prototype.hasOwnProperty.call(payload, 'data')) return payload.data;
+            return payload;
+        }
+
+        async function loadAnalytics() {
+            try {
+                const payload = await apiFetch('/admin/viewing-sessions/analytics', { headers: getAuthHeaders() });
+                const a = unwrap(payload);
+                if (!a) return;
+                const el = document.getElementById('adminStats');
+                el.innerHTML = `
+                    <div class="stat-card"><div class="stat-value">${a.totalSessions ?? 0}</div><div class="stat-label">Total sessions</div></div>
+                    <div class="stat-card"><div class="stat-value">${a.upcomingSessions ?? 0}</div><div class="stat-label">Upcoming sessions</div></div>
+                    <div class="stat-card"><div class="stat-value">${a.totalRegisteredRenters ?? 0}</div><div class="stat-label">Total registered renters</div></div>
+                    <div class="stat-card"><div class="stat-value">${a.completedSessions ?? 0}</div><div class="stat-label">Completed sessions</div></div>
+                    <div class="stat-card"><div class="stat-value">${a.cancelledSessions ?? 0}</div><div class="stat-label">Cancelled sessions</div></div>
+                    <div class="stat-card"><div class="stat-value">${a.averageAttendance ?? 0}</div><div class="stat-label">Average attendance</div></div>
+                `;
+            } catch (e) { /* ignore */ }
+        }
+
+        function capacityStatusOf(s) {
+            if (s.capacity === null || s.capacity === undefined) return 'UNLIMITED';
+            if ((s.registeredCount || 0) >= s.capacity) return 'FULL';
+            return 'OPEN';
+        }
+
+        function applyFilters(s, f) {
+            if (f.lga && s.property && s.property.city && s.property.city !== f.lga) return false;
+            if (f.agentId && String(s.agentId) !== String(f.agentId)) return false;
+            if (f.propertyId && String(s.propertyId) !== String(f.propertyId)) return false;
+            if (f.status && s.status !== f.status) return false;
+            if (f.dateFrom && s.scheduledDate < f.dateFrom) return false;
+            if (f.dateTo && s.scheduledDate > f.dateTo) return false;
+            if (f.capacityStatus && capacityStatusOf(s) !== f.capacityStatus) return false;
+            return true;
+        }
+
+        async function loadSessions() {
+            const body = document.getElementById('adminSessionsBody');
+            const f = {
+                lga: document.getElementById('filterLga').value,
+                agentId: document.getElementById('filterAgent').value || null,
+                propertyId: document.getElementById('filterProperty').value || null,
+                status: document.getElementById('filterStatus').value || null,
+                dateFrom: document.getElementById('filterDateFrom').value || null,
+                dateTo: document.getElementById('filterDateTo').value || null,
+                capacityStatus: document.getElementById('filterCapacity').value || null
+            };
+            try {
+                const payload = await apiFetch('/admin/viewing-sessions', { headers: getAuthHeaders() });
+                let sessions = unwrap(payload) || [];
+                sessions = sessions.filter(s => applyFilters(s, f));
+                body.innerHTML = sessions.map(s => `
+                    <tr>
+                        <td>${escapeHtml(s.propertyTitle || '')}</td>
+                        <td>${escapeHtml(s.propertyAddress || '')}</td>
+                        <td>${escapeHtml(s.agentName || '')}</td>
+                        <td>${escapeHtml(s.scheduledDate || '')}</td>
+                        <td>${escapeHtml(formatViewTime(s.startTime))} - ${escapeHtml(formatViewTime(s.endTime))}</td>
+                        <td>${escapeHtml(s.registeredCount ?? 0)}</td>
+                        <td>${escapeHtml(s.capacity === null ? 'Unlimited' : s.capacity)}</td>
+                        <td>${escapeHtml(s.status || '')}</td>
+                        <td><button class="btn btn-outline btn-sm" onclick="viewSession(${s.id})">Details</button></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="9">No sessions match the filters.</td></tr>';
+            } catch (e) {
+                body.innerHTML = '<tr><td colspan="9">Unable to load sessions.</td></tr>';
+            }
+        }
+
+        function formatViewTime(timeStr) {
+            if (!timeStr) return '';
+            const parts = timeStr.split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = (parts[1] || '0').slice(0, 2);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return h12 + ':' + m + ' ' + ampm;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c];
+            });
+        }
+
+        async function viewSession(id) {
+            try {
+                const payload = await apiFetch('/admin/viewing-sessions/' + id, { headers: getAuthHeaders() });
+                const s = unwrap(payload);
+                alert(`Property: ${s.propertyTitle}\nDate: ${s.scheduledDate}\nTime: ${formatViewTime(s.startTime)} - ${formatViewTime(s.endTime)}\nStatus: ${s.status}\nRegistered: ${s.registeredCount}\nCapacity: ${s.capacity === null ? 'Unlimited' : s.capacity}`);
+            } catch (e) {
+                alert(e.message || 'Failed to load session.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            loadSessions();
+            ['filterLga', 'filterAgent', 'filterProperty', 'filterDateFrom', 'filterDateTo', 'filterStatus', 'filterCapacity'].forEach(id => {
+                document.getElementById(id).addEventListener('change', loadSessions);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -4,7 +4,6 @@ import com.househunt.dto.ReportRequest;
 import com.househunt.dto.response.ApiResponse;
 import com.househunt.model.entity.Report;
 import com.househunt.model.entity.User;
-import com.househunt.repository.UserRepository;
 import com.househunt.service.ReportService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

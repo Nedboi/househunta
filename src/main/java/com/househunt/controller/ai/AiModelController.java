@@ -62,7 +62,7 @@ public class AiModelController {
                 .isAvailable(body.containsKey("isAvailable") ? (Boolean) body.get("isAvailable") : true)
                 .isDefault(body.containsKey("isDefault") ? (Boolean) body.get("isDefault") : false)
                 .build();
-        List<String> caps = (List<String>) body.getOrDefault("capabilities", Collections.emptyList());
+        List<String> caps = asStringList(body.get("capabilities"));
         List<Capability> capabilityList = caps.stream().map(Capability::valueOf).toList();
         AiModel saved = modelRegistry.registerModel(model, capabilityList);
         return ResponseEntity.ok(Map.of("status", "created", "id", saved.getId()));
@@ -79,10 +79,23 @@ public class AiModelController {
     @Transactional
     public ResponseEntity<?> updateModel(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         List<Capability> caps = body.containsKey("capabilities")
-                ? ((List<String>) body.get("capabilities")).stream().map(Capability::valueOf).toList()
+                ? asStringList(body.get("capabilities")).stream().map(Capability::valueOf).toList()
                 : null;
         AiModel saved = modelRegistry.updateModel(id, toModelUpdates(body), caps);
         return ResponseEntity.ok(Map.of("status", "updated", "id", saved.getId()));
+    }
+
+    private List<String> asStringList(Object o) {
+        if (o instanceof List<?> list) {
+            List<String> result = new ArrayList<>();
+            for (Object x : list) {
+                if (x instanceof String s) {
+                    result.add(s);
+                }
+            }
+            return result;
+        }
+        return List.of();
     }
 
     @DeleteMapping("/{id}")

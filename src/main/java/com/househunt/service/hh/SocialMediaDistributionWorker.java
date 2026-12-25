@@ -220,17 +220,18 @@ public class SocialMediaDistributionWorker {
             ResponseEntity<JsonNode> response = restTemplate.exchange(
                     endpoint, HttpMethod.POST, new HttpEntity<>(payload, headers), JsonNode.class);
 
+            JsonNode bodyNode = response.getBody();
             SocialPublicationLog pubLog = SocialPublicationLog.builder()
                     .postId(post.getId())
                     .status(SocialPublicationLog.PublicationStatus.ATTEMPTED)
-                    .responseJson(response.getBody() != null ? response.getBody().toString() : "{}")
+                    .responseJson(bodyNode != null ? bodyNode.toString() : "{}")
                     .build();
             publicationLogRepository.save(pubLog);
 
-            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+            if (response.getStatusCode().is2xxSuccessful() && bodyNode != null) {
                 post.setPosted(true);
                 post.setStatus(SocialPostStatus.PUBLISHED);
-                String postId = response.getBody().path("id").asText();
+                String postId = bodyNode.path("id").asText();
                 post.setExternalPostId(postId);
                 post.setExternalPostUrl("https://facebook.com/" + postId);
                 socialPostRepository.save(post);

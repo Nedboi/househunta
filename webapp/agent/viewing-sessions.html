@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Viewings - HouseHunta</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .agent-page {
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        .agent-header {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .agent-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 2rem 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2563eb;
+            color: #2563eb;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .session-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: #f9fafb;
+        }
+
+        .session-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .session-card-title {
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .session-meta {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin: 0.25rem 0;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem;
+            z-index: 100;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 0.75rem;
+            padding: 0.5rem;
+        }
+
+        .bottom-nav-item.active {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="agent-page">
+        <div class="agent-header">
+            <h1><i class="fas fa-users"></i> Group Viewings</h1>
+            <p>Create and manage group viewing sessions for your properties</p>
+        </div>
+
+        <div class="agent-container">
+            <!-- Create session -->
+            <h2 class="section-title">Create a viewing session</h2>
+            <div class="card" id="createSessionCard">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Property</label>
+                        <select class="form-select" id="createPropertyId"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="createDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Start time</label>
+                        <input type="time" class="form-input" id="createStartTime">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End time</label>
+                        <input type="time" class="form-input" id="createEndTime">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Maximum capacity (optional)</label>
+                        <input type="number" min="1" class="form-input" id="createCapacity">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Meeting point (optional)</label>
+                        <input class="form-input" id="createMeetingLocation">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">Viewing instructions (optional)</label>
+                        <textarea class="form-input" rows="2" id="createInstructions"></textarea>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-primary" onclick="createViewingSession()">Publish session</button>
+                </div>
+            </div>
+
+            <!-- Sessions list -->
+            <h2 class="section-title">Your group viewings</h2>
+            <div id="agentSessionsList"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="../tenant/swipe.html" class="bottom-nav-item">
+                <i class="fas fa-home"></i>
+                <span>Properties</span>
+            </a>
+            <a href="../tenant/matches.html" class="bottom-nav-item">
+                <i class="fas fa-heart"></i>
+                <span>Matches</span>
+            </a>
+            <a href="../tenant/appointments.html" class="bottom-nav-item active">
+                <i class="fas fa-calendar"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="../tenant/chat.html" class="bottom-nav-item">
+                <i class="fas fa-comments"></i>
+                <span>Chat</span>
+            </a>
+            <a href="../tenant/profile.html" class="bottom-nav-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/viewing-sessions.js"></script>
+    <script>
+        // Agent group viewings page logic
+
+        function getApiBase() {
+            return (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api/v1';
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            return token ? { 'Authorization': 'Bearer ' + token } : {};
+        }
+
+        async function apiFetch(path, options) {
+            const res = await fetch(getApiBase() + path, options || {});
+            if (!res.ok) {
+                let message = 'Request failed (' + res.status + ')';
+                try {
+                    const payload = await res.json();
+                    if (payload && payload.message) message = payload.message;
+                } catch (e) { /* ignore */ }
+                throw new Error(message);
+            }
+            return res.json();
+        }
+
+        function unwrap(payload) {
+            if (payload && Object.prototype.hasOwnProperty.call(payload, 'data')) return payload.data;
+            return payload;
+        }
+
+        async function loadProperties() {
+            const select = document.getElementById('createPropertyId');
+            try {
+                const payload = await apiFetch('/properties?page=0&size=100', { headers: getAuthHeaders() });
+                const props = unwrap(payload) || [];
+                select.innerHTML = '<option value="">Select a property</option>' +
+                    props.map(p => `<option value="${p.id}">${p.title || 'Property ' + p.id}</option>`).join('');
+            } catch (e) {
+                console.log('Unable to load properties:', e);
+            }
+        }
+
+        async function loadSessions() {
+            const list = document.getElementById('agentSessionsList');
+            try {
+                const payload = await apiFetch('/agent/viewing-sessions', { headers: getAuthHeaders() });
+                const sessions = unwrap(payload) || [];
+                if (sessions.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><h3>No viewing sessions</h3><p>Create a session using the form above.</p></div>';
+                    return;
+                }
+                list.innerHTML = sessions.map(s => sessionCard(s)).join('');
+            } catch (e) {
+                console.log('Unable to load sessions:', e);
+            }
+        }
+
+        function sessionCard(s) {
+            const capacity = (s.capacity === null || s.capacity === undefined) ? 'Unlimited' : s.capacity;
+            const available = (s.availableSpaces !== null && s.availableSpaces !== undefined && s.availableSpaces >= 0)
+                ? s.availableSpaces : '∞';
+            return `
+                <div class="session-card">
+                    <div class="session-card-header">
+                        <span class="session-card-title">${escapeHtml(s.propertyTitle || 'Property')}</span>
+                        <span class="viewing-session-status ${escapeHtml(s.status)}">${escapeHtml(s.status || '')}</span>
+                    </div>
+                    <div class="session-meta">${escapeHtml(s.scheduledDate || '')} &ndash; ${escapeHtml(formatViewTime(s.startTime))} to ${escapeHtml(formatViewTime(s.endTime))}</div>
+                    <div class="session-meta">Registered: ${escapeHtml(s.registeredCount || 0)} &bull; Capacity: ${escapeHtml(capacity)} &bull; Available: ${escapeHtml(String(available))}</div>
+                    <div class="session-actions">
+                        <button class="btn btn-outline btn-sm" onclick="viewParticipants(${s.id})"><i class="fas fa-users"></i> View participants</button>
+                        <button class="btn btn-outline btn-sm" onclick="editSession(${s.id})"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="cancelSession(${s.id})"><i class="fas fa-times"></i> Cancel session</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatViewTime(timeStr) {
+            if (!timeStr) return '';
+            const parts = timeStr.split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = (parts[1] || '0').slice(0, 2);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return h12 + ':' + m + ' ' + ampm;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c];
+            });
+        }
+
+        async function createViewingSession() {
+            const body = {
+                propertyId: document.getElementById('createPropertyId').value,
+                scheduledDate: document.getElementById('createDate').value,
+                startTime: document.getElementById('createStartTime').value,
+                endTime: document.getElementById('createEndTime').value,
+                capacity: document.getElementById('createCapacity').value ? parseInt(document.getElementById('createCapacity').value) : null,
+                meetingLocation: document.getElementById('createMeetingLocation').value || null,
+                instructions: document.getElementById('createInstructions').value || null
+            };
+            if (!body.propertyId || !body.scheduledDate || !body.startTime || !body.endTime || !(body.startTime < body.endTime)) {
+                alert('Please fill in property, date and a valid time range.');
+                return;
+            }
+            try {
+                await apiFetch('/agent/viewing-sessions', {
+                    method: 'POST',
+                    headers: Object.assign(getAuthHeaders(), { 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(body)
+                });
+                alert('Viewing session created.');
+                document.getElementById('createDate').value = '';
+                document.getElementById('createStartTime').value = '';
+                document.getElementById('createEndTime').value = '';
+                loadSessions();
+            } catch (e) {
+                alert(e.message || 'Failed to create session.');
+            }
+        }
+
+        async function editSession(id) {
+            const newTitle = prompt('Edit session ' + id + '? Enter new instructions (or cancel):');
+            if (newTitle === null) return;
+            try {
+                await apiFetch('/agent/viewing-sessions/' + id, {
+                    method: 'PUT',
+                    headers: Object.assign(getAuthHeaders(), { 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ instructions: newTitle })
+                });
+                alert('Session updated.');
+                loadSessions();
+            } catch (e) {
+                alert(e.message || 'Failed to update session.');
+            }
+        }
+
+        async function cancelSession(id) {
+            if (!confirm('Cancel this viewing session? Registered renters will be notified.')) return;
+            try {
+                await apiFetch('/agent/viewing-sessions/' + id, { method: 'DELETE', headers: getAuthHeaders() });
+                alert('Session cancelled.');
+                loadSessions();
+            } catch (e) {
+                alert(e.message || 'Failed to cancel session.');
+            }
+        }
+
+        async function viewParticipants(id) {
+            try {
+                const payload = await apiFetch('/agent/viewing-sessions/' + id + '/participants', { headers: getAuthHeaders() });
+                const participants = unwrap(payload) || [];
+                if (participants.length === 0) {
+                    alert('No participants registered for this session.');
+                    return;
+                }
+                let rows = '<table class="table"><tr><th>Renter</th><th>Status</th><th>Attendance</th></tr>';
+                participants.forEach(p => {
+                    rows += `<tr><td>${escapeHtml(p.renterName || p.renterEmail || 'Renter')}</td><td>${escapeHtml(p.registrationStatus)}</td><td>${escapeHtml(p.attendanceStatus)}</td></tr>`;
+                });
+                rows += '</table>';
+                alert(rows);
+            } catch (e) {
+                alert(e.message || 'Failed to load participants.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProperties();
+            loadSessions();
+        });
+    </script>
+</body>
+
+</html>

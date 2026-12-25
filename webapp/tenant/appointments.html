@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Appointments - HouseHunta</title>
+    <title>My Viewings - HouseHunta</title>
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -83,10 +83,6 @@
             transition: all 0.3s ease;
         }
 
-        .appointment-card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
         .appointment-header {
             display: flex;
             justify-content: space-between;
@@ -111,11 +107,6 @@
             text-transform: uppercase;
         }
 
-        .appointment-status.pending {
-            background: rgba(245, 158, 11, 0.1);
-            color: #f59e0b;
-        }
-
         .appointment-status.confirmed {
             background: rgba(16, 185, 129, 0.1);
             color: #10b981;
@@ -131,53 +122,10 @@
             color: #3b82f6;
         }
 
-        .appointment-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .appointment-detail {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .appointment-detail-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            background: #f3f4f6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #6b7280;
-        }
-
-        .appointment-detail-content {
-            flex: 1;
-        }
-
-        .appointment-detail-label {
-            font-size: 0.75rem;
-            color: #9ca3af;
-            margin-bottom: 0.25rem;
-        }
-
-        .appointment-detail-value {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: #1f2937;
-        }
-
         .agent-info-mini {
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            padding: 1rem;
-            background: #f9fafb;
-            border-radius: 8px;
             margin-bottom: 1rem;
         }
 
@@ -186,11 +134,11 @@
             height: 40px;
             border-radius: 50%;
             background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.875rem;
         }
 
@@ -201,10 +149,6 @@
         .agent-info-mini-name {
             font-weight: 600;
             color: #1f2937;
-            font-size: 0.875rem;
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
         }
 
         .agent-info-mini-role {
@@ -212,28 +156,55 @@
             color: #6b7280;
         }
 
+        .appointment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .appointment-detail {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .appointment-detail-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+        }
+
+        .appointment-detail-content {
+            flex: 1;
+        }
+
+        .appointment-detail-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .appointment-detail-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
         .appointment-actions {
             display: flex;
             gap: 0.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid #e5e7eb;
-        }
-
-        .appointment-actions .btn {
-            flex: 1;
-            justify-content: center;
+            flex-wrap: wrap;
         }
 
         .empty-state {
             text-align: center;
             padding: 3rem 1.5rem;
             color: #9ca3af;
-        }
-
-        .empty-state i {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-            opacity: 0.5;
         }
 
         .empty-state h3 {
@@ -298,22 +269,22 @@
     <div class="appointments-page">
         <!-- Header -->
         <div class="appointments-header">
-            <h1><i class="fas fa-calendar-alt"></i> My Appointments</h1>
-            <p>Manage your property viewing appointments</p>
+            <h1><i class="fas fa-calendar-alt"></i> My Viewings</h1>
+            <p>Group property viewings you have joined</p>
         </div>
 
         <!-- Content -->
         <div class="appointments-container">
             <!-- Tabs -->
             <div class="appointments-tabs">
-                <button class="appointments-tab active" onclick="filterAppointments('upcoming')">Upcoming</button>
-                <button class="appointments-tab" onclick="filterAppointments('pending')">Pending</button>
-                <button class="appointments-tab" onclick="filterAppointments('past')">Past</button>
+                <button class="appointments-tab active" onclick="filterViewings('upcoming')">Upcoming</button>
+                <button class="appointments-tab" onclick="filterViewings('completed')">Completed</button>
+                <button class="appointments-tab" onclick="filterViewings('cancelled')">Cancelled</button>
             </div>
 
-            <!-- Appointments List -->
-            <div class="appointments-list" id="appointmentsList">
-                <!-- Appointments will be loaded here -->
+            <!-- Viewings List -->
+            <div class="appointments-list" id="viewingsList">
+                <!-- Viewings will be loaded here -->
             </div>
         </div>
 
@@ -344,237 +315,211 @@
 
     <script src="../js/api.js"></script>
     <script>
-        // Demo appointments data
-        const demoAppointments = [
-            {
-                id: '1',
-                property: 'Downtown Apartment',
-                address: '123 Main St, Apt 4B',
-                date: '2026-03-30',
-                time: '2:00 PM - 3:00 PM',
-                status: 'confirmed',
-                agent: {
-                    name: 'Sarah Agent',
-                    avatar: 'SA',
-                    verified: true
-                },
-                notes: 'Please bring ID for building access'
-            },
-            {
-                id: '2',
-                property: 'Sunset Villa',
-                address: '456 Sunset Blvd',
-                date: '2026-04-02',
-                time: '10:00 AM - 11:00 AM',
-                status: 'pending',
-                agent: {
-                    name: 'Michael Agent',
-                    avatar: 'MA',
-                    verified: true
-                },
-                notes: ''
-            },
-            {
-                id: '3',
-                property: 'City Loft',
-                address: '789 Downtown Ave',
-                date: '2026-03-25',
-                time: '3:00 PM - 4:00 PM',
-                status: 'completed',
-                agent: {
-                    name: 'Jennifer Agent',
-                    avatar: 'JA',
-                    verified: false
-                },
-                notes: 'Great property, very interested!'
-            },
-            {
-                id: '4',
-                property: 'Garden House',
-                address: '321 Garden Lane',
-                date: '2026-03-22',
-                time: '11:00 AM - 12:00 PM',
-                status: 'cancelled',
-                agent: {
-                    name: 'David Agent',
-                    avatar: 'DA',
-                    verified: true
-                },
-                notes: 'Cancelled due to scheduling conflict'
-            }
-        ];
-
         let currentFilter = 'upcoming';
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadAppointments();
+            loadViewings();
         });
 
-        function filterAppointments(filter) {
+        function filterViewings(filter) {
             currentFilter = filter;
-
-            // Update active tab
-            document.querySelectorAll('.appointments-tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            event.currentTarget.classList.add('active');
-
-            loadAppointments();
+            document.querySelectorAll('.appointments-tab').forEach(tab => tab.classList.remove('active'));
+            const btn = Array.from(document.querySelectorAll('.appointments-tab')).find(t => t.textContent.trim().toLowerCase() === filter);
+            if (btn) btn.classList.add('active');
+            loadViewings();
         }
 
-        function loadAppointments() {
-            const list = document.getElementById('appointmentsList');
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
+        function getApiBase() {
+            return (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api/v1';
+        }
 
-            let filtered = demoAppointments.filter(apt => {
-                const aptDate = new Date(apt.date);
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            return token ? { 'Authorization': 'Bearer ' + token } : {};
+        }
 
-                switch (currentFilter) {
-                    case 'upcoming':
-                        return aptDate >= today && (apt.status === 'confirmed' || apt.status === 'pending');
-                    case 'pending':
-                        return apt.status === 'pending';
-                    case 'past':
-                        return aptDate < today || apt.status === 'completed' || apt.status === 'cancelled';
-                    default:
-                        return true;
-                }
-            });
-
-            if (filtered.length === 0) {
-                list.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-calendar-times"></i>
-                        <h3>No appointments found</h3>
-                        <p>${currentFilter === 'upcoming' ? 'Schedule a viewing from your matches to see appointments here' : 'No ' + currentFilter + ' appointments'}</p>
-                        ${currentFilter === 'upcoming' ? '<a href="matches.html" class="btn btn-primary">Browse Matches</a>' : ''}
-                    </div>
-                `;
-                return;
+        async function apiFetch(path, options) {
+            const res = await fetch(getApiBase() + path, options || {});
+            if (!res.ok) {
+                let message = 'Request failed (' + res.status + ')';
+                try {
+                    const payload = await res.json();
+                    if (payload && payload.message) message = payload.message;
+                } catch (e) { /* ignore */ }
+                throw new Error(message);
             }
+            return res.json();
+        }
 
-            list.innerHTML = filtered.map(apt => `
+        function unwrap(payload) {
+            if (payload && Object.prototype.hasOwnProperty.call(payload, 'data')) return payload.data;
+            return payload;
+        }
+
+        function sessionEnded(b) {
+            if (!b || !b.scheduledDate || !b.endTime) return false;
+            return new Date(b.scheduledDate + 'T' + b.endTime + ':00') < new Date();
+        }
+
+        function isUpcoming(b) {
+            if (b.cancelled || b.registrationStatus !== 'CONFIRMED') return false;
+            return !sessionEnded(b);
+        }
+
+        function matchesFilter(b) {
+            switch (currentFilter) {
+                case 'upcoming':
+                    return isUpcoming(b);
+                case 'completed':
+                    return !b.cancelled && b.registrationStatus === 'CONFIRMED' && sessionEnded(b);
+                case 'cancelled':
+                    return b.cancelled || b.registrationStatus === 'CANCELLED';
+                default:
+                    return true;
+            }
+        }
+
+        async function loadViewings() {
+            const list = document.getElementById('viewingsList');
+            try {
+                const payload = await apiFetch('/viewing-sessions/my-viewings', { headers: getAuthHeaders() });
+                const bookings = unwrap(payload) || [];
+                const filtered = bookings.filter(matchesFilter);
+                if (filtered.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-times"></i>
+                            <h3>No viewings found</h3>
+                            <p>${currentFilter === 'upcoming' ? 'Join a scheduled group viewing from a property match' : 'No ' + currentFilter + ' viewings'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+                list.innerHTML = filtered.map(b => bookingCard(b)).join('');
+            } catch (e) {
+                console.log('Unable to load viewings:', e);
+                list.innerHTML = '<div class="empty-state"><h3>Unable to load viewings</h3><p>Please log in to view your scheduled viewings.</p></div>';
+            }
+        }
+
+        function bookingCard(b) {
+            const statusClass = b.cancelled || b.registrationStatus === 'CANCELLED' ? 'cancelled' : 'confirmed';
+            const statusText = b.cancelled || b.registrationStatus === 'CANCELLED' ? 'Cancelled' : 'Confirmed';
+            const attendance = b.attendanceStatus || 'pending';
+            const attendanceOptions = (b.registrationStatus === 'CONFIRMED' && sessionEnded(b) && attendance === 'pending')
+                ? `<div class="appointment-actions">
+                    <button class="btn btn-primary btn-sm" onclick="confirmRenterAttendance(${b.sessionId}, '${b.id}', 'ATTENDED')">
+                        <i class="fas fa-check"></i> Attended
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="confirmRenterAttendance(${b.sessionId}, '${b.id}', 'ABSENT')">
+                        <i class="fas fa-times"></i> Did not attend
+                    </button>
+                </div>`
+                : '';
+            return `
                 <div class="appointment-card">
                     <div class="appointment-header">
-                        <div class="appointment-property">${apt.property}</div>
-                        <span class="appointment-status ${apt.status}">
-                            <i class="fas fa-${getStatusIcon(apt.status)}"></i>
-                            ${apt.status}
-                        </span>
+                        <div class="appointment-property">${escapeHtml(b.propertyTitle || 'Property')}</div>
+                        <span class="appointment-status ${statusClass}">${statusText}</span>
                     </div>
-
                     <div class="agent-info-mini">
-                        <div class="agent-avatar-mini">${apt.agent.avatar}</div>
+                        <div class="agent-avatar-mini">${(b.agentName || '?').charAt(0)}</div>
                         <div class="agent-info-mini-details">
-                            <div class="agent-info-mini-name">
-                                ${apt.agent.name}
-                                ${apt.agent.verified ? '<i class="fas fa-check-circle" style="color: #2563eb; font-size: 0.75rem;"></i>' : ''}
-                            </div>
-                            <div class="agent-info-mini-role">Your Property Agent</div>
+                            <div class="agent-info-mini-name">${escapeHtml(b.agentName || 'Unknown agent')}</div>
+                            <div class="agent-info-mini-role">Your property agent</div>
                         </div>
-                        <a href="chat.html" class="btn btn-sm btn-outline">
-                            <i class="fas fa-comment"></i>
-                        </a>
                     </div>
-
                     <div class="appointment-details">
                         <div class="appointment-detail">
-                            <div class="appointment-detail-icon">
-                                <i class="fas fa-calendar"></i>
-                            </div>
+                            <div class="appointment-detail-icon"><i class="fas fa-calendar"></i></div>
                             <div class="appointment-detail-content">
                                 <div class="appointment-detail-label">Date</div>
-                                <div class="appointment-detail-value">${formatDate(apt.date)}</div>
+                                <div class="appointment-detail-value">${escapeHtml(formatViewDate(b.scheduledDate))}</div>
                             </div>
                         </div>
                         <div class="appointment-detail">
-                            <div class="appointment-detail-icon">
-                                <i class="fas fa-clock"></i>
-                            </div>
+                            <div class="appointment-detail-icon"><i class="fas fa-clock"></i></div>
                             <div class="appointment-detail-content">
                                 <div class="appointment-detail-label">Time</div>
-                                <div class="appointment-detail-value">${apt.time}</div>
+                                <div class="appointment-detail-value">${escapeHtml(formatViewTime(b.startTime))} - ${escapeHtml(formatViewTime(b.endTime))}</div>
                             </div>
                         </div>
                         <div class="appointment-detail">
-                            <div class="appointment-detail-icon">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </div>
+                            <div class="appointment-detail-icon"><i class="fas fa-map-marker-alt"></i></div>
                             <div class="appointment-detail-content">
                                 <div class="appointment-detail-label">Location</div>
-                                <div class="appointment-detail-value">${apt.address}</div>
+                                <div class="appointment-detail-value">${escapeHtml(b.propertyAddress || '')}</div>
+                            </div>
+                        </div>
+                        <div class="appointment-detail">
+                            <div class="appointment-detail-icon"><i class="fas fa-users"></i></div>
+                            <div class="appointment-detail-content">
+                                <div class="appointment-detail-label">People attending</div>
+                                <div class="appointment-detail-value">${escapeHtml((b.registeredCount || 0))}</div>
                             </div>
                         </div>
                     </div>
-
-                    ${apt.notes ? `<p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem; padding: 0.75rem; background: #f9fafb; border-radius: 8px;"><i class="fas fa-sticky-note" style="margin-right: 0.5rem;"></i>${apt.notes}</p>` : ''}
-
+                    ${attendanceOptions}
                     <div class="appointment-actions">
-                        ${apt.status === 'pending' ? `
-                            <button class="btn btn-outline btn-sm" onclick="cancelAppointment('${apt.id}')">
-                                <i class="fas fa-times"></i> Cancel
-                            </button>
-                            <button class="btn btn-primary btn-sm" onclick="rescheduleAppointment('${apt.id}')">
-                                <i class="fas fa-calendar-alt"></i> Reschedule
-                            </button>
-                        ` : ''}
-                        ${apt.status === 'confirmed' ? `
-                            <button class="btn btn-outline btn-sm" onclick="cancelAppointment('${apt.id}')">
-                                <i class="fas fa-times"></i> Cancel
-                            </button>
-                            <button class="btn btn-secondary btn-sm" onclick="getDirections('${apt.address}')">
-                                <i class="fas fa-directions"></i> Get Directions
-                            </button>
-                        ` : ''}
-                        ${apt.status === 'completed' ? `
-                            <button class="btn btn-primary btn-sm" onclick="viewProperty('${apt.property}')">
-                                <i class="fas fa-eye"></i> View Property
+                        ${(b.registrationStatus === 'CONFIRMED' && !b.cancelled) ? `
+                            <button class="btn btn-outline btn-sm" onclick="cancelParticipation(${b.sessionId})">
+                                <i class="fas fa-times"></i> Cancel participation
                             </button>
                         ` : ''}
                     </div>
                 </div>
-            `).join('');
+            `;
         }
 
-        function getStatusIcon(status) {
-            switch (status) {
-                case 'pending': return 'clock';
-                case 'confirmed': return 'check-circle';
-                case 'cancelled': return 'times-circle';
-                case 'completed': return 'check-double';
-                default: return 'calendar';
-            }
+        function formatViewDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr.length === 10 ? dateStr + 'T00:00:00' : dateStr);
+            return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
         }
 
-        function formatDate(dateStr) {
-            const date = new Date(dateStr);
-            return date.toLocaleDateString('en-US', {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
+        function formatViewTime(timeStr) {
+            if (!timeStr) return '';
+            const parts = timeStr.split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = (parts[1] || '0').slice(0, 2);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return h12 + ':' + m + ' ' + ampm;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c];
             });
         }
 
-        function cancelAppointment(id) {
-            if (confirm('Are you sure you want to cancel this appointment?')) {
-                alert('Appointment cancelled. The agent will be notified.');
-                // TODO: Call API to cancel appointment
+        async function cancelParticipation(sessionId) {
+            if (!confirm('Are you sure you want to cancel your participation in this viewing session?')) return;
+            try {
+                await apiFetch('/viewing-sessions/' + sessionId + '/leave', {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                alert('Your participation has been cancelled.');
+                loadViewings();
+            } catch (e) {
+                alert(e.message || 'Failed to cancel participation.');
             }
         }
 
-        function rescheduleAppointment(id) {
-            alert('Reschedule feature coming soon! Please contact your agent directly to reschedule.');
-            // TODO: Open reschedule modal
-        }
-
-        function getDirections(address) {
-            window.open(`https://maps.google.com?q=${encodeURIComponent(address)}`, '_blank');
-        }
-
-        function viewProperty(property) {
-            window.location.href = 'property-details.html';
+        async function confirmRenterAttendance(sessionId, bookingId, status) {
+            try {
+                await apiFetch('/viewing-sessions/' + sessionId + '/attendance', {
+                    method: 'PUT',
+                    headers: Object.assign(getAuthHeaders(), { 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ status: status })
+                });
+                alert(status === 'ATTENDED' ? 'Attendance marked as attended.' : 'Attendance marked as did not attend.');
+                loadViewings();
+            } catch (e) {
+                alert(e.message || 'Failed to confirm attendance.');
+            }
         }
     </script>
 </body>

@@ -55,15 +55,17 @@ public class AiTaskRouteController {
                 .build();
         routeRepository.save(route);
 
-        if (body.containsKey("fallbacks")) {
-            List<Map<String, Object>> fallbacks = (List<Map<String, Object>>) body.get("fallbacks");
+        if (body.containsKey("fallbacks") && body.get("fallbacks") instanceof List<?> list) {
             int seq = 1;
-            for (Map<String, Object> f : fallbacks) {
+            for (Object o : list) {
+                if (!(o instanceof Map<?, ?> m)) {
+                    continue;
+                }
                 AiFallbackRoute fr = AiFallbackRoute.builder()
                         .taskKey(route.getTaskKey())
                         .sequenceOrder(seq++)
-                        .providerId(((Number) f.get("providerId")).longValue())
-                        .modelId(((Number) f.get("modelId")).longValue())
+                        .providerId(((Number) m.get("providerId")).longValue())
+                        .modelId(((Number) m.get("modelId")).longValue())
                         .isActive(true)
                         .build();
                 fallbackRepository.save(fr);

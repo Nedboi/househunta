@@ -125,7 +125,6 @@ public class PaymentController {
             @RequestParam String txRef,
             Authentication authentication) {
 
-        Long userId = getUserIdFromAuthentication(authentication);
         Map<String, Object> result = flutterwavePaymentService.verifyPayment(txRef);
 
         boolean success = (Boolean) result.get("success");
@@ -143,7 +142,6 @@ public class PaymentController {
     @GetMapping("/transactions")
     @PreAuthorize("hasRole('TENANT')")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getUserTransactions(Authentication authentication) {
-        Long userId = getUserIdFromAuthentication(authentication);
         // We need access to transaction repository - let's use a simple approach
         // For now, return empty list; this can be enhanced later
         return ResponseEntity.ok(ApiResponse.success("Transactions retrieved", List.of()));

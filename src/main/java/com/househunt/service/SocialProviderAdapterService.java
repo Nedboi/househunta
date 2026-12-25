@@ -2,8 +2,6 @@ package com.househunt.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.househunt.model.entity.SocialAccountConnection;
-import com.househunt.model.enums.SocialAccountStatus;
-import com.househunt.model.enums.SocialPlatform;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -3,6 +3,7 @@ package com.househunt.controller.tiktok;
 import com.househunt.dto.response.ApiResponse;
 import com.househunt.model.entity.tiktok.TiktokDiscoveryTarget;
 import com.househunt.model.enums.tiktok.DiscoveryStatus;
+import com.househunt.service.tiktok.TiktokUsernameExportService;
 import com.househunt.service.tiktok.discovery.TiktokDiscoveryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +29,15 @@ import java.util.Map;
 public class TiktokDiscoveryController {
 
     private final TiktokDiscoveryService discoveryService;
+    private final TiktokUsernameExportService usernameExportService;
+
+    @GetMapping("/export-usernames")
+    @PreAuthorize("hasAnyRole('ADMIN','AGENT','SUPER_ADMIN')")
+    @Operation(summary = "Export TikTok usernames to a CSV in the project root", description = "Writes tiktok-usernames-<timestamp>.csv in the working directory")
+    public ResponseEntity<ApiResponse<String>> exportUsernames() {
+        String path = usernameExportService.exportUsernames();
+        return ResponseEntity.ok(ApiResponse.success("Username CSV exported", path));
+    }
 
     @PostMapping("/username")
     @PreAuthorize("hasAnyRole('ADMIN','AGENT','SUPER_ADMIN')")

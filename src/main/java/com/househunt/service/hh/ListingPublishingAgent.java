@@ -45,7 +45,6 @@ public class ListingPublishingAgent {
     private ObjectProvider<AiOrchestrator> orchestratorProvider;
 
     public void process(AiProcessingJob job) {
-        long startTime = System.currentTimeMillis();
         try {
             ListingExtractionResult extraction = extractionResultRepository.findById(job.getExtractionResultId())
                     .orElseThrow(() -> new RuntimeException("Extraction result not found: " + job.getExtractionResultId()));
@@ -169,7 +168,6 @@ public class ListingPublishingAgent {
         }
 
         String title = generateSeoTitle(er, pf);
-        String slug = generateSlug(title);
 
         BigDecimal rentAmount = er.getFinancial() != null ? er.getFinancial().getPrice() : BigDecimal.ZERO;
 
