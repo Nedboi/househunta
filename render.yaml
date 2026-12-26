@@ -10,10 +10,9 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
-      # Schema comes from the imported dump (househunta_dump_cleaned.sql),
-      # so Flyway is disabled here.
+      # Schema is built by Flyway (V1..V47) on a FRESH database.
       - key: SPRING_FLYWAY_ENABLED
-        value: "false"
+        value: "true"
       - key: DB_HOST
         sync: false
       - key: DB_PORT
