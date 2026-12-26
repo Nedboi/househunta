@@ -47,3 +47,5 @@ mvn_build*.log
 ### Node (playwright worker) ###
 node_modules/
 playwright-worker/node_modules/
+
+build.out
