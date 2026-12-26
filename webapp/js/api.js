@@ -1,26 +1,18 @@
 ﻿// HouseHunta - API Service and Utilities
 
-// In production (househunta.com.ng), API is proxied via cPanel's reverse proxy
-// The backend is at /api/v1 through the Apache reverse proxy
-// In development, it connects directly to localhost:8080
 // API Base URL Configuration
 // ========================================
-// cPanel Setup: When you create a Java App in cPanel with
-// "Application URL" set to "househunta.com.ng/api", cPanel's
-// Apache reverse proxy forwards /api/* to the Java backend.
-// So the frontend at / calls /api/v1/* which reaches the backend.
-//
-// Development: Direct connection to localhost:8080
+// Development: direct connection to localhost:8080
+// Production (cPanel reverse proxy or Render): relative /api/v1 on the same origin
 // ========================================
 const API_BASE_URL = (() => {
     const hostname = window.location.hostname;
-    // Production domain - use relative path through cPanel reverse proxy
-    if (hostname === 'househunta.com.ng' || hostname === 'www.househunta.com.ng') {
-        // cPanel proxy forwards /api/* to the Java backend automatically
-        return '/api/v1';
-    }
     // Local development - direct connection
-    return `${window.location.protocol}//${hostname}:8080/api/v1`;
+    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0') {
+        return `${window.location.protocol}//${hostname}:8080/api/v1`;
+    }
+    // Production (cPanel reverse proxy and Render) - relative /api/v1 on same origin
+    return '/api/v1';
 })();
 
 // ========================================

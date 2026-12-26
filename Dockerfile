@@ -20,7 +20,16 @@ WORKDIR /app
 
 COPY --from=build /app/target/*.jar /app/
 
-# Railway injects the PORT environment variable; Spring Boot resolves
+# Static frontend (webapp) served at the app root so the frontend and /api/v1
+# share the same origin on Render / single-host deployments.
+COPY webapp ./webapp
+
+# Production profile + serve the webapp at the root. Spring Boot controllers
+# (/api/v1/...) take precedence over static resource handling.
+ENV SPRING_PROFILES_ACTIVE=prod
+ENV SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/webapp/
+
+# Render injects the PORT environment variable; Spring Boot resolves
 # server.port from ${PORT:8080} in application.properties.
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "java -jar /app/*.jar"]
