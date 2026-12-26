@@ -5,10 +5,10 @@ import com.househunt.model.entity.*;
 import com.househunt.model.enums.*;
 import com.househunt.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -80,20 +80,45 @@ public class DataSeeder implements CommandLineRunner {
                         "Awolowo", "Nzegwu", "Onwudiwe", "Olufemi"
         };
 
+        /**
+         * When true the sample data is seeded after the web server is up, on a
+         * background thread. This keeps startup fast (Tomcat binds immediately) so
+         * Render's port probe succeeds, and avoids a big in-memory transaction
+         * spike during cold start on small (512MB) hosts.
+         */
+        @Value("${app.data-seeding.enabled:true}")
+        private boolean seedEnabled;
+
+        @Value("${app.data-seeding.delay-ms:5000}")
+        private long seedDelayMs;
+
         @Override
-        @Transactional
         public void run(String... args) {
+                if (!seedEnabled) {
+                        System.out.println("Data seeding disabled (app.data-seeding.enabled=false). Skipping seed.");
+                        return;
+                }
                 if (propertyRepository.count() > 0) {
                         System.out.println("Data already exists. Skipping seed.");
                         return;
                 }
 
-                System.out.println("Starting data seeding...");
-
-                seedLocations();
-                seedLandlordsAndProperties();
-
-                System.out.println("Data seeding completed successfully!");
+                // Seed in the background so startup/port binding is not blocked by
+                // the (large) insert work. See app.data-seeding.delay-ms.
+                Thread seeder = new Thread(() -> {
+                        try {
+                                Thread.sleep(seedDelayMs);
+                                System.out.println("Starting background data seeding...");
+                                seedLocations();
+                                seedLandlordsAndProperties();
+                                System.out.println("Data seeding completed successfully!");
+                        } catch (Throwable t) {
+                                System.err.println("Background data seeding failed: " + t.getMessage());
+                                t.printStackTrace();
+                        }
+                }, "househunt-data-seeder");
+                seeder.setDaemon(true);
+                seeder.start();
         }
 
         private void seedLocations() {

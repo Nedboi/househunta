@@ -11,8 +11,13 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       # Cap the JVM heap so the container stays within the Hobby plan's 512MB limit.
+      # Startup memory (Flyway + Hibernate entity init + background seeding) is
+      # kept low by these caps and by seeding off the critical path.
       - key: JAVA_TOOL_OPTIONS
-        value: "-Xmx256m -XX:MaxMetaspaceSize=128m"
+        value: "-Xmx192m -XX:MaxMetaspaceSize=96m -XX:MaxDirectMemorySize=32m -XX:ReservedCodeCacheSize=64m"
+      # Seed sample data after the server is up (background thread), not during startup.
+      - key: APP_DATA_SEEDING_ENABLED
+        value: "true"
       # Schema is built by Flyway (V1..V47) on a FRESH database.
       - key: SPRING_FLYWAY_ENABLED
         value: "true"
