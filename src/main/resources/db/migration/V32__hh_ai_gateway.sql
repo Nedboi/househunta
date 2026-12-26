@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS hh_ai_model_health (
     model_id BIGINT NOT NULL,
     provider_name VARCHAR(100),
     model_identifier VARCHAR(200),
-    status ENUM('HEALTHY','DEGRADED','UNAVAILABLE','UNKNOWN') DEFAULT 'UNKNOWN',
+    status VARCHAR(20) DEFAULT 'UNKNOWN',
     is_reachable BOOLEAN DEFAULT FALSE,
     average_latency_ms INT,
     last_successful_request TIMESTAMP NULL,
