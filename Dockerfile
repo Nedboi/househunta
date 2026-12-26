@@ -32,4 +32,7 @@ ENV SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/webapp/
 # Render injects the PORT environment variable; Spring Boot resolves
 # server.port from ${PORT:8080} in application.properties.
 EXPOSE 8080
+
+# JVM tuned for a 512MB container (Render Hobby). Overridable via JAVA_TOOL_OPTIONS.
+ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -XX:MaxRAMPercentage=40 -XX:InitialRAMPercentage=15 -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=32m -Xss256k -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["sh", "-c", "java -jar /app/*.jar"]

@@ -10,11 +10,19 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
-      # Cap the JVM heap so the container stays within the Hobby plan's 512MB limit.
-      # Startup memory (Flyway + Hibernate entity init + background seeding) is
-      # kept low by these caps and by seeding off the critical path.
+      # JVM tuned for Render Hobby 512MB (see PHASE1-2 memory report).
+      # MaxRAMPercentage bounds heap to the container limit; SerialGC minimizes
+      # metaspace/code overhead and is fine for low-throughput workloads.
       - key: JAVA_TOOL_OPTIONS
-        value: "-Xmx192m -XX:MaxMetaspaceSize=96m -XX:MaxDirectMemorySize=32m -XX:ReservedCodeCacheSize=64m"
+        value: >-
+          -XX:+UseSerialGC
+          -XX:MaxRAMPercentage=40
+          -XX:InitialRAMPercentage=15
+          -XX:MaxMetaspaceSize=128m
+          -XX:ReservedCodeCacheSize=48m
+          -XX:MaxDirectMemorySize=32m
+          -Xss256k
+          -XX:+ExitOnOutOfMemoryError
       # Seed sample data after the server is up (background thread), not during startup.
       - key: APP_DATA_SEEDING_ENABLED
         value: "true"
