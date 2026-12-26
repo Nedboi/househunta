@@ -49,3 +49,6 @@ node_modules/
 playwright-worker/node_modules/
 
 build.out
+dep.txt
+test.out
+build.out
