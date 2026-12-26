@@ -1,7 +1,7 @@
 ﻿-- ============================================================
 -- V41: Social URL ingestion jobs
 -- ============================================================
-CREATE TABLE social_ingestion_jobs (
+CREATE TABLE IF NOT EXISTS social_ingestion_jobs (
     id BIGINT NOT NULL AUTO_INCREMENT,
     source_url VARCHAR(1000) NOT NULL,
     platform VARCHAR(20),
@@ -25,3 +25,4 @@ CREATE TABLE social_ingestion_jobs (
     KEY idx_social_job_status (status),
     KEY idx_social_job_platform (platform)
 );
+

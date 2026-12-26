@@ -2,7 +2,7 @@
 -- V37: Central WhatsApp Notification Engine
 -- ============================================================
 
-CREATE TABLE whatsapp_contacts (
+CREATE TABLE IF NOT EXISTS whatsapp_contacts (
     id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     whatsapp_number VARCHAR(20),
@@ -18,7 +18,7 @@ CREATE TABLE whatsapp_contacts (
     CONSTRAINT fk_wa_contacts_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-CREATE TABLE whatsapp_notifications (
+CREATE TABLE IF NOT EXISTS whatsapp_notifications (
     id BIGINT NOT NULL AUTO_INCREMENT,
     event_id VARCHAR(80),
     recipient_user_id BIGINT,
@@ -46,7 +46,7 @@ CREATE TABLE whatsapp_notifications (
     CONSTRAINT fk_wa_notif_user FOREIGN KEY (recipient_user_id) REFERENCES users (id)
 );
 
-CREATE TABLE whatsapp_message_templates (
+CREATE TABLE IF NOT EXISTS whatsapp_message_templates (
     id BIGINT NOT NULL AUTO_INCREMENT,
     template_key VARCHAR(100) NOT NULL,
     template_name VARCHAR(150),
@@ -61,7 +61,7 @@ CREATE TABLE whatsapp_message_templates (
     UNIQUE KEY uk_wa_template_key_lang (template_key, language)
 );
 
-CREATE TABLE whatsapp_webhook_events (
+CREATE TABLE IF NOT EXISTS whatsapp_webhook_events (
     id BIGINT NOT NULL AUTO_INCREMENT,
     event_id VARCHAR(120),
     event_type VARCHAR(40),
@@ -72,7 +72,7 @@ CREATE TABLE whatsapp_webhook_events (
     UNIQUE KEY uk_wa_webhook_event (event_id)
 );
 
-CREATE TABLE user_notification_preferences (
+CREATE TABLE IF NOT EXISTS user_notification_preferences (
     id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     whatsapp_enabled BOOLEAN NOT NULL DEFAULT TRUE,
@@ -89,7 +89,7 @@ CREATE TABLE user_notification_preferences (
     CONSTRAINT fk_notif_pref_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-CREATE TABLE whatsapp_notification_queue (
+CREATE TABLE IF NOT EXISTS whatsapp_notification_queue (
     id BIGINT NOT NULL AUTO_INCREMENT,
     event_id VARCHAR(80),
     recipient_user_id BIGINT,
@@ -110,3 +110,4 @@ CREATE TABLE whatsapp_notification_queue (
     KEY idx_wa_queue_status (status, available_at),
     CONSTRAINT fk_wa_queue_user FOREIGN KEY (recipient_user_id) REFERENCES users (id)
 );
+

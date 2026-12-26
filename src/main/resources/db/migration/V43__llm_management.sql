@@ -2,7 +2,7 @@
 -- V43: Central LLM management & AI agent configuration
 -- ============================================================
 
-CREATE TABLE llm_provider_configurations (
+CREATE TABLE IF NOT EXISTS llm_provider_configurations (
     id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(150) NOT NULL,
     provider_type VARCHAR(30) NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE llm_provider_configurations (
     KEY idx_llm_provider_type (provider_type)
 );
 
-CREATE TABLE ai_agent_configurations (
+CREATE TABLE IF NOT EXISTS ai_agent_configurations (
     id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(150) NOT NULL,
     description VARCHAR(500),
@@ -38,7 +38,7 @@ CREATE TABLE ai_agent_configurations (
     PRIMARY KEY (id)
 );
 
-CREATE TABLE llm_usage_logs (
+CREATE TABLE IF NOT EXISTS llm_usage_logs (
     id BIGINT NOT NULL AUTO_INCREMENT,
     agent_id BIGINT,
     provider_id BIGINT,
@@ -56,7 +56,7 @@ CREATE TABLE llm_usage_logs (
     KEY idx_llm_usage_created (created_at)
 );
 
-CREATE TABLE llm_configuration_audits (
+CREATE TABLE IF NOT EXISTS llm_configuration_audits (
     id BIGINT NOT NULL AUTO_INCREMENT,
     action VARCHAR(60),
     detail VARCHAR(1000),
@@ -65,3 +65,4 @@ CREATE TABLE llm_configuration_audits (
     PRIMARY KEY (id),
     KEY idx_llm_audit_created (created_at)
 );
+

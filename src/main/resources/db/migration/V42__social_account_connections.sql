@@ -1,7 +1,7 @@
 ﻿-- ============================================================
 -- V42: Authorised social account connections (encrypted tokens)
 -- ============================================================
-CREATE TABLE social_account_connections (
+CREATE TABLE IF NOT EXISTS social_account_connections (
     id BIGINT NOT NULL AUTO_INCREMENT,
     provider VARCHAR(20) NOT NULL,
     display_name VARCHAR(200),
@@ -17,3 +17,4 @@ CREATE TABLE social_account_connections (
     UNIQUE KEY uk_social_account_provider_external (provider, external_account_id),
     KEY idx_social_account_provider (provider)
 );
+

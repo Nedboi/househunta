@@ -2,7 +2,7 @@
 -- V40: User Acquisition Agent (reuses shared acquisition infra)
 -- ============================================================
 
-CREATE TABLE tenant_prospects (
+CREATE TABLE IF NOT EXISTS tenant_prospects (
     id BIGINT NOT NULL AUTO_INCREMENT,
     public_username VARCHAR(150),
     display_name VARCHAR(200),
@@ -36,7 +36,7 @@ CREATE TABLE tenant_prospects (
     KEY idx_prospect_review (review_status)
 );
 
-CREATE TABLE tenant_prospect_activities (
+CREATE TABLE IF NOT EXISTS tenant_prospect_activities (
     id BIGINT NOT NULL AUTO_INCREMENT,
     prospect_id BIGINT NOT NULL,
     type VARCHAR(60),
@@ -47,7 +47,7 @@ CREATE TABLE tenant_prospect_activities (
     CONSTRAINT fk_prospect_activity FOREIGN KEY (prospect_id) REFERENCES tenant_prospects (id)
 );
 
-CREATE TABLE tenant_prospect_exports (
+CREATE TABLE IF NOT EXISTS tenant_prospect_exports (
     id BIGINT NOT NULL AUTO_INCREMENT,
     report_type VARCHAR(60),
     file_path VARCHAR(500),
@@ -95,4 +95,5 @@ INSERT IGNORE INTO acquisition_neighbourhoods (name, city, lga, aliases, is_acti
 ('Choba','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW()),
 ('Eliozu','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW()),
 ('Ada George','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW());
+
 

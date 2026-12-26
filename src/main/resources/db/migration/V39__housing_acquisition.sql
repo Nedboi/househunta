@@ -2,7 +2,7 @@
 -- V39: Housing Acquisition Agent (shared acquisition infrastructure)
 -- ============================================================
 
-CREATE TABLE acquisition_neighbourhoods (
+CREATE TABLE IF NOT EXISTS acquisition_neighbourhoods (
     id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(150) NOT NULL,
     city VARCHAR(30) NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE acquisition_neighbourhoods (
     UNIQUE KEY uk_acq_neighbourhood_name_city (name, city)
 );
 
-CREATE TABLE acquisition_keywords (
+CREATE TABLE IF NOT EXISTS acquisition_keywords (
     id BIGINT NOT NULL AUTO_INCREMENT,
     phrase VARCHAR(200) NOT NULL,
     category VARCHAR(30) NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE acquisition_keywords (
     UNIQUE KEY uk_acq_keyword_phrase (phrase)
 );
 
-CREATE TABLE acquisition_campaigns (
+CREATE TABLE IF NOT EXISTS acquisition_campaigns (
     id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(150) NOT NULL,
     city VARCHAR(30),
@@ -38,7 +38,7 @@ CREATE TABLE acquisition_campaigns (
     PRIMARY KEY (id)
 );
 
-CREATE TABLE acquisition_agent_activity_logs (
+CREATE TABLE IF NOT EXISTS acquisition_agent_activity_logs (
     id BIGINT NOT NULL AUTO_INCREMENT,
     level VARCHAR(20) DEFAULT 'INFO',
     message TEXT,
@@ -47,7 +47,7 @@ CREATE TABLE acquisition_agent_activity_logs (
     KEY idx_acq_log_created (created_at)
 );
 
-CREATE TABLE housing_advertisers (
+CREATE TABLE IF NOT EXISTS housing_advertisers (
     id BIGINT NOT NULL AUTO_INCREMENT,
     public_username VARCHAR(150),
     display_name VARCHAR(200),
@@ -60,7 +60,7 @@ CREATE TABLE housing_advertisers (
     KEY idx_housing_advertiser_username (public_username)
 );
 
-CREATE TABLE housing_advertiser_business_contacts (
+CREATE TABLE IF NOT EXISTS housing_advertiser_business_contacts (
     id BIGINT NOT NULL AUTO_INCREMENT,
     advertiser_id BIGINT NOT NULL,
     contact_type VARCHAR(40),
@@ -72,7 +72,7 @@ CREATE TABLE housing_advertiser_business_contacts (
     CONSTRAINT fk_housing_contact_advertiser FOREIGN KEY (advertiser_id) REFERENCES housing_advertisers (id)
 );
 
-CREATE TABLE housing_property_leads (
+CREATE TABLE IF NOT EXISTS housing_property_leads (
     id BIGINT NOT NULL AUTO_INCREMENT,
     property_title VARCHAR(300),
     property_description TEXT,
@@ -109,7 +109,7 @@ CREATE TABLE housing_property_leads (
     KEY idx_housing_lead_discovery (discovery_date)
 );
 
-CREATE TABLE housing_source_records (
+CREATE TABLE IF NOT EXISTS housing_source_records (
     id BIGINT NOT NULL AUTO_INCREMENT,
     lead_id BIGINT NOT NULL,
     field_name VARCHAR(80),
@@ -121,7 +121,7 @@ CREATE TABLE housing_source_records (
     CONSTRAINT fk_housing_source_lead FOREIGN KEY (lead_id) REFERENCES housing_property_leads (id)
 );
 
-CREATE TABLE housing_verifications (
+CREATE TABLE IF NOT EXISTS housing_verifications (
     id BIGINT NOT NULL AUTO_INCREMENT,
     lead_id BIGINT NOT NULL,
     status VARCHAR(20),
@@ -133,7 +133,7 @@ CREATE TABLE housing_verifications (
     CONSTRAINT fk_housing_verification_lead FOREIGN KEY (lead_id) REFERENCES housing_property_leads (id)
 );
 
-CREATE TABLE housing_export_reports (
+CREATE TABLE IF NOT EXISTS housing_export_reports (
     id BIGINT NOT NULL AUTO_INCREMENT,
     report_type VARCHAR(60),
     file_path VARCHAR(500),
@@ -143,7 +143,7 @@ CREATE TABLE housing_export_reports (
     PRIMARY KEY (id)
 );
 
-CREATE TABLE housing_discovery_jobs (
+CREATE TABLE IF NOT EXISTS housing_discovery_jobs (
     id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(150),
     status VARCHAR(20) DEFAULT 'PENDING',
@@ -252,3 +252,4 @@ INSERT IGNORE INTO acquisition_keywords (phrase, category, is_active, created_at
 ('House hunting','RENTAL_INTENT',TRUE,NOW()),
 ('Need a mini flat','RENTAL_INTENT',TRUE,NOW()),
 ('Looking for a room and parlour','RENTAL_INTENT',TRUE,NOW());
+

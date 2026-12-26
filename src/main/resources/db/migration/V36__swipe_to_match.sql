@@ -5,7 +5,7 @@
 -- ============================================================
 
 -- Renter likes (one row per property/tenant) -----------------
-CREATE TABLE property_likes (
+CREATE TABLE IF NOT EXISTS property_likes (
     id BIGINT NOT NULL AUTO_INCREMENT,
     property_id BIGINT NOT NULL,
     tenant_id BIGINT NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE property_likes (
 );
 
 -- Property-specific matching criteria (one row per property) --
-CREATE TABLE property_matching_criteria (
+CREATE TABLE IF NOT EXISTS property_matching_criteria (
     id BIGINT NOT NULL AUTO_INCREMENT,
     property_id BIGINT NOT NULL,
     age_enabled BOOLEAN NOT NULL DEFAULT FALSE,
@@ -77,7 +77,7 @@ CREATE TABLE property_matching_criteria (
 );
 
 -- Matches (unique per property/tenant) -----------------------
-CREATE TABLE property_matches (
+CREATE TABLE IF NOT EXISTS property_matches (
     id BIGINT NOT NULL AUTO_INCREMENT,
     property_id BIGINT NOT NULL,
     landlord_id BIGINT NOT NULL,
@@ -100,7 +100,7 @@ CREATE TABLE property_matches (
 );
 
 -- In-app match notifications --------------------------------
-CREATE TABLE property_match_notifications (
+CREATE TABLE IF NOT EXISTS property_match_notifications (
     id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
     match_id BIGINT,
@@ -118,3 +118,4 @@ CREATE TABLE property_match_notifications (
 -- Extra renter tenancy / voluntary profile fields -----------
 
 -- Neighbourhood / area for discovery filtering -----------------
+
