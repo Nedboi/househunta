@@ -18,7 +18,7 @@ public class GroqProvider extends OpenAiCompatibleProvider {
                         @org.springframework.beans.factory.annotation.Value("${ai.provider.groq.base-url:https://api.groq.com/openai/v1}") String baseUrl,
                         @org.springframework.beans.factory.annotation.Value("${ai.provider.groq.api-endpoint:}") String apiEndpoint,
                         @org.springframework.beans.factory.annotation.Value("${ai.provider.groq.api-key:}") String apiKey,
-                        @org.springframework.beans.factory.annotation.Value("${ai.provider.groq.model:llama-3.1-8b-instant}") String model,
+                        @org.springframework.beans.factory.annotation.Value("${ai.provider.groq.model:gpt-oss-120b}") String model,
                         @org.springframework.beans.factory.annotation.Value("${ai.provider.groq.timeout-seconds:60}") Integer timeout) {
         super("Groq", ProviderConfig.builder()
                 .baseUrl(baseUrl).apiEndpoint(apiEndpoint).apiKey(apiKey).modelIdentifier(model)

@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- MEDIUM FIXES: Social profiles unique constraint + conversations last_message_at
 -- MEDIUM-1: Add unique constraint on social_profiles(user_id, platform)
 -- MEDIUM-2: Add last_message_at column to conversations

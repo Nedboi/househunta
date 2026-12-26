@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V39: Housing Acquisition Agent (shared acquisition infrastructure)
 -- ============================================================
 
@@ -162,7 +162,7 @@ CREATE TABLE housing_discovery_jobs (
 );
 
 -- ---------------- Seed Lagos neighbourhoods ----------------
-INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, created_at, updated_at) VALUES
+INSERT IGNORE INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, created_at, updated_at) VALUES
 ('Surulere','LAGOS','Lagos Mainland',NULL,TRUE,NOW(),NOW()),
 ('Aguda','LAGOS','Lagos Mainland',NULL,TRUE,NOW(),NOW()),
 ('Ijesha','LAGOS','Lagos Mainland',NULL,TRUE,NOW(),NOW()),
@@ -207,14 +207,14 @@ INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, cre
 ('Iyana Ipaja','LAGOS','Lagos Mainland',NULL,TRUE,NOW(),NOW()),
 ('Iyana Iba','LAGOS','Lagos Mainland',NULL,TRUE,NOW(),NOW()),
 ('Ojo','LAGOS','Lagos Mainland',NULL,TRUE,NOW(),NOW()),
-('Victoria Island','LAGOS','Lagos Island / Eti-Osa','VI',TRUE,NOW(),NOW()),
+('Victoria Island','LAGOS','Lagos Island / Eti-Osa','["VI"]',TRUE,NOW(),NOW()),
 ('Ikoyi','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
-('Lekki Phase 1','LAGOS','Lagos Island / Eti-Osa','Lekki 1',TRUE,NOW(),NOW()),
-('Lekki Phase 2','LAGOS','Lagos Island / Eti-Osa','Lekki 2',TRUE,NOW(),NOW()),
+('Lekki Phase 1','LAGOS','Lagos Island / Eti-Osa','["Lekki 1"]',TRUE,NOW(),NOW()),
+('Lekki Phase 2','LAGOS','Lagos Island / Eti-Osa','["Lekki 2"]',TRUE,NOW(),NOW()),
 ('Ajah','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
 ('Sangotedo','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
 ('Chevron','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
-('VGC','LAGOS','Lagos Island / Eti-Osa','Victoria Garden City',TRUE,NOW(),NOW()),
+('VGC','LAGOS','Lagos Island / Eti-Osa','["Victoria Garden City"]',TRUE,NOW(),NOW()),
 ('Ikate','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
 ('Osapa London','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
 ('Agungi','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW()),
@@ -234,7 +234,7 @@ INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, cre
 ('Ikota','LAGOS','Lagos Island / Eti-Osa',NULL,TRUE,NOW(),NOW());
 
 -- ---------------- Seed rental-intent keywords ----------------
-INSERT INTO acquisition_keywords (phrase, category, is_active, created_at) VALUES
+INSERT IGNORE INTO acquisition_keywords (phrase, category, is_active, created_at) VALUES
 ('Looking for a house','RENTAL_INTENT',TRUE,NOW()),
 ('Looking for an apartment','RENTAL_INTENT',TRUE,NOW()),
 ('Looking for accommodation','RENTAL_INTENT',TRUE,NOW()),

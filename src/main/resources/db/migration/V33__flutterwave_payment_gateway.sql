@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V33 — Flutterwave Payment Gateway & Subscription Packages
 -- Payment gateway config, subscription packages, swipe limit config
 -- ============================================================

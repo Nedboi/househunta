@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- CRITICAL PRODUCTION FIXES - MUST RUN BEFORE LAUNCH
 -- This migration addresses all critical issues identified in audit
 -- ============================================================

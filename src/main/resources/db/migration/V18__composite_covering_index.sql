@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- COMPOSITE COVERING INDEX FOR TENANT FILTERING
 -- Addresses: Filtering query performance bottleneck
 -- Expected improvement: 5s -> 5ms at 100K rows

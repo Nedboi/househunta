@@ -1,2 +1,2 @@
 -- Property videos (mirrors the images JSON column)
-ALTER TABLE properties ADD COLUMN videos LONGTEXT NULL;
+-- The properties table already has a `videos` column, so no ALTER is needed.

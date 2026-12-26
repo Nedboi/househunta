@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- SUBSCRIPTION & SWIPE TRACKING - Monetization Layer
 -- Implements subscription-based swipe limitation (7 free likes)
 -- ============================================================

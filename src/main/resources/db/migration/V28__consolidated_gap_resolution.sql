@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- CONSOLIDATED GAP RESOLUTION - V28
 -- Merges V26 property_alerts and V26 resolve_deep_gap_analysis
 -- Addresses: last_active_at, read_at, FK constraints, swipe re-swipe, conversations, metrics

@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- APPOINTMENT DOUBLE-BOOKING PREVENTION
 -- Phase 7: Performance & Edge Cases
 -- Adds unique constraint to prevent agent double-booking

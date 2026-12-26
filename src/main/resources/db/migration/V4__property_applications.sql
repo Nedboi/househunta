@@ -1,4 +1,4 @@
--- Property Applications Table and Optimized Indexes
+﻿-- Property Applications Table and Optimized Indexes
 -- This migration adds the property_applications table for tracking tenant applications
 
 -- ==================== PROPERTY_APPLICATIONS TABLE ====================

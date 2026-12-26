@@ -1,4 +1,4 @@
--- Soft Delete Support Migration
+﻿-- Soft Delete Support Migration
 -- Adds is_deleted, deleted_at, deleted_by columns for audit and data recovery
 -- NOTE: Users table already has these columns from V1, so only adding to other tables
 

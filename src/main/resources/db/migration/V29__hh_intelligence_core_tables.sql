@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V29 — HouseHunta Intelligence (HHI) Core Tables
 -- Acquisition sources, incoming messages, attachments, job queue,
 -- AI provider configuration, prompt versioning, system settings
@@ -127,6 +127,65 @@ CREATE TABLE IF NOT EXISTS hh_message_attachments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==================== AI PROCESSING JOBS (queue) ====================
+-- ==================== AGENT ACQUISITIONS ====================
+CREATE TABLE IF NOT EXISTS hh_agent_acquisitions (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT UNIQUE,
+    agent_id BIGINT UNIQUE,
+    whatsapp_number_e164 VARCHAR(20) NOT NULL,
+    username VARCHAR(100) UNIQUE,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    company_name VARCHAR(200),
+    email VARCHAR(255),
+    acquisition_source ENUM('WHATSAPP', 'MANUAL', 'IMPORT') DEFAULT 'WHATSAPP',
+    first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_message_at TIMESTAMP NULL,
+    account_status ENUM('PROVISIONED', 'PENDING_ACTIVATION', 'ACTIVATED', 'REJECTED') DEFAULT 'PROVISIONED',
+    activation_token VARCHAR(255) UNIQUE,
+    activation_expires_at TIMESTAMP NULL,
+    invited_via ENUM('WHATSAPP', 'EMAIL', 'ADMIN_QUEUE') DEFAULT 'ADMIN_QUEUE',
+    invitation_sent_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_agent_acc_phone (whatsapp_number_e164),
+    INDEX idx_agent_acc_status (account_status),
+    INDEX idx_agent_acc_token (activation_token),
+    CONSTRAINT fk_agent_acc_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_agent_acc_agent FOREIGN KEY (agent_id) REFERENCES agents(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==================== LISTING EXTRACTION RESULTS ====================
+CREATE TABLE IF NOT EXISTS hh_listing_extraction_results (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    incoming_message_id BIGINT NOT NULL,
+    agent_acquisition_id BIGINT,
+    ai_provider_used VARCHAR(100),
+    raw_extraction_json TEXT,
+    confidence_score DECIMAL(5,2),
+    overall_confidence DECIMAL(5,2),
+    extracted_fields JSON,
+    property_type_extracted VARCHAR(100),
+    transaction_type_extracted VARCHAR(50),
+    bedrooms_extracted INT,
+    bathrooms_extracted DECIMAL(5,2),
+    price_extracted DECIMAL(16,2),
+    currency_extracted VARCHAR(10),
+    location_extracted JSON,
+    validation_issues JSON,
+    is_duplicate BOOLEAN DEFAULT FALSE,
+    duplicate_of_listing_id BIGINT,
+    duplicate_confidence DECIMAL(5,2),
+    status ENUM('EXTRACTED', 'VALIDATED', 'PENDING_REVIEW', 'REJECTED') DEFAULT 'EXTRACTED',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_extraction_message (incoming_message_id),
+    INDEX idx_extraction_agent (agent_acquisition_id),
+    INDEX idx_extraction_status (status),
+    INDEX idx_extraction_duplicate (is_duplicate),
+    CONSTRAINT fk_extraction_message FOREIGN KEY (incoming_message_id) REFERENCES hh_incoming_messages(id) ON DELETE CASCADE,
+    CONSTRAINT fk_extraction_agent FOREIGN KEY (agent_acquisition_id) REFERENCES hh_agent_acquisitions(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS hh_ai_processing_jobs (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     job_type VARCHAR(100) NOT NULL,

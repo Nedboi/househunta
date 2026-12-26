@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- CRITICAL DATABASE FIXES - Principal Engineer Audit
 -- Addresses: Index optimization, JSON denormalization, 
 -- auto-conversation creation, partitioning

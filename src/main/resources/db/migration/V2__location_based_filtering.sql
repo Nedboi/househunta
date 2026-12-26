@@ -1,4 +1,4 @@
--- Location-Based Filtering Engine - Database Schema
+﻿-- Location-Based Filtering Engine - Database Schema
 -- This script creates the necessary tables for location-based property filtering
 
 -- ==================== LOCATIONS TABLE ====================

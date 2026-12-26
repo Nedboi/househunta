@@ -1,4 +1,4 @@
--- WhatsApp Notification System Migration
+﻿-- WhatsApp Notification System Migration
 -- Note: whatsapp_number and whatsapp_opt_in columns already exist in V1 migration
 -- This migration only creates the notification_logs table
 

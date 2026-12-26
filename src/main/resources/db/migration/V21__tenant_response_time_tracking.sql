@@ -1,4 +1,4 @@
--- Add response time tracking fields to tenant_profiles
+﻿-- Add response time tracking fields to tenant_profiles
 -- This enables tracking average response time for scoring
 
 ALTER TABLE tenant_profiles ADD COLUMN IF NOT EXISTS avg_response_time_hours DECIMAL(10,2) DEFAULT NULL;

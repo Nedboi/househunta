@@ -1,4 +1,4 @@
--- Agent retainer payments: one monthly ₦80,000 payment per agent per calendar month.
+﻿-- Agent retainer payments: one monthly ₦80,000 payment per agent per calendar month.
 CREATE TABLE IF NOT EXISTS retainer_payments (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     agent_id BIGINT NOT NULL,

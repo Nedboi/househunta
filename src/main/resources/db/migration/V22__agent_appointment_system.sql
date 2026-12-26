@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- AGENT + APPOINTMENT SYSTEM
 -- Phase 2: Database Refactor & Extension
 -- Adds: agents, property_agents, appointments tables

@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V34 — TikTok Media Acquisition (HouseHunta Donor Integration)
 -- Download jobs, media files, discovery targets, and quota tracking
 -- ============================================================

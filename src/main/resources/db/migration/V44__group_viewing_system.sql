@@ -1,4 +1,4 @@
--- Group viewing / pool viewing scheduling system
+﻿-- Group viewing / pool viewing scheduling system
 -- Creates the viewing_sessions and viewing_registrations tables
 -- (also created by Hibernate ddl-auto=update in the dev profile; this
 -- migration makes the schema explicit for prod/validate profiles).

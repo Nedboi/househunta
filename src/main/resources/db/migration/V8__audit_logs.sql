@@ -1,4 +1,4 @@
--- Audit Logs Table
+﻿-- Audit Logs Table
 CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     user_id BIGINT,

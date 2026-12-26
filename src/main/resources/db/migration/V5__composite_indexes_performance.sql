@@ -1,4 +1,4 @@
--- Composite Indexes for Performance Optimization
+﻿-- Composite Indexes for Performance Optimization
 -- This migration adds critical composite indexes for filtering queries
 -- Applied to: swipe_actions, property_applications
 -- NOTE: tenant_profiles and messages indexes already exist in V1

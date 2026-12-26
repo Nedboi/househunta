@@ -1,4 +1,4 @@
--- Add budget columns to tenant_profiles for tenant affordability matching (BL-01 FIX)
+﻿-- Add budget columns to tenant_profiles for tenant affordability matching (BL-01 FIX)
 ALTER TABLE tenant_profiles 
 ADD COLUMN IF NOT EXISTS min_budget INT NULL COMMENT 'Minimum monthly rent budget',
 ADD COLUMN IF NOT EXISTS max_budget INT NULL COMMENT 'Maximum monthly rent budget',

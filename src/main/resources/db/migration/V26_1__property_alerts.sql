@@ -1,4 +1,4 @@
--- V26: Property Alerts System
+﻿-- V26: Property Alerts System
 -- Creates tables for tenant property alerts/notifications
 -- When a landlord posts a new property, matching tenants are notified
 

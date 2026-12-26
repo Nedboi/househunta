@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V30 — HouseHunta Intelligence (HHI) — Extraction, SEO, Social
 -- Extraction results, agent acquisitions, source links, SEO
 -- articles/metadata, social posting, location content
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS hh_agent_acquisitions (
     email VARCHAR(255),
     acquisition_source ENUM('WHATSAPP', 'MANUAL', 'IMPORT') DEFAULT 'WHATSAPP',
     first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_message_at TIMESTAMP,
+    last_message_at TIMESTAMP NULL,
     account_status ENUM('PROVISIONED', 'PENDING_ACTIVATION', 'ACTIVATED', 'REJECTED') DEFAULT 'PROVISIONED',
     activation_token VARCHAR(255) UNIQUE,
     activation_expires_at TIMESTAMP NULL,
@@ -208,3 +208,4 @@ CREATE TABLE IF NOT EXISTS hh_social_publication_logs (
     INDEX idx_social_log_created (created_at DESC),
     CONSTRAINT fk_social_log_post FOREIGN KEY (post_id) REFERENCES hh_social_posts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

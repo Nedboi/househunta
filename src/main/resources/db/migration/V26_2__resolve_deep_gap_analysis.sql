@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- DEEP GAP ANALYSIS FIXES - Resolves remaining critical gaps
 -- Addresses: last_active_at, read_at, FK constraints, swipe re-swipe support
 -- ============================================================

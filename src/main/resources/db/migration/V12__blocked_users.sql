@@ -1,4 +1,4 @@
--- Blocked Users table for safety feature
+﻿-- Blocked Users table for safety feature
 -- Issue #14: Add blocked_users table and API
 -- Allows users to block each other for safety
 

@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V36: Swipe-to-match rental system
 -- Adds per-property matching criteria, renter likes, matches,
 -- match notifications and extra renter tenancy fields.
@@ -116,15 +116,5 @@ CREATE TABLE property_match_notifications (
 );
 
 -- Extra renter tenancy / voluntary profile fields -----------
-ALTER TABLE tenant_profiles ADD COLUMN monthly_income DECIMAL(14,2);
-ALTER TABLE tenant_profiles ADD COLUMN num_occupants INT;
-ALTER TABLE tenant_profiles ADD COLUMN employment_status VARCHAR(100);
-ALTER TABLE tenant_profiles ADD COLUMN preferred_move_in_date DATE;
-ALTER TABLE tenant_profiles ADD COLUMN has_guarantor BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE tenant_profiles ADD COLUMN has_pets BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE tenant_profiles ADD COLUMN smokes BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE tenant_profiles ADD COLUMN ethnicity VARCHAR(100);
-ALTER TABLE tenant_profiles ADD COLUMN religion VARCHAR(100);
 
 -- Neighbourhood / area for discovery filtering -----------------
-ALTER TABLE properties ADD COLUMN neighbourhood VARCHAR(150);

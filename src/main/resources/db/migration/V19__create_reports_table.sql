@@ -1,4 +1,4 @@
--- Create reports table for user property/user reports
+﻿-- Create reports table for user property/user reports
 -- Critical: No abuse reporting mechanism existed
 
 CREATE TABLE IF NOT EXISTS reports (

@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- V40: User Acquisition Agent (reuses shared acquisition infra)
 -- ============================================================
 
@@ -70,7 +70,7 @@ INSERT INTO acquisition_campaigns (name, city, utm_source, utm_medium, utm_campa
 ('Luxury Apartments',NULL,'tiktok','social','luxury_apartments','/pwa/pages/discover.html',TRUE,NOW());
 
 -- ---------------- Seed Abuja neighbourhoods ----------------
-INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, created_at, updated_at) VALUES
+INSERT IGNORE INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, created_at, updated_at) VALUES
 ('Gwarinpa','ABUJA','AMAC',NULL,TRUE,NOW(),NOW()),
 ('Lugbe','ABUJA','Kuje',NULL,TRUE,NOW(),NOW()),
 ('Kubwa','ABUJA','Bwari',NULL,TRUE,NOW(),NOW()),
@@ -85,7 +85,7 @@ INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, cre
 ('Kado','ABUJA','AMAC',NULL,TRUE,NOW(),NOW());
 
 -- ---------------- Seed Port Harcourt neighbourhoods ----------------
-INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, created_at, updated_at) VALUES
+INSERT IGNORE INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, created_at, updated_at) VALUES
 ('GRA','PORT_HARCOURT','Port Harcourt City',NULL,TRUE,NOW(),NOW()),
 ('Rumuola','PORT_HARCOURT','Port Harcourt City',NULL,TRUE,NOW(),NOW()),
 ('Rumuokoro','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW()),
@@ -95,3 +95,4 @@ INSERT INTO acquisition_neighbourhoods (name, city, lga, aliases, is_active, cre
 ('Choba','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW()),
 ('Eliozu','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW()),
 ('Ada George','PORT_HARCOURT','Obio/Akpor',NULL,TRUE,NOW(),NOW());
+
