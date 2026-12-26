@@ -10,6 +10,10 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
+      # Cap the JVM heap so the container doesn't get OOM-killed (the app
+      # needs more than the 512Mi starter tier; upgrade the plan if it still OOMs).
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx384m -XX:MaxMetaspaceSize=192m"
       # Schema is built by Flyway (V1..V47) on a FRESH database.
       - key: SPRING_FLYWAY_ENABLED
         value: "true"
