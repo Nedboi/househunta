@@ -4,47 +4,9 @@
 -- Addresses: last_active_at, read_at, FK constraints, swipe re-swipe, conversations, metrics
 -- ============================================================
 
--- ==================== FIX 1: ADD last_active_at TO USERS ====================
-ALTER TABLE users 
-ADD COLUMN IF NOT EXISTS last_active_at DATETIME NULL AFTER updated_at;
-
-CREATE INDEX IF NOT EXISTS idx_users_last_active 
-ON users (last_active_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_users_online 
-ON users (is_active, last_active_at);
-
-UPDATE users 
-SET last_active_at = updated_at 
-WHERE last_active_at IS NULL;
-
--- ==================== FIX 2: ADD read_at TO MESSAGES TABLE ====================
-ALTER TABLE messages 
-ADD COLUMN IF NOT EXISTS read_at DATETIME NULL AFTER is_read;
-
-CREATE INDEX IF NOT EXISTS idx_messages_read_status 
-ON messages (conversation_id, is_read, read_at);
-
-UPDATE messages 
-SET read_at = created_at 
-WHERE is_read = TRUE AND read_at IS NULL;
-
--- ==================== FIX 3: ADD deleted_by FK CONSTRAINT ====================
-ALTER TABLE users 
-ADD CONSTRAINT fk_users_deleted_by 
-FOREIGN KEY (deleted_by) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE landlord_profiles 
-ADD CONSTRAINT fk_landlord_profiles_deleted_by 
-FOREIGN KEY (deleted_by) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE tenant_profiles 
-ADD CONSTRAINT fk_tenant_profiles_deleted_by 
-FOREIGN KEY (deleted_by) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE properties 
-ADD CONSTRAINT fk_properties_deleted_by 
-FOREIGN KEY (deleted_by) REFERENCES users(id) ON DELETE SET NULL;
+-- FIX 1-3 (last_active_at, read_at, deleted_by FKs/indices) are already
+-- created by the base schema (V1), so they are intentionally not re-applied
+-- here to avoid duplicate column/index/constraint errors on a fresh database.
 
 -- ==================== FIX 4: IMPROVE SWIPE_ACTIONS FOR RE-SWIPES ====================
 CREATE TABLE IF NOT EXISTS system_config (
@@ -175,9 +137,7 @@ SET
 ALTER TABLE swipe_matches 
 ADD COLUMN IF NOT EXISTS conversation_id BIGINT NULL AFTER tenant_id;
 
-ALTER TABLE swipe_matches 
-ADD CONSTRAINT fk_swipe_matches_conversation 
-FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE SET NULL;
+-- fk_swipe_matches_conversation is created by the swipe/matching schema; do not re-add.
 
 CREATE INDEX IF NOT EXISTS idx_swipe_matches_conversation 
 ON swipe_matches (conversation_id);
