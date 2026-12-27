@@ -1,0 +1,111 @@
+# Northflank deployment (declarative starting point)
+#
+# Northflank's declarative spec format/fields vary by API/CLI version. If your
+# Northflank instance doesn't consume this file, use the same values in the
+# Northflank UI / API:
+#   - Build: Dockerfile at repo root (multi-stage: Maven build -> JRE runtime)
+#   - Web service listens on $PORT (default 8080) - see Dockerfile / application.properties
+#   - Health check path: /api/actuator/health (Actuator `health` exposed in prod)
+#   - Set the env vars listed in NORTHFLANK_DEPLOY.md (DB/JWT/Groq/Google/Flutterwave/WhatsApp)
+#
+# The web service serves the static frontend (webapp/) and /api/v1 on one origin.
+
+services:
+  # ---------- Main API + static frontend ----------
+  - type: service
+    name: househunta-api
+    repository:
+      url: https://github.com/Nedboi/househunta.git
+      branch: main
+    build:
+      dockerfile: Dockerfile
+    # Match the container port the app listens on (honors $PORT, default 8080).
+    ports:
+      - port: 8080
+    healthcheck:
+      path: /api/actuator/health
+      intervalSeconds: 30
+      timeoutSeconds: 5
+      successThreshold: 1
+      failureThreshold: 3
+    # Memory/CPU: set to match your plan. JVM uses MaxRAMPercentage=40 so the
+    # heap adapts to whatever memory limit this service gets.
+    # resources:
+    #   memory: 1Gi
+    #   cpu: 1000m
+    env:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_FLYWAY_ENABLED
+        value: "true"
+      - key: APP_DATA_SEEDING_ENABLED
+        value: "true"
+      - key: GROQ_MODEL
+        value: gpt-oss-120b
+      # Secrets: prefer Northflank secret references / UI over plaintext here.
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: hsemanag_househunta
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: APP_PLATFORM_URL
+        value: https://househunta.com.ng
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://househunta.com.ng,https://www.househunta.com.ng,http://househunta.com.ng,http://www.househunta.com.ng
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_BUSINESS_PHONE
+        sync: false
+      - key: FLUTTERWAVE_SECRET_KEY
+        sync: false
+      # Optional: point at a real Redis if you use one for JWT blacklist/refresh.
+      # - key: REDIS_HOST
+      #   sync: false
+      # - key: REDIS_PORT
+      #   value: "6379"
+
+  # ---------- Social acquisition worker (Background service) ----------
+  - type: service
+    name: househunta-social-worker
+    repository:
+      url: https://github.com/Nedboi/househunta.git
+      branch: main
+    build:
+      dockerfile: playwright-worker/Dockerfile
+      context: playwright-worker
+    # Worker: no public ingress required; health endpoint for readiness.
+    # (Set "worker/background" type in the UI if your plan separates workers.)
+    healthcheck:
+      path: /health
+      intervalSeconds: 30
+      timeoutSeconds: 5
+    env:
+      - key: WORKER_API_TOKEN
+        sync: false
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: HEADLESS
+        value: "true"
+      - key: QUEUE_DIR
+        value: /data/queue
+      - key: SESSION_DIR
+        value: /data/sessions
+    volumes:
+      - name: worker-data
+        mountPath: /data
+        sizeGB: 5

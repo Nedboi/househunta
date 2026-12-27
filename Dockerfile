@@ -21,7 +21,7 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar /app/
 
 # Static frontend (webapp) served at the app root so the frontend and /api/v1
-# share the same origin on Render / single-host deployments.
+# share the same origin (Northflank / single-host deployments).
 COPY webapp ./webapp
 
 # Production profile + serve the webapp at the root. Spring Boot controllers
@@ -29,10 +29,13 @@ COPY webapp ./webapp
 ENV SPRING_PROFILES_ACTIVE=prod
 ENV SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/webapp/
 
-# Render injects the PORT environment variable; Spring Boot resolves
-# server.port from ${PORT:8080} in application.properties.
+# Northflank (like Render) injects the PORT environment variable; Spring Boot
+# resolves server.port from ${PORT:8080}. Default to 8080 so the container works
+# even when no PORT is injected, and EXPOSE the same port.
+ENV PORT=8080
 EXPOSE 8080
 
-# JVM tuned for a 512MB container (Render Hobby). Overridable via JAVA_TOOL_OPTIONS.
+# JVM tuned to respect the container memory limit via MaxRAMPercentage
+# (40% of the container limit). Overridable via JAVA_TOOL_OPTIONS.
 ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -XX:MaxRAMPercentage=40 -XX:InitialRAMPercentage=15 -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=32m -Xss256k -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["sh", "-c", "java -jar /app/*.jar"]
