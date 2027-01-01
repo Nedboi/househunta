@@ -60,6 +60,31 @@ Optional:
   the schema; `ddl-auto=none` in prod means Hibernate does not alter schema.
 - The app does **not** need the legacy dump; Flyway is the schema source.
 
+### cPanel MySQL must allow Northflank egress (fixes "Communications link failure")
+Symptom in logs:
+```
+Caused by: java.net.SocketTimeoutException: Connect timed out
+Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+```
+then `Unable to start embedded Tomcat` (because `userRepository`/`entityManagerFactory`
+cannot be created without a DB). This is **not** an app bug — cPanel shared MySQL
+blocks connections from hosts not on its allow-list.
+
+Fix:
+1. In cPanel: **Databases -> Remote MySQL**.
+2. Add Northflank's egress IPs for the region running your service (see Northflank
+   dashboard -> Account/Region -> egress IPs; or enable a static egress IP).
+   For a quick test you can add `%` (allow any host) then restrict it once it works.
+3. Confirm the DB host/port/name/user are set in Northflank env:
+   `DB_HOST` (e.g. your cPanel server IP/hostname), `DB_PORT` (3306),
+   `DB_NAME` (`hsemanag_househunta`), `DB_USERNAME`, `DB_PASSWORD`.
+4. Redeploy; Flyway should then connect and the app should bind 8080.
+
+If cPanel permits only the server's own host (some shared plans disallow all
+remote MySQL), the options are: move the DB to a host that allows remote access
+(e.g. a Northflank MySQL addon), or put a tunnel/proxy in front. Setting `DB_HOST`
+to `localhost`/unset will always time out from Northflank.
+
 ## Port / connection errors (the "upstream connect error / remote reset")
 - Confirm the service is listening on the port Northflank routes to. The app uses
   `$PORT` (default 8080). If Northflank routes to a fixed port, set it to match
